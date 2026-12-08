@@ -1,0 +1,77 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+Explore Festivals | Dhafra Athar
+{% endblock %}
+
+{% block content %}
+
+<section class="section">
+
+    <div class="container">
+
+        <div class="section-heading">
+
+            <div class="eyebrow">Athar Explore</div>
+
+            <h1>Explore Al Dhafra</h1>
+
+            <p>
+                Discover festivals and cultural experiences
+                across our connected communities.
+            </p>
+
+        </div>
+
+        <div class="notice">
+            Festival listings are provided for prototype
+            demonstration. Dates and commercial offers
+            are not confirmed bookings.
+        </div>
+
+        <div class="card-grid">
+
+            {% for festival in festivals %}
+
+            <article class="festival-card">
+
+                <div class="card-cover">
+                    <h3>{{ festival.community.name }}</h3>
+                </div>
+
+                <div class="card-body">
+
+                    <span class="card-label">
+                        {{ festival.category }}
+                    </span>
+
+                    <h3>{{ festival.name }}</h3>
+
+                    <p>{{ festival.description }}</p>
+
+                    <a class="button button-green"
+                       href="{{ url_for(
+                           'main.festival_detail',
+                           festival_id=festival.id
+                       ) }}">
+                        Explore Festival
+                    </a>
+
+                </div>
+
+            </article>
+
+            {% else %}
+
+            <p>No festivals are currently available.</p>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

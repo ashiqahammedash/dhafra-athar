@@ -1,0 +1,225 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+Dhafra Athar | Every Visit Leaves a Lasting Impact
+{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+
+    <div class="container hero-content">
+
+        <div class="eyebrow">
+            Discover Al Dhafra
+        </div>
+
+        <h1>
+            Every visit leaves
+            <span>a lasting impact.</span>
+        </h1>
+
+        <p>
+            Discover a region where every festival opens
+            the door to another community, another
+            experience and another opportunity.
+        </p>
+
+        <a class="button button-primary"
+           href="{{ url_for('main.festivals') }}">
+            Explore Your Next Festival →
+        </a>
+
+    </div>
+
+</section>
+
+<section class="stats-section">
+
+    <div class="container stats-grid">
+
+        <div class="stat">
+            <span class="stat-number">
+                {{ community_count }}
+            </span>
+            <span class="stat-label">
+                Communities
+            </span>
+        </div>
+
+        <div class="stat">
+            <span class="stat-number">
+                {{ festival_count }}
+            </span>
+            <span class="stat-label">
+                Featured Festivals
+            </span>
+        </div>
+
+        <div class="stat">
+            <span class="stat-number">
+                {{ offer_count }}
+            </span>
+            <span class="stat-label">
+                Demo Experiences
+            </span>
+        </div>
+
+    </div>
+
+</section>
+
+<section class="section" id="explore">
+
+    <div class="container">
+
+        <div class="section-heading">
+
+            <div class="eyebrow">
+                Athar Explore
+            </div>
+
+            <h2>Your next journey begins here.</h2>
+
+            <p>
+                Explore the distinctive culture, heritage
+                and experiences of Al Dhafra's communities.
+            </p>
+
+        </div>
+
+        <div class="card-grid">
+
+            {% for festival in festivals %}
+
+            <article class="festival-card">
+
+                <div class="card-cover">
+                    <h3>{{ festival.community.name }}</h3>
+                </div>
+
+                <div class="card-body">
+
+                    <span class="card-label">
+                        {{ festival.category }}
+                    </span>
+
+                    <h3>{{ festival.name }}</h3>
+
+                    <p>{{ festival.description }}</p>
+
+                    <a class="card-link"
+                       href="{{ url_for(
+                           'main.festival_detail',
+                           festival_id=festival.id
+                       ) }}">
+                        Discover Festival →
+                    </a>
+
+                </div>
+
+            </article>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+</section>
+
+<section class="section section-white" id="how-it-works">
+
+    <div class="container">
+
+        <div class="section-heading">
+
+            <div class="eyebrow">
+                The Athar Experience
+            </div>
+
+            <h2>One festival. Your next opportunity.</h2>
+
+            <p>
+                Transform a single festival visit into a
+                continuing journey across Al Dhafra.
+            </p>
+
+        </div>
+
+        <div class="card-grid">
+
+            <article class="step-card">
+
+                <span class="step-number">01</span>
+
+                <h3>Discover</h3>
+
+                <p>
+                    Explore upcoming festivals and discover
+                    products and experiences from other
+                    communities.
+                </p>
+
+            </article>
+
+            <article class="step-card">
+
+                <span class="step-number">02</span>
+
+                <h3>Connect</h3>
+
+                <p>
+                    Register your interest in local
+                    experiences and create future
+                    opportunities through Athar Pass.
+                </p>
+
+            </article>
+
+            <article class="step-card">
+
+                <span class="step-number">03</span>
+
+                <h3>Continue the Impact</h3>
+
+                <p>
+                    Visit another community, support its
+                    businesses and continue your journey
+                    across Al Dhafra.
+                </p>
+
+            </article>
+
+        </div>
+
+    </div>
+
+</section>
+
+<section class="section impact-section" id="community">
+
+    <div class="container">
+
+        <div class="eyebrow">
+            Community First
+        </div>
+
+        <h2>
+            The success of one festival should
+            contribute to the prosperity of another.
+        </h2>
+
+        <p>
+            Dhafra Athar aims to help local businesses,
+            productive families and traditional artisans
+            reach future customers through a connected
+            regional festival economy.
+        </p>
+
+    </div>
+
+</section>
+
+{% endblock %}

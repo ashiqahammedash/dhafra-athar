@@ -1,0 +1,184 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+{{ offer.title }} | Dhafra Athar
+{% endblock %}
+
+{% block content %}
+
+<section class="detail-header">
+
+    <div class="container">
+
+        <div class="eyebrow">Athar Exchange</div>
+
+        <h1>{{ offer.title }}</h1>
+
+        <p>{{ offer.description }}</p>
+
+    </div>
+
+</section>
+
+<section class="section">
+
+    <div class="container exchange-layout">
+
+        <article class="exchange-panel">
+
+            <div class="eyebrow">
+                YOUR NEXT EXPERIENCE
+            </div>
+
+            <h2>{{ offer.festival.community.name }}</h2>
+
+            <p>{{ offer.festival.name }}</p>
+
+            <hr>
+
+            <p><strong>Local Business</strong></p>
+
+            <p>{{ offer.business.name }}</p>
+
+            <p class="offer-price">
+
+                AED {{ "%.2f"|format(
+                    offer.price_fils / 100
+                ) }}
+
+                <small>per participant</small>
+
+            </p>
+
+            <p>
+                {{ offer.total_capacity -
+                   offer.reserved_capacity }}
+                sample places available.
+            </p>
+
+            <div class="notice">
+                Demonstration experience.
+                No payment is required.
+            </div>
+
+        </article>
+
+        <article class="exchange-panel">
+
+            <div class="eyebrow">CONTINUE YOUR JOURNEY</div>
+
+            <h2>Register your interest</h2>
+
+            {% if error %}
+
+            <div class="error-message" role="alert">
+                {{ error }}
+            </div>
+
+            {% endif %}
+
+            <form method="POST"
+                  action="{{ url_for('main.submit_demand') }}">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <input type="hidden"
+                       name="offer_id"
+                       value="{{ offer.id }}">
+
+                <div class="form-group">
+
+                    <label for="source_festival_id">
+                        Where did your journey start?
+                    </label>
+
+                    <select name="source_festival_id"
+                            id="source_festival_id"
+                            required>
+
+                        <option value="">
+                            Select originating festival
+                        </option>
+
+                        {% for festival in source_festivals %}
+
+                        <option value="{{ festival.id }}"
+                            {% if selected_source == festival.id %}
+                                selected
+                            {% endif %}>
+
+                            {{ festival.name }}
+
+                        </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="quantity">
+                        Number of participants
+                    </label>
+
+                    <input type="number"
+                           name="quantity"
+                           id="quantity"
+                           value="1"
+                           min="1"
+                           max="10"
+                           data-price-fils="{{ offer.price_fils }}"
+                           required>
+
+                </div>
+
+                <div class="value-summary">
+
+                    <span>Potential booking value</span>
+
+                    <strong id="totalValue">
+
+                        AED {{ "%.2f"|format(
+                            offer.price_fils / 100
+                        ) }}
+
+                    </strong>
+
+                </div>
+
+                <label class="consent-label">
+
+                    <input type="checkbox"
+                           name="consent"
+                           value="yes"
+                           required>
+
+                    <span>
+                        I agree to register my interest
+                        and allow this demonstration request
+                        to be recorded.
+                    </span>
+
+                </label>
+
+                <button type="submit"
+                        class="button button-green full-width">
+
+                    Generate My Athar Pass →
+
+                </button>
+
+            </form>
+
+        </article>
+
+    </div>
+
+</section>
+
+{% endblock %}

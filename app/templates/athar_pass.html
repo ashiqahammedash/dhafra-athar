@@ -1,0 +1,144 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+My Athar Pass | Dhafra Athar
+{% endblock %}
+
+{% block content %}
+
+<section class="section">
+
+    <div class="container">
+
+        <div class="section-heading centered">
+
+            <div class="eyebrow">
+                YOUR JOURNEY CONTINUES
+            </div>
+
+            <h1>Interest successfully registered.</h1>
+
+            <p>
+                Your request has been recorded for
+                the receiving community.
+            </p>
+
+        </div>
+
+        <div class="athar-pass">
+
+            <div class="pass-header">
+
+                <div class="eyebrow">DHAFRA ATHAR</div>
+
+                <h2>ATHAR PASS | أثر</h2>
+
+                <p>Every Visit Leaves a Lasting Impact</p>
+
+            </div>
+
+            <div class="pass-body">
+
+                <span class="pass-status">
+                    {{ athar_pass.status|upper }}
+                </span>
+
+                <div class="journey-transfer">
+
+                    <div>
+
+                        <small>FROM</small>
+
+                        <h3>
+                            {{ demand.source_festival.community.name }}
+                        </h3>
+
+                        <p>
+                            {{ demand.source_festival.name }}
+                        </p>
+
+                    </div>
+
+                    <div class="journey-arrow">→</div>
+
+                    <div>
+
+                        <small>TO</small>
+
+                        <h3>
+                            {{ demand.destination_festival.community.name }}
+                        </h3>
+
+                        <p>
+                            {{ demand.destination_festival.name }}
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <hr>
+
+                <h3>{{ demand.offer.title }}</h3>
+
+                <p>{{ demand.offer.business.name }}</p>
+
+                <div class="pass-details">
+
+                    <div>
+
+                        <small>Participants</small>
+
+                        <strong>{{ demand.quantity }}</strong>
+
+                    </div>
+
+                    <div>
+
+                        <small>Potential Value</small>
+
+                        <strong>
+
+                            AED {{ "%.2f"|format(
+                                demand.potential_value_fils / 100
+                            ) }}
+
+                        </strong>
+
+                    </div>
+
+                </div>
+
+                <div class="pass-reference">
+
+                    <small>UNIQUE PASS REFERENCE</small>
+
+                    <p>{{ athar_pass.pass_token }}</p>
+
+                </div>
+
+                <div class="notice">
+
+                    This is a demonstration pass.
+                    Your request is not a confirmed
+                    reservation. No payment has been made.
+
+                </div>
+
+                <a class="button button-green full-width"
+                   href="{{ url_for('main.festivals') }}">
+
+                    Continue Exploring →
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

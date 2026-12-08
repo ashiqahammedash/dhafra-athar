@@ -1,0 +1,423 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+Athar Business | Dhafra Athar
+{% endblock %}
+
+{% block content %}
+
+<section class="detail-header">
+
+    <div class="container">
+
+        <div class="eyebrow">
+            ATHAR BUSINESS — COMMUNITY INTELLIGENCE
+        </div>
+
+        <h1>Your future customers.</h1>
+
+        <p>
+            Discover customer demand generated
+            by other festivals across Al Dhafra.
+        </p>
+
+    </div>
+
+</section>
+
+<section class="section">
+
+    <div class="container">
+
+        <div class="notice">
+            Demonstration business dashboard.
+            All current requests and commercial
+            values are simulated.
+        </div>
+
+        <!-- BUSINESS SELECTOR -->
+
+        <div class="dashboard-toolbar">
+
+            <div>
+
+                <div class="eyebrow">
+                    RECEIVING BUSINESS
+                </div>
+
+                <h2>{{ business.name }}</h2>
+
+                <p>
+                    {{ business.community.name }}
+                    · {{ business.category }}
+                </p>
+
+            </div>
+
+            <form method="GET"
+                  action="{{ url_for(
+                      'main.business_dashboard'
+                  ) }}">
+
+                <label for="business_id">
+                    Select Business
+                </label>
+
+                <select name="business_id"
+                        id="business_id"
+                        onchange="this.form.submit()">
+
+                    {% for item in businesses %}
+
+                    <option value="{{ item.id }}"
+                        {% if item.id == business.id %}
+                            selected
+                        {% endif %}>
+
+                        {{ item.name }}
+
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+                <noscript>
+                    <button type="submit">
+                        View Business
+                    </button>
+                </noscript>
+
+            </form>
+
+        </div>
+
+        <!-- KEY PERFORMANCE INDICATORS -->
+
+        <div class="dashboard-metrics">
+
+            <article class="metric-card">
+
+                <span class="metric-label">
+                    Incoming Requests
+                </span>
+
+                <strong>
+                    {{ metrics.total_requests }}
+                </strong>
+
+                <p>All recorded customer requests</p>
+
+            </article>
+
+            <article class="metric-card">
+
+                <span class="metric-label">
+                    Expected Participants
+                </span>
+
+                <strong>
+                    {{ metrics.expected_participants }}
+                </strong>
+
+                <p>Active potential customers</p>
+
+            </article>
+
+            <article class="metric-card">
+
+                <span class="metric-label">
+                    Potential Commercial Value
+                </span>
+
+                <strong>
+
+                    AED {{ "%.2f"|format(
+                        metrics.potential_value
+                    ) }}
+
+                </strong>
+
+                <p>Not realized revenue</p>
+
+            </article>
+
+            <article class="metric-card">
+
+                <span class="metric-label">
+                    Confirmed Reservations
+                </span>
+
+                <strong>
+                    {{ metrics.confirmed_requests }}
+                </strong>
+
+                <p>Business-approved requests</p>
+
+            </article>
+
+        </div>
+
+        <!-- REQUEST STATUS -->
+
+        <div class="dashboard-status-grid">
+
+            <div class="status-card">
+
+                <span>Pending Requests</span>
+
+                <strong>
+                    {{ metrics.pending_requests }}
+                </strong>
+
+            </div>
+
+            <div class="status-card">
+
+                <span>Confirmed Requests</span>
+
+                <strong>
+                    {{ metrics.confirmed_requests }}
+                </strong>
+
+            </div>
+
+            <div class="status-card">
+
+                <span>Completed Experiences</span>
+
+                <strong>
+                    {{ metrics.redeemed_requests }}
+                </strong>
+
+            </div>
+
+        </div>
+
+        <!-- SOURCE FESTIVAL ANALYTICS -->
+
+        <article class="dashboard-panel">
+
+            <div class="section-heading">
+
+                <div class="eyebrow">
+                    CROSS-FESTIVAL ATTRIBUTION
+                </div>
+
+                <h2>Where your customers come from</h2>
+
+                <p>
+                    Identify which festivals are
+                    generating opportunities
+                    for your business.
+                </p>
+
+            </div>
+
+            {% for festival, count in source_counts.items() %}
+
+            <div class="source-item">
+
+                <div class="source-heading">
+
+                    <strong>{{ festival }}</strong>
+
+                    <span>{{ count }} requests</span>
+
+                </div>
+
+                <div class="source-track">
+
+                    <div class="source-fill"
+                         style="width: {{
+                             count /
+                             metrics.total_requests *
+                             100
+                         }}%">
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            {% else %}
+
+            <p>No customer demand recorded yet.</p>
+
+            {% endfor %}
+
+        </article>
+
+        <!-- CUSTOMER REQUESTS -->
+
+        <article class="dashboard-panel">
+
+            <div class="section-heading">
+
+                <div class="eyebrow">
+                    ATHAR EXCHANGE
+                </div>
+
+                <h2>Incoming customer demand</h2>
+
+                <p>
+                    Customer requests transferred
+                    from other festivals.
+                </p>
+
+            </div>
+
+            <div class="table-responsive">
+
+                <table class="dashboard-table">
+
+                    <thead>
+
+                        <tr>
+                            <th>Reference</th>
+                            <th>Origin</th>
+                            <th>Experience</th>
+                            <th>Participants</th>
+                            <th>Potential Value</th>
+                            <th>Status</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for item in requests %}
+
+                        <tr>
+
+                            <td>
+                                #ATH-{{ "%04d"|format(
+                                    item.id
+                                ) }}
+                            </td>
+
+                            <td>
+
+                                <strong>
+                                    {{ item.source_festival.community.name }}
+                                </strong>
+
+                                <small>
+                                    {{ item.source_festival.name }}
+                                </small>
+
+                            </td>
+
+                            <td>{{ item.offer.title }}</td>
+
+                            <td>{{ item.quantity }}</td>
+
+                            <td>
+
+                                AED {{ "%.2f"|format(
+                                    item.potential_value_fils / 100
+                                ) }}
+
+                            </td>
+
+                            <td>
+
+                                <span class="request-status
+                                             status-{{ item.status }}">
+
+                                    {{ item.status|capitalize }}
+
+                                </span>
+
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+
+                            <td colspan="6">
+                                No requests received yet.
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </article>
+
+        <!-- INVENTORY PREPARATION -->
+
+        <article class="dashboard-panel">
+
+            <div class="section-heading">
+
+                <div class="eyebrow">
+                    BUSINESS PREPARATION
+                </div>
+
+                <h2>Experience and capacity overview</h2>
+
+                <p>
+                    Review available capacity before
+                    accepting future reservations.
+                </p>
+
+            </div>
+
+            <div class="card-grid">
+
+                {% for offer in business.offers %}
+
+                <div class="inventory-card">
+
+                    <h3>{{ offer.title }}</h3>
+
+                    <p>{{ offer.festival.name }}</p>
+
+                    <hr>
+
+                    <p>
+                        Total capacity:
+                        <strong>
+                            {{ offer.total_capacity }}
+                        </strong>
+                    </p>
+
+                    <p>
+                        Reserved:
+                        <strong>
+                            {{ offer.reserved_capacity }}
+                        </strong>
+                    </p>
+
+                    <p>
+                        Remaining:
+                        <strong>
+                            {{ offer.total_capacity -
+                               offer.reserved_capacity }}
+                        </strong>
+                    </p>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+        </article>
+
+    </div>
+
+</section>
+
+{% endblock %}

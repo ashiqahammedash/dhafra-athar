@@ -1,0 +1,240 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+{{ festival.name }} | Dhafra Athar
+{% endblock %}
+
+{% block content %}
+
+<section class="detail-header">
+
+    <div class="container">
+
+        <div class="eyebrow">
+            {{ festival.community.name }}
+        </div>
+
+        <h1>{{ festival.name }}</h1>
+
+        <p>{{ festival.description }}</p>
+
+    </div>
+
+</section>
+
+<section class="section">
+
+    <div class="container">
+
+        <div class="section-heading">
+
+            <div class="eyebrow">Athar Preview</div>
+
+            <h2>Discover Local Experiences</h2>
+
+            <p>
+                Explore experiences offered by local
+                community businesses.
+            </p>
+
+        </div>
+
+        <div class="notice">
+            All listed businesses, prices and experiences
+            are demonstration data. No real bookings
+            or payments are available at this stage.
+        </div>
+
+        <div class="card-grid">
+
+            {% for offer in offers %}
+
+            <article class="festival-card">
+
+                <div class="card-cover">
+                    <h3>{{ offer.category }}</h3>
+                </div>
+
+                <div class="card-body">
+
+                    <span class="demo-label">
+                        Demo Experience
+                    </span>
+
+                    <h3>{{ offer.title }}</h3>
+
+                    <p>{{ offer.description }}</p>
+
+                    <p>
+                        Presented by:
+                        {{ offer.business.name }}
+                    </p>
+
+                    <div class="offer-price">
+                        AED {{ "%.2f"|format(
+                            offer.price_fils / 100
+                        ) }}
+                    </div>
+
+                    <p>
+                        {{ offer.total_capacity -
+                           offer.reserved_capacity }}
+                        sample places available
+                    </p>
+
+                </div>
+
+            </article>
+
+            {% else %}
+
+            <p>
+                No demonstration experiences are currently
+                listed for this festival.
+            </p>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+</section>
+
+<section class="section section-white">
+
+    <div class="container">
+
+        <div class="section-heading">
+
+            <div class="eyebrow">
+                Continue Your Journey
+            </div>
+
+            <h2>Discover another festival</h2>
+
+            <p>
+                Every festival is an opportunity to
+                connect with another community.
+            </p>
+
+        </div>
+
+        <div class="card-grid">
+
+            {% for item in other_festivals %}
+
+            <article class="festival-card">
+
+                <div class="card-cover">
+                    <h3>{{ item.community.name }}</h3>
+                </div>
+
+                <div class="card-body">
+
+                    <h3>{{ item.name }}</h3>
+
+                    <p>{{ item.description }}</p>
+
+                    <a class="card-link"
+                       href="{{ url_for(
+                           'main.festival_detail',
+                           festival_id=item.id
+                       ) }}">
+                        Discover More →
+                    </a>
+
+                </div>
+
+            </article>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+</section>
+
+<section class="section">
+
+    <div class="container">
+
+        <div class="section-heading">
+
+            <div class="eyebrow">
+                ATHAR EXCHANGE
+            </div>
+
+            <h2>Get a taste of your next festival.</h2>
+
+            <p>
+                Continue your journey by discovering
+                experiences from other festivals.
+            </p>
+
+        </div>
+
+        <div class="card-grid">
+
+            {% for offer in preview_offers %}
+
+            <article class="festival-card">
+
+                <div class="card-cover">
+
+                    <h3>
+                        {{ offer.festival.community.name }}
+                    </h3>
+
+                </div>
+
+                <div class="card-body">
+
+                    <span class="demo-label">
+                        Upcoming Experience — Demo
+                    </span>
+
+                    <h3>{{ offer.title }}</h3>
+
+                    <p>{{ offer.festival.name }}</p>
+
+                    <p>{{ offer.description }}</p>
+
+                    <div class="offer-price">
+
+                        AED {{ "%.2f"|format(
+                            offer.price_fils / 100
+                        ) }}
+
+                    </div>
+
+                    <a class="button button-green"
+                       href="{{ url_for(
+                           'main.offer_detail',
+                           offer_id=offer.id,
+                           source=festival.id
+                       ) }}">
+
+                        Unlock Next Experience →
+
+                    </a>
+
+                </div>
+
+            </article>
+
+            {% else %}
+
+            <p>No cross-festival previews are available.</p>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

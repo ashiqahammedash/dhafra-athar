@@ -1,0 +1,207 @@
+
+from datetime import datetime, timezone
+from app import db
+import secrets
+
+
+class Community(db.Model):
+    __tablename__ = "communities"
+
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(100), nullable=False, unique=True)
+    description = db.Column(db.Text)
+
+
+class Festival(db.Model):
+    __tablename__ = "festivals"
+
+    id = db.Column(db.Integer, primary_key=True)
+    community_id = db.Column(
+        db.Integer,
+        db.ForeignKey("communities.id"),
+        nullable=False
+    )
+
+    name = db.Column(db.String(200), nullable=False)
+    description = db.Column(db.Text)
+    category = db.Column(db.String(100))
+    start_date = db.Column(db.Date)
+    end_date = db.Column(db.Date)
+    is_demo = db.Column(db.Boolean, default=True)
+
+    community = db.relationship(
+        "Community", backref="festivals"
+    )
+
+
+class Business(db.Model):
+    __tablename__ = "businesses"
+
+    id = db.Column(db.Integer, primary_key=True)
+    community_id = db.Column(
+        db.Integer,
+        db.ForeignKey("communities.id"),
+        nullable=False
+    )
+
+    name = db.Column(db.String(150), nullable=False)
+    category = db.Column(db.String(100))
+    description = db.Column(db.Text)
+    is_demo = db.Column(db.Boolean, default=True)
+
+    community = db.relationship(
+        "Community", backref="businesses"
+    )
+
+
+class Offer(db.Model):
+    __tablename__ = "offers"
+
+    id = db.Column(db.Integer, primary_key=True)
+
+    business_id = db.Column(
+        db.Integer,
+        db.ForeignKey("businesses.id"),
+        nullable=False
+    )
+
+    festival_id = db.Column(
+        db.Integer,
+        db.ForeignKey("festivals.id"),
+        nullable=False
+    )
+
+    title = db.Column(db.String(200), nullable=False)
+    description = db.Column(db.Text)
+    category = db.Column(db.String(100))
+    price_fils = db.Column(db.Integer, nullable=False)
+    total_capacity = db.Column(db.Integer, default=20)
+    reserved_capacity = db.Column(db.Integer, default=0)
+    active = db.Column(db.Boolean, default=True)
+    is_demo = db.Column(db.Boolean, default=True)
+
+    business = db.relationship(
+        "Business", backref="offers"
+    )
+
+    festival = db.relationship(
+        "Festival", backref="offers"
+    )
+
+
+class DemandRequest(db.Model):
+    __tablename__ = "demand_requests"
+
+    id = db.Column(db.Integer, primary_key=True)
+
+    source_festival_id = db.Column(
+        db.Integer,
+        db.ForeignKey("festivals.id"),
+        nullable=False
+    )
+
+    destination_festival_id = db.Column(
+        db.Integer,
+        db.ForeignKey("festivals.id"),
+        nullable=False
+    )
+
+    offer_id = db.Column(
+        db.Integer,
+        db.ForeignKey("offers.id"),
+        nullable=False
+    )
+
+    quantity = db.Column(db.Integer, nullable=False)
+    quoted_price_fils = db.Column(db.Integer, nullable=False)
+    status = db.Column(db.String(30), default="requested")
+    consent_given = db.Column(db.Boolean, default=False)
+    is_demo = db.Column(db.Boolean, default=True)
+
+    created_at = db.Column(
+        db.DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc)
+    )
+
+    source_festival = db.relationship(
+        "Festival",
+        foreign_keys=[source_festival_id]
+    )
+
+    destination_festival = db.relationship(
+        "Festival",
+        foreign_keys=[destination_festival_id]
+    )
+
+    offer = db.relationship(
+        "Offer", backref="demand_requests"
+    )
+
+    @property
+    def potential_value_fils(self):
+        return self.quantity * self.quoted_price_fils
+
+
+class AtharPass(db.Model):
+    __tablename__ = "athar_passes"
+
+    id = db.Column(db.Integer, primary_key=True)
+
+    demand_request_id = db.Column(
+        db.Integer,
+        db.ForeignKey("demand_requests.id"),
+        nullable=False,
+        unique=True
+    )
+
+    pass_token = db.Column(
+        db.String(100),
+        unique=True,
+        nullable=False,
+        default=lambda: secrets.token_urlsafe(24)
+    )
+
+    status = db.Column(db.String(30), default="issued")
+
+    issued_at = db.Column(
+        db.DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc)
+    )
+
+    expires_at = db.Column(db.DateTime(timezone=True))
+    redeemed_at = db.Column(db.DateTime(timezone=True))
+
+    demand_request = db.relationship(
+        "DemandRequest",
+        backref=db.backref("athar_pass", uselist=False)
+    )
+
+
+class Transaction(db.Model):
+    __tablename__ = "transactions"
+
+    id = db.Column(db.Integer, primary_key=True)
+
+    pass_id = db.Column(
+        db.Integer,
+        db.ForeignKey("athar_passes.id"),
+        nullable=False,
+        unique=True
+    )
+
+    amount_fils = db.Column(db.Integer, nullable=False)
+    verification_status = db.Column(
+        db.String(30), default="pending"
+    )
+
+    is_demo = db.Column(db.Boolean, default=True)
+
+    completed_at = db.Column(
+        db.DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc)
+    )
+
+    athar_pass = db.relationship(
+        "AtharPass",
+        backref=db.backref("transaction", uselist=False)
+    )
