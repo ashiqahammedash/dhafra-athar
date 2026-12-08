@@ -216,7 +216,7 @@ def health():
     return jsonify({
         "application": "Dhafra Athar",
         "status": "healthy",
-        "version": "0.3.0",
+        "version": "0.3.1",
         "communities": Community.query.count(),
         "festivals": Festival.query.count(),
         "businesses": Business.query.count(),
