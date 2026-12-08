@@ -669,3 +669,141 @@ The following are outside the initial scope:
 
 **Dhafra Athar — Every Visit Leaves a Lasting Impact.**
 
+
+---
+
+# Proposed AI-Assisted Architecture
+
+Updated: 8 December 2026
+
+## 1. Architectural Approach
+
+The existing Flask application and SQLAlchemy
+database will be retained.
+
+A lightweight agent orchestration layer will
+coordinate economic intelligence services.
+
+The architecture will use a hybrid approach
+combining deterministic business rules,
+statistical analytics, optimization algorithms
+and LLM-assisted reasoning.
+
+## 2. Architecture Diagram
+
+```mermaid
+flowchart TD
+    V[Visitor Portal] --> F[Flask Application]
+    B[Business Portal] --> F
+    I[Intelligence Portal] --> F
+
+    F --> A[Athar Intelligence Agent]
+
+    A --> E[Exchange Service]
+    A --> R[Recovery Service]
+    A --> D[Discovery Service]
+    A --> M[Impact Service]
+
+    A --> L[LLM Reasoning Layer]
+
+    E --> DB[(SQLite Database)]
+    R --> DB
+    D --> DB
+    M --> DB
+
+    A --> H[Human Approval]
+    H --> S[Validated Action Service]
+    S --> DB
+```
+
+## 3. Proposed Intelligence Layer
+
+The agent controller will:
+
+- Receive economic events and analysis requests.
+- Select appropriate analytical tools.
+- Retrieve relevant structured information.
+- Generate recommendations.
+- Validate recommendation constraints.
+- Request human approval when necessary.
+- Record recommendation outcomes.
+
+## 4. Proposed Services
+
+| Service | Responsibility |
+|---|---|
+| Demand Service | Capture and transfer customer demand |
+| Pass Service | Manage Athar Pass lifecycle |
+| Business Service | Aggregate business demand and capacity |
+| Reservation Service | Validate and manage reservations |
+| Recovery Service | Identify alternative fulfillment |
+| Discovery Service | Analyze emerging opportunities |
+| Impact Service | Calculate economic indicators |
+| Agent Service | Coordinate analytical tools and AI reasoning |
+
+## 5. Proposed Database Extensions
+
+Existing database entities will be retained.
+
+Additional entities may include:
+
+- Unmet demand records.
+- Recovery recommendations.
+- Collaborative fulfillment allocations.
+- Agent recommendations.
+- Human approval records.
+- Economic lifecycle events.
+- User accounts and audit records.
+
+The final database design will be limited to
+the requirements of the working MVP.
+
+## 6. AI Integration
+
+The proposed LLM integration will use structured
+inputs and validated outputs.
+
+The LLM will support:
+
+- Semantic opportunity interpretation.
+- Recommendation generation.
+- Explanation of analytical findings.
+- Prioritization of potential actions.
+
+The LLM will not be the authoritative source
+for financial calculations, available capacity,
+reservation status or transaction records.
+
+These operations will be controlled by
+deterministic application services.
+
+## 7. Security Architecture
+
+- Authentication and role-based authorization.
+- CSRF protection.
+- Server-side input validation.
+- Environment-based API secret management.
+- Validated agent tool execution.
+- Human approval for commercial actions.
+- Recommendation and action audit logging.
+- Minimal disclosure of customer information.
+
+Agent tools will not receive unrestricted
+database or operating system access.
+
+## 8. Deployment Strategy
+
+The hackathon prototype will initially operate
+in a controlled demonstration environment.
+
+Production deployment, scalability and external
+integrations require additional validation.
+
+## 9. Implementation Status
+
+The Flask foundation, database, visitor portal,
+demand transfer and business dashboard are
+implemented in v0.3.1.
+
+The intelligence architecture described in this
+section is proposed for subsequent development.

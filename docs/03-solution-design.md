@@ -621,3 +621,117 @@ The core objective is not merely to promote upcoming festivals but to ensure tha
 ---
 
 **Dhafra Athar — One Region. Connected Communities. Lasting Impact.**
+
+---
+
+# Revised Solution Design - AI-Assisted Economic Coordination
+
+Updated: 8 December 2026
+
+## 1. Product Evolution
+
+Dhafra Athar extends its original cross-festival
+demand transfer concept into an intelligent regional
+economic coordination platform.
+
+The existing demand transfer engine remains the
+foundation of the proposed solution.
+
+## 2. Athar Intelligence
+
+Athar Intelligence is a proposed proactive,
+explainable AI-assisted agent that analyzes
+regional economic activity and recommends
+actionable commercial opportunities.
+
+The agent operates through four capabilities.
+
+## 3. Athar Exchange
+
+Purpose: Transfer economic opportunities.
+
+Functions:
+
+- Capture visitor demand.
+- Connect originating and destination festivals.
+- Match visitors with suitable local businesses.
+- Generate unique Athar Passes.
+- Preserve originating festival attribution.
+
+## 4. Athar Recover
+
+Purpose: Recover otherwise unfulfilled demand.
+
+Functions:
+
+- Detect rejected and partially fulfilled requests.
+- Identify unused business capacity.
+- Recommend suitable alternative businesses.
+- Propose collaborative fulfillment across producers.
+- Estimate potentially recoverable commercial value.
+
+Customer and business approval is required before
+any alternative fulfillment is confirmed.
+
+## 5. Athar Discover
+
+Purpose: Identify emerging economic opportunities.
+
+Functions:
+
+- Analyze unmet visitor interests.
+- Detect gaps between demand and available supply.
+- Identify potential new products and experiences.
+- Recommend off-season commercial activities.
+- Explore reverse tourism opportunities.
+- Support inclusive business discovery.
+
+Advanced recommendations will initially use
+limited demonstration data and scenario analysis.
+
+## 6. Athar Impact
+
+Purpose: Measure and sustain economic opportunities.
+
+Functions:
+
+- Track cross-festival demand transfers.
+- Measure potentially recovered demand.
+- Record completed experiences.
+- Attribute outcomes to originating festivals.
+- Measure business and community participation.
+- Distinguish potential commercial value from
+  verified commercial outcomes.
+
+## 7. Integrated User Journey
+
+1. A visitor discovers an experience.
+2. Customer demand is captured.
+3. The receiving business reviews the request.
+4. The agent identifies potential capacity gaps.
+5. Suitable recovery options are recommended.
+6. Participating businesses and customers approve.
+7. The experience is confirmed and redeemed.
+8. Economic outcomes are recorded and attributed.
+
+## 8. Proposed Differentiation
+
+Dhafra Athar is designed to go beyond discovery
+and booking by connecting demand transfer,
+opportunity recovery, collaborative fulfillment
+and economic intelligence in one lifecycle.
+
+This differentiation remains subject to competitor
+research and real-user validation.
+
+## 9. Scope Control
+
+The hackathon MVP will use one central agent
+and four shared capabilities rather than multiple
+independent intelligence systems.
+
+The current v0.3.1 prototype implements the
+initial Exchange functionality and business
+demand analytics.
+
+Other capabilities are planned enhancements.

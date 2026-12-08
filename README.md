@@ -277,19 +277,65 @@ subject to validation.
 - Real-world economic impact is not yet established.
 - The application is intended for local demonstration.
 
-## 21. Milestone 3 - Development Plan
+## 21. Revised Product Vision and Development Plan
 
-Target: 15 December 2026
+### Athar Intelligence
 
-- Reservation confirmation and rejection
-- Automatic capacity management
-- Athar Pass status synchronization
-- QR code generation
-- Single-use pass redemption
-- Regional economic impact dashboard
-- Authentication and access controls
-- Functional and security testing
+Dhafra Athar is evolving into an AI-assisted regional
+economic coordination platform that transforms seasonal
+festival demand into continuous commercial opportunities
+for local businesses, productive families and artisans.
+
+The platform will operate through one intelligent agent
+with four interconnected capabilities.
+
+| Capability | Purpose |
+|---|---|
+| Athar Exchange | Transfer customer demand between festivals and communities |
+| Athar Recover | Recover unfulfilled demand and coordinate collaborative fulfillment |
+| Athar Discover | Identify unmet demand and new economic opportunities |
+| Athar Impact | Measure economic outcomes and community participation |
+
+The agent will generate database-grounded, explainable
+recommendations with human approval for commercial decisions.
+
+### December 15 - Working Core
+
+- AI-assisted economic coordination agent
+- Lost opportunity recovery
+- Collaborative microbusiness fulfillment
+- Intelligent opportunity discovery
+- Inclusive business matching
+- Reservation confirmation and capacity management
+- QR-enabled Athar Pass and single-use redemption
+- Regional economic intelligence dashboard
+- Economic impact traceability
+- Essential authentication and access controls
+- Functional testing
 - Feedback from at least two real potential users
+
+Advanced opportunity discovery, reverse tourism and
+off-season economic intelligence will be explored
+through lightweight prototypes and simulations.
+
+### Implementation Status
+
+Version v0.3.1 provides the working foundation for
+festival discovery, demand transfer, Athar Pass
+generation and business demand analytics.
+
+The AI-assisted capabilities described above are
+planned enhancements and are not yet implemented.
+
+### Additional Documentation
+
+- [Solution Design](docs/03-solution-design.md)
+- [System Architecture](docs/04-system-architecture.md)
+- [AI Agent Design](docs/05-ai-agent-design.md)
+- [Milestone Development Plan](docs/06-milestone-development-plan.md)
+
+---
+
 
 ## 22. Project Milestones
 
