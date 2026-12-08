@@ -1,4 +1,25 @@
 
+
+
+## Working Prototype Demonstration
+
+**Tatweer Hackathon Edition 2 - Check-in 2**
+
+Watch our working prototype, demonstrating cross-festival
+demand transfer, Athar Pass generation and business
+demand intelligence.
+
+[![Watch Dhafra Athar Demonstration](https://img.youtube.com/vi/XypBzcH0Drc/hqdefault.jpg)](https://youtu.be/XypBzcH0Drc)
+
+**[Watch the demonstration on YouTube](https://youtu.be/XypBzcH0Drc)**
+
+**Prototype Version:** v0.3.1
+
+The demonstration uses simulated commercial data.
+Athar Intelligence is planned for the next milestone.
+
+---
+
 # Dhafra Athar (أثر)
 
 ### Every Visit Leaves a Lasting Impact
