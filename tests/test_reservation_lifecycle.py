@@ -1201,6 +1201,8 @@ from app.services.recovery_transfer_service import (
 
 def impact_transfer(demand, offer):
 
+    from app.models import DemandRequest
+
     accept_recovery(
         demand.athar_pass.pass_token,
         offer.id,
