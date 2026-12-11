@@ -199,10 +199,19 @@ def view_pass(token):
         pass_token=token
     ).first_or_404()
 
+    from app.services.recovery_service import (
+        find_recovery_options
+    )
+
+    demand = athar_pass.demand_request
+
+    recovery_options = find_recovery_options(demand)
+
     return render_template(
         "athar_pass.html",
         athar_pass=athar_pass,
-        demand=athar_pass.demand_request
+        demand=demand,
+        recovery_options=recovery_options
     )
 
 

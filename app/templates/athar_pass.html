@@ -156,8 +156,7 @@ My Athar Pass | Dhafra Athar
 
                     <p>
                         No capacity has been reserved.
-                        Alternative recommendations are
-                        planned for the next development phase.
+                        Review the available recovery options below.
                     </p>
 
                     {% elif demand.status == "confirmed" %}
@@ -196,6 +195,8 @@ My Athar Pass | Dhafra Athar
             </div>
 
         </div>
+
+        {% include "recovery_options.html" %}
 
     </div>
 

@@ -469,3 +469,174 @@ def test_http_remote_business_login_blocked(
     )
 
     assert response.status_code == 403
+
+
+# ==========================================
+# ATHAR RECOVERY MATCHING TESTS
+# ==========================================
+
+from app.services.recovery_service import (
+    find_recovery_options
+)
+
+
+@pytest.fixture
+def recovery_scenario(scenario):
+
+    source, artisan, other, original = scenario
+
+    alternatives = []
+
+    for name, price, capacity in [
+        ("Affordable Alternative", 7500, 6),
+        ("Premium Alternative", 8500, 8),
+        ("Limited Capacity", 7000, 3)
+    ]:
+
+        business = Business(
+            name=name,
+            community_id=artisan.community_id,
+            is_demo=True
+        )
+
+        db.session.add(business)
+        db.session.flush()
+
+        offer = Offer(
+            title=original.title,
+            category=original.category,
+            festival_id=original.festival_id,
+            business_id=business.id,
+            price_fils=price,
+            total_capacity=capacity,
+            reserved_capacity=0,
+            active=True,
+            is_demo=True
+        )
+
+        db.session.add(offer)
+        alternatives.append(offer)
+
+    db.session.commit()
+
+    return source, original, alternatives
+
+
+def test_recovery_ranking(recovery_scenario):
+
+    source, original, alternatives = recovery_scenario
+
+    demand, athar_pass = create_demand(
+        source.id, original.id, 4, True
+    )
+
+    options = find_recovery_options(demand)
+
+    assert len(options) == 2
+    assert options[0]["offer_id"] == alternatives[0].id
+    assert options[0]["recommended"] is True
+    assert options[0]["total_price_fils"] == 30000
+    assert options[1]["price_difference_fils"] == 4000
+
+    assert demand.status == "unmet"
+    assert all(
+        offer.reserved_capacity == 0
+        for offer in alternatives
+    )
+
+
+def test_recovery_dynamic_group_size(recovery_scenario):
+
+    source, original, alternatives = recovery_scenario
+
+    demand, athar_pass = create_demand(
+        source.id, original.id, 3, True
+    )
+
+    options = find_recovery_options(demand)
+
+    assert len(options) == 3
+    assert options[0]["offer_id"] == alternatives[2].id
+    assert options[0]["total_price_fils"] == 21000
+
+
+def test_recovery_inactive_offer(recovery_scenario):
+
+    source, original, alternatives = recovery_scenario
+
+    alternatives[0].active = False
+    db.session.commit()
+
+    demand, athar_pass = create_demand(
+        source.id, original.id, 4, True
+    )
+
+    options = find_recovery_options(demand)
+
+    assert len(options) == 1
+    assert options[0]["offer_id"] == alternatives[1].id
+
+
+def test_recovery_incompatible_experience(recovery_scenario):
+
+    source, original, alternatives = recovery_scenario
+
+    alternatives[0].title = "Unrelated Heritage Experience"
+    db.session.commit()
+
+    demand, athar_pass = create_demand(
+        source.id, original.id, 4, True
+    )
+
+    options = find_recovery_options(demand)
+
+    assert len(options) == 1
+    assert options[0]["offer_id"] == alternatives[1].id
+
+
+def test_recovery_no_available_options(recovery_scenario):
+
+    source, original, alternatives = recovery_scenario
+
+    demand, athar_pass = create_demand(
+        source.id, original.id, 10, True
+    )
+
+    assert find_recovery_options(demand) == []
+    assert demand.status == "unmet"
+
+
+def test_recovery_not_for_confirmed_requests(recovery_scenario):
+
+    source, original, alternatives = recovery_scenario
+
+    demand, athar_pass = create_demand(
+        source.id, original.id, 2, True
+    )
+
+    process_reservation(
+        demand.id, original.business_id, "confirm"
+    )
+
+    assert find_recovery_options(demand) == []
+
+
+def test_recovery_visitor_interface(
+    recovery_scenario, http_client
+):
+
+    source, original, alternatives = recovery_scenario
+
+    demand, athar_pass = create_demand(
+        source.id, original.id, 4, True
+    )
+
+    response = http_client.get(
+        f"/pass/{athar_pass.pass_token}"
+    )
+
+    assert response.status_code == 200
+    assert b"RECOMMENDED MATCH" in response.data
+    assert b"Affordable Alternative" in response.data
+    assert b"Premium Alternative" in response.data
+    assert b"Limited Capacity" not in response.data

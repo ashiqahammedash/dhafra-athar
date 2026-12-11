@@ -1014,3 +1014,146 @@ hr {
         width: 100%;
     }
 }
+
+
+/* ==========================================
+   ATHAR RECOVERY INTELLIGENCE
+   ========================================== */
+
+.recovery-section {
+    max-width: 850px;
+    margin: 48px auto 0;
+}
+
+.recovery-heading {
+    background: #173e38;
+    color: #ffffff;
+    padding: 28px;
+    border-radius: 12px;
+    margin-bottom: 24px;
+}
+
+.recovery-heading .eyebrow {
+    color: #c6a46b;
+}
+
+.recovery-heading h2 {
+    color: #ffffff;
+    margin: 10px 0;
+}
+
+.recovery-heading p {
+    color: #e1eae6;
+}
+
+.recovery-card {
+    background: #ffffff;
+    border: 1px solid #ded8ca;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 20px;
+}
+
+.recovery-recommended {
+    border: 2px solid #328779;
+}
+
+.recovery-badge {
+    display: inline-block;
+    background: #e2efe7;
+    color: #173e38;
+    padding: 7px 12px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.recovery-secondary {
+    background: #eee8db;
+    color: #635332;
+}
+
+.recovery-card h3 {
+    margin-top: 16px;
+}
+
+.recovery-location {
+    color: #65766f;
+    font-size: 14px;
+}
+
+.recovery-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin: 22px 0;
+}
+
+.recovery-metrics > div {
+    background: #f5f2eb;
+    border-radius: 8px;
+    padding: 15px;
+}
+
+.recovery-metrics small {
+    display: block;
+    font-size: 12px;
+    color: #65766f;
+    margin-bottom: 6px;
+}
+
+.recovery-metrics strong {
+    display: block;
+    font-size: 20px;
+    color: #173e38;
+}
+
+.recovery-reasons h4 {
+    margin-bottom: 10px;
+}
+
+.recovery-reasons ul {
+    list-style: none;
+    padding: 0;
+}
+
+.recovery-reasons li {
+    position: relative;
+    padding: 6px 0 6px 25px;
+    color: #355b4e;
+}
+
+.recovery-reasons li::before {
+    content: "+";
+    position: absolute;
+    left: 0;
+    color: #328779;
+    font-weight: bold;
+}
+
+.recovery-price-note {
+    margin-top: 18px;
+    background: #f0ece2;
+    padding: 14px;
+    border-radius: 6px;
+    font-weight: 600;
+}
+
+.recovery-disclaimer {
+    font-size: 13px;
+    color: #65766f;
+    margin: 15px 0 0;
+}
+
+@media (max-width: 600px) {
+
+    .recovery-metrics {
+        grid-template-columns: 1fr;
+    }
+
+    .recovery-card,
+    .recovery-heading {
+        padding: 18px;
+    }
+}

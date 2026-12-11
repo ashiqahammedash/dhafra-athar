@@ -1,0 +1,144 @@
+{% if demand.status in ("unmet", "recovery_proposed") %}
+
+<section class="recovery-section">
+
+    <div class="recovery-heading">
+
+        <div class="eyebrow">
+            ATHAR INTELLIGENCE | RECOVER
+        </div>
+
+        {% if recovery_options %}
+
+        <h2>We found a way to continue your journey.</h2>
+
+        <p>
+            Our matching engine identified
+            {{ recovery_options|length }}
+            compatible alternative experience(s)
+            for your entire group.
+        </p>
+
+        {% else %}
+
+        <h2>We are keeping your opportunity alive.</h2>
+
+        <p>
+            No compatible single-business alternative
+            is currently available. Your request remains
+            recorded for future recovery opportunities.
+        </p>
+
+        {% endif %}
+
+    </div>
+
+    {% for option in recovery_options %}
+
+    <article class="recovery-card
+        {% if option.recommended %}
+        recovery-recommended
+        {% endif %}">
+
+        {% if option.recommended %}
+
+        <span class="recovery-badge">
+            RECOMMENDED MATCH
+        </span>
+
+        {% else %}
+
+        <span class="recovery-badge recovery-secondary">
+            ALTERNATIVE OPTION
+        </span>
+
+        {% endif %}
+
+        <h3>{{ option.business_name }}</h3>
+
+        <p>{{ option.experience }}</p>
+
+        <p class="recovery-location">
+            {{ option.community }}
+        </p>
+
+        <div class="recovery-metrics">
+
+            <div>
+                <small>Available places</small>
+                <strong>{{ option.available_places }}</strong>
+            </div>
+
+            <div>
+                <small>Your group</small>
+                <strong>{{ option.requested_quantity }}</strong>
+            </div>
+
+            <div>
+                <small>Estimated total</small>
+                <strong>
+                    AED {{ "%.2f"|format(
+                        option.total_price_fils / 100
+                    ) }}
+                </strong>
+            </div>
+
+        </div>
+
+        <div class="recovery-reasons">
+
+            <h4>Why this option?</h4>
+
+            <ul>
+
+                {% for reason in option.reasons %}
+
+                <li>{{ reason }}</li>
+
+                {% endfor %}
+
+            </ul>
+
+        </div>
+
+        <div class="recovery-price-note">
+
+            {% if option.price_difference_fils == 0 %}
+
+            Original estimated budget maintained.
+
+            {% elif option.price_difference_fils < 0 %}
+
+            AED {{ "%.2f"|format(
+                (option.price_difference_fils|abs) / 100
+            ) }} below your original estimated budget.
+
+            {% else %}
+
+            AED {{ "%.2f"|format(
+                option.price_difference_fils / 100
+            ) }} above your original estimated budget.
+
+            {% endif %}
+
+        </div>
+
+        <p class="recovery-disclaimer">
+            Availability is indicative.
+            Alternative selection and business approval
+            will be enabled in the next development step.
+        </p>
+
+    </article>
+
+    {% endfor %}
+
+    <div class="notice">
+        Recommendations are generated from demonstration
+        availability, experience compatibility and pricing.
+        No reservation or payment has been made.
+    </div>
+
+</section>
+
+{% endif %}
