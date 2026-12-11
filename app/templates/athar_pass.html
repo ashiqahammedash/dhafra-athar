@@ -122,6 +122,54 @@ My Athar Pass | Dhafra Athar
 
                 </div>
 
+                {% if demand.status == "confirmed"
+                      and athar_pass.status == "confirmed" %}
+
+                <div class="notice"
+                     style="text-align:center; margin:20px 0;">
+
+                    <div class="eyebrow">
+                        EXPERIENCE REDEMPTION
+                    </div>
+
+                    <h3>Your experience awaits.</h3>
+
+                    <img src="{{ url_for(
+                        'main.pass_qr',
+                        token=athar_pass.pass_token
+                    ) }}"
+                         alt="Private Athar Pass redemption QR"
+                         width="200"
+                         height="200">
+
+                    <p>
+                        Present this QR code or your private
+                        pass reference to the receiving business.
+                    </p>
+
+                </div>
+
+                {% elif demand.status == "redeemed" %}
+
+                <div class="notice"
+                     style="text-align:center; margin:20px 0;">
+
+                    <h3>Experience successfully completed.</h3>
+
+                    <p>
+                        Your Athar Pass has been redeemed
+                        and cannot be used again.
+                    </p>
+
+                    <strong>
+                        Thank you for supporting
+                        Al Dhafra's local communities.
+                    </strong>
+
+                </div>
+
+                {% endif %}
+
                 <div class="pass-reference">
 
                     <small>UNIQUE PASS REFERENCE</small>

@@ -549,3 +549,89 @@ def select_recovery(token):
             "main.view_pass",
             token=token
         ), code=303)
+
+
+# ==========================================
+# ATHAR PASS QR AND REDEMPTION
+# ==========================================
+
+from io import BytesIO
+
+import qrcode
+
+from flask import send_file
+
+from app.services.redemption_service import (
+    redeem_pass,
+    pass_is_current,
+    RedemptionError
+)
+
+
+@main.route("/pass/<token>/qr")
+def pass_qr(token):
+
+    athar_pass = AtharPass.query.filter_by(
+        pass_token=token
+    ).first_or_404()
+
+    if (
+        athar_pass.status != "confirmed"
+        or athar_pass.demand_request.status != "confirmed"
+        or not pass_is_current(athar_pass)
+    ):
+        abort(403)
+
+    image = qrcode.make(athar_pass.pass_token)
+
+    buffer = BytesIO()
+
+    image.save(buffer, format="PNG")
+
+    buffer.seek(0)
+
+    response = send_file(
+        buffer,
+        mimetype="image/png",
+        max_age=0
+    )
+
+    response.headers["Cache-Control"] = "no-store"
+    response.headers["Referrer-Policy"] = "no-referrer"
+
+    return response
+
+
+@main.route("/business/redeem", methods=["POST"])
+def business_redeem():
+
+    business_id = session.get("business_id")
+
+    if not business_id or not can_manage_business(
+        business_id
+    ):
+        abort(403)
+
+    if request.form.get("completed") != "yes":
+        abort(400, description="Completion confirmation required.")
+
+    token = request.form.get("pass_token", "").strip()
+
+    try:
+
+        redeem_pass(token, business_id)
+
+        flash(
+            "Experience completed successfully. "
+            "Simulated economic outcome recorded.",
+            "success"
+        )
+
+    except RedemptionError as error:
+
+        flash(str(error), "error")
+
+    return redirect(url_for(
+        "main.business_dashboard",
+        business_id=business_id
+    ), code=303)

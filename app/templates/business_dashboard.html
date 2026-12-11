@@ -110,6 +110,70 @@ Athar Business | Dhafra Athar
 
             <p>You can review and process customer requests.</p>
 
+            <div class="recovery-card"
+                 style="margin-top:20px;">
+
+                <div class="eyebrow">
+                    ATHAR PASS | REDEMPTION
+                </div>
+
+                <h3>Complete a customer experience</h3>
+
+                <p>
+                    Scan the customer's QR using a compatible
+                    QR scanner or enter the private pass reference.
+                </p>
+
+                <form method="POST"
+                      action="{{ url_for('main.business_redeem') }}">
+
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    <div class="form-group">
+
+                        <label for="pass_token">
+                            Athar Pass Reference
+                        </label>
+
+                        <input type="text"
+                               id="pass_token"
+                               name="pass_token"
+                               placeholder="Enter or scan pass reference"
+                               autocomplete="off"
+                               maxlength="100"
+                               required>
+
+                    </div>
+
+                    <label class="consent-label">
+
+                        <input type="checkbox" name="completed" value="yes" required>
+
+                        <span>
+                            I confirm that the customer's
+                            experience has been completed.
+                        </span>
+
+                    </label>
+
+                    <button type="submit"
+                            class="button button-green full-width">
+
+                        Redeem Athar Pass
+
+                    </button>
+
+                </form>
+
+                <p class="recovery-disclaimer">
+                    Demonstration only. No actual payment
+                    is collected or verified.
+                </p>
+
+            </div>
+
             <form method="POST"
                   action="{{ url_for('main.business_logout') }}">
 

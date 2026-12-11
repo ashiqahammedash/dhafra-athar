@@ -1009,3 +1009,176 @@ def test_http_collaboration_hidden_for_single_match(
     assert response.status_code == 200
     assert b"RECOMMENDED MATCH" in response.data
     assert b"Proposed collaborative arrangement" not in response.data
+
+
+from datetime import datetime, timedelta, timezone
+
+from app.models import Transaction
+
+from app.services.redemption_service import (
+    redeem_pass,
+    RedemptionError
+)
+
+
+def test_pass_redemption(scenario):
+
+    source, artisan, other, offer = scenario
+
+    demand, athar_pass = create_demand(
+        source.id, offer.id, 2, True
+    )
+
+    process_reservation(
+        demand.id, artisan.id, "confirm"
+    )
+
+    transaction = redeem_pass(
+        athar_pass.pass_token, artisan.id
+    )
+
+    assert demand.status == "redeemed"
+    assert athar_pass.status == "redeemed"
+    assert athar_pass.redeemed_at is not None
+    assert transaction.amount_fils == 15000
+    assert transaction.verification_status == "simulated"
+    assert offer.reserved_capacity == 2
+    assert Transaction.query.count() == 1
+
+
+def test_duplicate_redemption(scenario):
+
+    source, artisan, other, offer = scenario
+
+    demand, athar_pass = create_demand(
+        source.id, offer.id, 2, True
+    )
+
+    process_reservation(
+        demand.id, artisan.id, "confirm"
+    )
+
+    redeem_pass(
+        athar_pass.pass_token, artisan.id
+    )
+
+    with pytest.raises(RedemptionError):
+
+        redeem_pass(
+            athar_pass.pass_token, artisan.id
+        )
+
+    assert Transaction.query.count() == 1
+
+
+def test_wrong_business_redemption(scenario):
+
+    source, artisan, other, offer = scenario
+
+    demand, athar_pass = create_demand(
+        source.id, offer.id, 2, True
+    )
+
+    process_reservation(
+        demand.id, artisan.id, "confirm"
+    )
+
+    with pytest.raises(RedemptionError):
+
+        redeem_pass(
+            athar_pass.pass_token, other.id
+        )
+
+    assert demand.status == "confirmed"
+    assert Transaction.query.count() == 0
+
+
+def test_unconfirmed_redemption(scenario):
+
+    source, artisan, other, offer = scenario
+
+    demand, athar_pass = create_demand(
+        source.id, offer.id, 2, True
+    )
+
+    with pytest.raises(RedemptionError):
+
+        redeem_pass(
+            athar_pass.pass_token, artisan.id
+        )
+
+    assert demand.status == "requested"
+    assert Transaction.query.count() == 0
+
+
+def test_expired_pass_redemption(scenario):
+
+    source, artisan, other, offer = scenario
+
+    demand, athar_pass = create_demand(
+        source.id, offer.id, 2, True
+    )
+
+    process_reservation(
+        demand.id, artisan.id, "confirm"
+    )
+
+    athar_pass.expires_at = (
+        datetime.now(timezone.utc) - timedelta(days=1)
+    )
+
+    db.session.commit()
+
+    with pytest.raises(RedemptionError):
+
+        redeem_pass(
+            athar_pass.pass_token, artisan.id
+        )
+
+    assert demand.status == "confirmed"
+    assert Transaction.query.count() == 0
+
+
+def test_http_qr_redemption(scenario, http_client):
+
+    source, artisan, other, offer = scenario
+
+    demand, athar_pass = create_demand(
+        source.id, offer.id, 2, True
+    )
+
+    url = f"/pass/{athar_pass.pass_token}"
+
+    assert http_client.get(url + "/qr").status_code == 403
+
+    process_reservation(
+        demand.id, artisan.id, "confirm"
+    )
+
+    qr = http_client.get(url + "/qr")
+
+    assert qr.status_code == 200
+    assert qr.mimetype == "image/png"
+
+    dashboard = login_business(
+        http_client, artisan.id
+    )
+
+    response = http_client.post(
+        "/business/redeem",
+        data={
+            "pass_token": athar_pass.pass_token,
+            "completed": "yes",
+            "csrf_token": csrf_from(dashboard)
+        },
+        follow_redirects=True
+    )
+
+    assert response.status_code == 200
+    assert Transaction.query.count() == 1
+
+    page = http_client.get(url)
+
+    assert b"Experience successfully completed" in page.data
+
+    assert http_client.get(url + "/qr").status_code == 403
