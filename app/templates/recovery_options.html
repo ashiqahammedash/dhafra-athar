@@ -1,3 +1,70 @@
+{% for category, message in
+        get_flashed_messages(with_categories=true) %}
+
+<div class="notice" role="status">
+    {{ message }}
+</div>
+
+{% endfor %}
+
+{% if recovery_origin %}
+
+<section class="recovery-section">
+
+    <article class="recovery-card">
+
+        <div class="eyebrow">
+            ATHAR RECOVER | JOURNEY CONTINUITY
+        </div>
+
+        <h2>Your original opportunity was retained.</h2>
+
+        <p>
+            Originally requested from
+            {{ recovery_origin.offer.business.name }}.
+        </p>
+
+        <p>
+            Alternative provider:
+            {{ demand.offer.business.name }}.
+        </p>
+
+        <p>
+            Original festival:
+            {{ demand.source_festival.name }}.
+        </p>
+
+        {% if demand.status in ("confirmed", "redeemed") %}
+
+        <strong>
+            Recovery booking confirmed.
+        </strong>
+
+        {% elif demand.status == "requested" %}
+
+        <strong>
+            Recovery request awaiting business approval.
+        </strong>
+
+        {% else %}
+
+        <strong>
+            Recovery remains in progress.
+        </strong>
+
+        {% endif %}
+
+        <p>
+            Your original journey attribution has
+            been preserved.
+        </p>
+
+    </article>
+
+</section>
+
+{% endif %}
+
 {% if demand.status in ("unmet", "recovery_proposed") %}
 
 <section class="recovery-section">
@@ -123,10 +190,48 @@
 
         </div>
 
+        <form method="POST"
+              action="{{ url_for(
+                  'main.select_recovery',
+                  token=athar_pass.pass_token
+              ) }}">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <input type="hidden"
+                   name="offer_id"
+                   value="{{ option.offer_id }}">
+
+            <input type="hidden"
+                   name="quoted_total_fils"
+                   value="{{ option.total_price_fils }}">
+
+            <label class="consent-label">
+
+                <input type="checkbox" name="consent" value="yes" required>
+
+                <span>
+                    I agree to transfer my request to
+                    this alternative business at the
+                    displayed estimated price.
+                </span>
+
+            </label>
+
+            <button type="submit"
+                    class="button button-green full-width">
+
+                Request This Alternative
+
+            </button>
+
+        </form>
+
         <p class="recovery-disclaimer">
-            Availability is indicative.
-            Alternative selection and business approval
-            will be enabled in the next development step.
+            Subject to business confirmation and
+            availability. No payment is required.
         </p>
 
     </article>

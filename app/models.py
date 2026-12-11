@@ -205,3 +205,40 @@ class Transaction(db.Model):
         "AtharPass",
         backref=db.backref("transaction", uselist=False)
     )
+
+
+class RecoveryTransfer(db.Model):
+
+    __tablename__ = "recovery_transfers"
+
+    id = db.Column(db.Integer, primary_key=True)
+
+    original_demand_id = db.Column(
+        db.Integer,
+        db.ForeignKey("demand_requests.id"),
+        nullable=False,
+        unique=True
+    )
+
+    replacement_demand_id = db.Column(
+        db.Integer,
+        db.ForeignKey("demand_requests.id"),
+        nullable=False,
+        unique=True
+    )
+
+    original_value_fils = db.Column(
+        db.Integer,
+        nullable=False
+    )
+
+    replacement_value_fils = db.Column(
+        db.Integer,
+        nullable=False
+    )
+
+    created_at = db.Column(
+        db.DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc),
+        nullable=False
+    )

@@ -640,3 +640,192 @@ def test_recovery_visitor_interface(
     assert b"Affordable Alternative" in response.data
     assert b"Premium Alternative" in response.data
     assert b"Limited Capacity" not in response.data
+
+
+from app.models import RecoveryTransfer, AtharPass
+
+from app.services.recovery_transfer_service import (
+    accept_recovery,
+    RecoveryTransferError
+)
+
+
+def test_recovery_acceptance(recovery_scenario):
+
+    source, original, alternatives = recovery_scenario
+
+    demand, athar_pass = create_demand(
+        source.id, original.id, 4, True
+    )
+
+    token = accept_recovery(
+        athar_pass.pass_token,
+        alternatives[0].id,
+        30000
+    )
+
+    replacement_pass = AtharPass.query.filter_by(
+        pass_token=token
+    ).one()
+
+    replacement = replacement_pass.demand_request
+
+    assert demand.status == "transferred"
+    assert athar_pass.status == "transferred"
+
+    assert replacement.status == "requested"
+    assert replacement.quantity == 4
+    assert replacement.source_festival_id == source.id
+    assert replacement.offer_id == alternatives[0].id
+
+    assert replacement.potential_value_fils == 30000
+    assert alternatives[0].reserved_capacity == 0
+
+    transfer = RecoveryTransfer.query.one()
+
+    assert transfer.original_demand_id == demand.id
+    assert transfer.replacement_demand_id == replacement.id
+
+
+def test_recovery_duplicate_transfer(recovery_scenario):
+
+    source, original, alternatives = recovery_scenario
+
+    demand, athar_pass = create_demand(
+        source.id, original.id, 4, True
+    )
+
+    original_token = athar_pass.pass_token
+
+    accept_recovery(
+        original_token, alternatives[0].id, 30000
+    )
+
+    with pytest.raises(RecoveryTransferError):
+
+        accept_recovery(
+            original_token, alternatives[1].id, 34000
+        )
+
+    assert RecoveryTransfer.query.count() == 1
+
+
+def test_recovery_changed_price(recovery_scenario):
+
+    source, original, alternatives = recovery_scenario
+
+    demand, athar_pass = create_demand(
+        source.id, original.id, 4, True
+    )
+
+    alternatives[0].price_fils = 8000
+    db.session.commit()
+
+    with pytest.raises(RecoveryTransferError):
+
+        accept_recovery(
+            athar_pass.pass_token,
+            alternatives[0].id,
+            30000
+        )
+
+    assert demand.status == "unmet"
+    assert RecoveryTransfer.query.count() == 0
+
+
+def test_recovery_changed_capacity(recovery_scenario):
+
+    source, original, alternatives = recovery_scenario
+
+    demand, athar_pass = create_demand(
+        source.id, original.id, 4, True
+    )
+
+    alternatives[0].reserved_capacity = 4
+    db.session.commit()
+
+    with pytest.raises(RecoveryTransferError):
+
+        accept_recovery(
+            athar_pass.pass_token,
+            alternatives[0].id,
+            30000
+        )
+
+    assert demand.status == "unmet"
+    assert RecoveryTransfer.query.count() == 0
+
+
+def test_recovery_business_confirmation(
+    recovery_scenario
+):
+
+    source, original, alternatives = recovery_scenario
+
+    demand, athar_pass = create_demand(
+        source.id, original.id, 4, True
+    )
+
+    token = accept_recovery(
+        athar_pass.pass_token,
+        alternatives[0].id,
+        30000
+    )
+
+    replacement_pass = AtharPass.query.filter_by(
+        pass_token=token
+    ).one()
+
+    replacement = replacement_pass.demand_request
+
+    result = process_reservation(
+        replacement.id,
+        alternatives[0].business_id,
+        "confirm"
+    )
+
+    assert result == "confirmed"
+    assert replacement_pass.status == "confirmed"
+    assert alternatives[0].reserved_capacity == 4
+    assert original.reserved_capacity == 0
+    assert demand.status == "transferred"
+
+
+def test_http_recovery_acceptance(
+    recovery_scenario, http_client
+):
+
+    source, original, alternatives = recovery_scenario
+
+    demand, athar_pass = create_demand(
+        source.id, original.id, 4, True
+    )
+
+    old_url = f"/pass/{athar_pass.pass_token}"
+
+    page = http_client.get(old_url)
+
+    response = http_client.post(
+        old_url + "/recover",
+        data={
+            "offer_id": alternatives[0].id,
+            "quoted_total_fils": 30000,
+            "consent": "yes",
+            "csrf_token": csrf_from(page)
+        },
+        follow_redirects=True
+    )
+
+    assert response.status_code == 200
+    assert b"Affordable Alternative" in response.data
+    assert b"JOURNEY CONTINUITY" in response.data
+
+    assert demand.status == "transferred"
+
+    old_pass = http_client.get(
+        old_url,
+        follow_redirects=True
+    )
+
+    assert old_pass.status_code == 200
+    assert b"Affordable Alternative" in old_pass.data

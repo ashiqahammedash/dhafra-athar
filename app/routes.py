@@ -203,7 +203,39 @@ def view_pass(token):
         find_recovery_options
     )
 
+    from app.models import RecoveryTransfer
+
     demand = athar_pass.demand_request
+
+    outgoing = RecoveryTransfer.query.filter_by(
+        original_demand_id=demand.id
+    ).first()
+
+    if outgoing:
+
+        replacement = db.session.get(
+            DemandRequest,
+            outgoing.replacement_demand_id
+        )
+
+        if replacement and replacement.athar_pass:
+
+            return redirect(url_for(
+                "main.view_pass",
+                token=replacement.athar_pass.pass_token
+            ))
+
+    incoming = RecoveryTransfer.query.filter_by(
+        replacement_demand_id=demand.id
+    ).first()
+
+    recovery_origin = (
+        db.session.get(
+            DemandRequest,
+            incoming.original_demand_id
+        )
+        if incoming else None
+    )
 
     recovery_options = find_recovery_options(demand)
 
@@ -211,7 +243,8 @@ def view_pass(token):
         "athar_pass.html",
         athar_pass=athar_pass,
         demand=demand,
-        recovery_options=recovery_options
+        recovery_options=recovery_options,
+        recovery_origin=recovery_origin
     )
 
 
@@ -438,3 +471,66 @@ def business_reservation(demand_id):
         "main.business_dashboard",
         business_id=business_id
     ))
+
+
+# ==========================================
+# CUSTOMER RECOVERY ACCEPTANCE
+# ==========================================
+
+from app.services.recovery_transfer_service import (
+    accept_recovery,
+    RecoveryTransferError
+)
+
+
+@main.route(
+    "/pass/<token>/recover",
+    methods=["POST"]
+)
+def select_recovery(token):
+
+    AtharPass.query.filter_by(
+        pass_token=token
+    ).first_or_404()
+
+    offer_id = request.form.get(
+        "offer_id", type=int
+    )
+
+    quoted_total = request.form.get(
+        "quoted_total_fils", type=int
+    )
+
+    if request.form.get("consent") != "yes":
+        abort(400, description="Recovery consent is required.")
+
+    if offer_id is None or quoted_total is None:
+        abort(400)
+
+    try:
+
+        new_token = accept_recovery(
+            token,
+            offer_id,
+            quoted_total
+        )
+
+        flash(
+            "Alternative requested. Awaiting "
+            "confirmation from the receiving business.",
+            "success"
+        )
+
+        return redirect(url_for(
+            "main.view_pass",
+            token=new_token
+        ), code=303)
+
+    except RecoveryTransferError as error:
+
+        flash(str(error), "error")
+
+        return redirect(url_for(
+            "main.view_pass",
+            token=token
+        ), code=303)
