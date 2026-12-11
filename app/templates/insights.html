@@ -1,0 +1,316 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+{% set m = impact.metrics %}
+
+<main class="impact-page">
+
+    <section class="impact-hero">
+
+        <div class="eyebrow">DHAFRA ATHAR | IMPACT</div>
+
+        <h1>Regional Economic Intelligence</h1>
+
+        <p>
+            One Region. Connected Communities.
+            Lasting Impact.
+        </p>
+
+        <p class="impact-disclaimer">
+            Demonstration dataset. All economic values
+            are simulated, not actual revenue or
+            verified payments.
+        </p>
+
+    </section>
+
+    <section class="impact-section">
+
+        <div class="eyebrow">ECONOMIC OUTCOMES</div>
+
+        <h2>Turning opportunities into experiences</h2>
+
+        <div class="impact-grid">
+
+            <article class="impact-metric featured">
+                <span>Completed economic value</span>
+                <strong>
+                    AED {{ "{:,.2f}".format(
+                        m.completed_value_fils / 100
+                    ) }}
+                </strong>
+                <small>Simulated completed experiences</small>
+            </article>
+
+            <article class="impact-metric">
+                <span>Unique customer opportunities</span>
+                <strong>{{ m.unique_opportunities }}</strong>
+                <small>Recovery transfers deduplicated</small>
+            </article>
+
+            <article class="impact-metric">
+                <span>Recovered and completed</span>
+                <strong>{{ m.recovered_completed }}</strong>
+                <small>Previously unfulfilled journeys</small>
+            </article>
+
+            <article class="impact-metric">
+                <span>Participants served</span>
+                <strong>{{ m.participants_served }}</strong>
+                <small>Completed experience places</small>
+            </article>
+
+            <article class="impact-metric">
+                <span>Businesses benefited</span>
+                <strong>{{ m.businesses_benefited }}</strong>
+                <small>Distinct receiving businesses</small>
+            </article>
+
+            <article class="impact-metric">
+                <span>Communities benefited</span>
+                <strong>{{ m.communities_benefited }}</strong>
+                <small>Distinct receiving communities</small>
+            </article>
+
+        </div>
+
+    </section>
+
+    <section class="impact-section">
+
+        <div class="eyebrow">OPPORTUNITY LIFECYCLE</div>
+
+        <h2>Where demand stands today</h2>
+
+        <div class="impact-grid">
+
+            {% for label, count, value in [
+
+                ("Awaiting confirmation",
+                 m.pending_requests,
+                 m.pending_value_fils),
+
+                ("Unmet opportunities",
+                 m.unmet_requests,
+                 m.unmet_value_fils),
+
+                ("Confirmed reservations",
+                 m.confirmed_requests,
+                 m.confirmed_value_fils),
+
+                ("Completed experiences",
+                 m.completed_experiences,
+                 m.completed_value_fils)
+
+            ] %}
+
+            <article class="impact-metric">
+                <span>{{ label }}</span>
+                <strong>{{ count }}</strong>
+                <small>
+                    AED {{ "{:,.2f}".format(value / 100) }}
+                </small>
+            </article>
+
+            {% endfor %}
+
+        </div>
+
+        <p class="impact-note">
+            Each customer journey is represented in
+            only one current lifecycle stage.
+        </p>
+
+    </section>
+
+    <section class="impact-section">
+
+        <div class="eyebrow">ATHAR RECOVER</div>
+
+        <h2>Economic opportunities retained</h2>
+
+        <div class="impact-grid">
+
+            <article class="impact-metric">
+                <span>Original opportunity value</span>
+                <strong>
+                    AED {{ "{:,.2f}".format(
+                        m.recovered_original_value_fils / 100
+                    ) }}
+                </strong>
+                <small>Original value of completed recoveries</small>
+            </article>
+
+            <article class="impact-metric featured">
+                <span>Recovered completed value</span>
+                <strong>
+                    AED {{ "{:,.2f}".format(
+                        m.recovered_completed_value_fils / 100
+                    ) }}
+                </strong>
+                <small>Included in completed economic value</small>
+            </article>
+
+            <article class="impact-metric">
+                <span>Confirmed recovery bookings</span>
+                <strong>{{ m.recovered_confirmed }}</strong>
+                <small>Awaiting experience completion</small>
+            </article>
+
+        </div>
+
+        <p class="impact-note">
+            Original opportunity values and recovered
+            outcome values describe the same journeys
+            and must not be added together.
+        </p>
+
+    </section>
+
+    <section class="impact-section">
+
+        <div class="eyebrow">CROSS-COMMUNITY ATTRIBUTION</div>
+
+        <h2>How festivals connect local economies</h2>
+
+        {% for flow in impact.flows %}
+
+        <article class="impact-flow">
+
+            <div class="impact-location">
+                <small>Origin festival</small>
+                <h3>{{ flow.origin }}</h3>
+            </div>
+
+            <div class="impact-flow-value">
+
+                <strong>
+                    AED {{ "{:,.2f}".format(
+                        flow.value_fils / 100
+                    ) }}
+                </strong>
+
+                <div class="impact-arrow">&rarr;</div>
+
+                <small>
+                    {{ flow.participants }} participants
+                </small>
+
+            </div>
+
+            <div class="impact-location">
+                <small>Receiving community</small>
+                <h3>{{ flow.destination }}</h3>
+            </div>
+
+        </article>
+
+        {% else %}
+
+        <p>No completed economic flows recorded yet.</p>
+
+        {% endfor %}
+
+    </section>
+
+    <section class="impact-section">
+
+        <div class="eyebrow">ECONOMIC TRACEABILITY</div>
+
+        <h2>Follow every opportunity</h2>
+
+        <div class="impact-table-wrap">
+
+            <table class="impact-table">
+
+                <thead>
+                    <tr>
+                        <th>Journey</th>
+                        <th>Origin</th>
+                        <th>Receiving business</th>
+                        <th>Transfers</th>
+                        <th>Participants</th>
+                        <th>Current value</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in impact.journeys %}
+
+                    <tr>
+
+                        <td>
+                            #ATH-{{ "%04d"|format(
+                                item.original_id
+                            ) }}
+
+                            {% if item.recovered %}
+
+                            &rarr;
+                            #ATH-{{ "%04d"|format(
+                                item.current_id
+                            ) }}
+
+                            {% endif %}
+                        </td>
+
+                        <td>{{ item.origin }}</td>
+
+                        <td>
+                            {{ item.business }}
+                            <br>
+                            <small>{{ item.destination }}</small>
+                        </td>
+
+                        <td>{{ item.transfer_count }}</td>
+
+                        <td>{{ item.quantity }}</td>
+
+                        <td>
+                            AED {{ "{:,.2f}".format(
+                                item.current_value_fils / 100
+                            ) }}
+                        </td>
+
+                        <td>
+                            <span class="impact-status {{ item.status }}">
+                                {{ item.status.replace(
+                                    "_", " "
+                                )|title }}
+                            </span>
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <p class="impact-note">
+            {{ m.total_demand_records }} demand records.
+            {{ m.unique_opportunities }} unique journeys.
+            {{ m.recovery_transfers }} recovery transfers.
+        </p>
+
+        {% if m.excluded_records %}
+
+        <p class="impact-note">
+            Data quality notice:
+            {{ m.excluded_records }} inconsistent records
+            were excluded from the calculations.
+        </p>
+
+        {% endif %}
+
+    </section>
+
+</main>
+
+{% endblock %}

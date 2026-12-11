@@ -635,3 +635,15 @@ def business_redeem():
         "main.business_dashboard",
         business_id=business_id
     ), code=303)
+
+
+@main.route("/insights")
+def insights():
+    from app.services.impact_service import (
+        get_regional_impact
+    )
+
+    return render_template(
+        "insights.html",
+        impact=get_regional_impact()
+    )

@@ -1157,3 +1157,201 @@ hr {
         padding: 18px;
     }
 }
+
+
+/* ATHAR REGIONAL IMPACT */
+
+.impact-page {
+    max-width: 1280px;
+    margin: auto;
+    padding: 28px 20px 60px;
+}
+
+.impact-hero {
+    background: linear-gradient(
+        135deg, #173e38, #245c50
+    );
+    color: #fff;
+    border-radius: 22px;
+    padding: 44px 32px;
+    margin-bottom: 28px;
+}
+
+.impact-hero h1 {
+    color: #fff;
+    font-size: clamp(30px, 4vw, 48px);
+    margin: 14px 0;
+}
+
+.impact-hero .eyebrow {
+    color: #d5b67e;
+}
+
+.impact-disclaimer {
+    font-size: 13px;
+    opacity: .85;
+    margin-top: 20px;
+}
+
+.impact-section {
+    background: #fff;
+    border: 1px solid #e2e8e5;
+    border-radius: 20px;
+    padding: 28px;
+    margin-bottom: 24px;
+    color: #173e38;
+}
+
+.impact-section h2 {
+    margin: 8px 0 24px;
+}
+
+.impact-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(210px, 1fr));
+    gap: 16px;
+}
+
+.impact-metric {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    background: #f4f7f5;
+    border: 1px solid #e2e8e5;
+    border-radius: 16px;
+    padding: 22px;
+}
+
+.impact-metric strong {
+    font-size: 29px;
+    color: #173e38;
+}
+
+.impact-metric small {
+    color: #526862;
+    line-height: 1.5;
+}
+
+.impact-metric.featured {
+    background: #173e38;
+    color: #fff;
+}
+
+.impact-metric.featured strong {
+    color: #e5c58a;
+}
+
+.impact-metric.featured small {
+    color: #e0ebe6;
+}
+
+.impact-note {
+    font-size: 13px;
+    line-height: 1.6;
+    color: #526862;
+    margin-top: 20px;
+}
+
+.impact-flow {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 18px;
+}
+
+.impact-location {
+    background: #173e38;
+    color: #fff;
+    padding: 22px;
+    border-radius: 15px;
+    text-align: center;
+}
+
+.impact-location h3 {
+    color: #fff;
+    margin: 10px 0;
+}
+
+.impact-flow-value {
+    text-align: center;
+}
+
+.impact-flow-value strong {
+    font-size: 24px;
+}
+
+.impact-arrow {
+    color: #b69a60;
+    font-size: 52px;
+    line-height: 1;
+}
+
+.impact-table-wrap {
+    overflow-x: auto;
+}
+
+.impact-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.impact-table th,
+.impact-table td {
+    text-align: left;
+    padding: 16px 12px;
+    border-bottom: 1px solid #e2e8e5;
+    vertical-align: top;
+}
+
+.impact-table th {
+    background: #f4f7f5;
+}
+
+.impact-status {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: #edf1ef;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.impact-status.redeemed {
+    background: #dcefe5;
+    color: #185d39;
+}
+
+.impact-status.confirmed {
+    background: #e2efe9;
+    color: #245c50;
+}
+
+.impact-status.unmet,
+.impact-status.recovery_proposed {
+    background: #fbefdb;
+    color: #815918;
+}
+
+@media (max-width: 700px) {
+
+    .impact-flow {
+        grid-template-columns: 1fr;
+    }
+
+    .impact-arrow {
+        transform: rotate(90deg);
+    }
+
+    .impact-section {
+        padding: 20px;
+    }
+
+    .impact-hero {
+        padding: 28px 22px;
+    }
+
+}

@@ -1182,3 +1182,258 @@ def test_http_qr_redemption(scenario, http_client):
     assert b"Experience successfully completed" in page.data
 
     assert http_client.get(url + "/qr").status_code == 403
+
+
+# ==========================================
+# ATHAR REGIONAL ECONOMIC IMPACT TESTS
+# ==========================================
+
+from app.models import RecoveryTransfer
+
+from app.services.impact_service import (
+    get_regional_impact
+)
+
+from app.services.recovery_transfer_service import (
+    accept_recovery
+)
+
+
+def impact_transfer(demand, offer):
+
+    accept_recovery(
+        demand.athar_pass.pass_token,
+        offer.id,
+        demand.quantity * offer.price_fils
+    )
+
+    transfer = RecoveryTransfer.query.filter_by(
+        original_demand_id=demand.id
+    ).one()
+
+    return db.session.get(
+        DemandRequest,
+        transfer.replacement_demand_id
+    )
+
+
+def test_impact_lifecycle(scenario):
+
+    source, artisan, other, offer = scenario
+
+    demand, athar_pass = create_demand(
+        source.id, offer.id, 2, True
+    )
+
+    metrics = get_regional_impact()["metrics"]
+
+    assert metrics["unique_opportunities"] == 1
+    assert metrics["pending_value_fils"] == 15000
+    assert metrics["completed_value_fils"] == 0
+
+    process_reservation(
+        demand.id, artisan.id, "confirm"
+    )
+
+    metrics = get_regional_impact()["metrics"]
+
+    assert metrics["pending_requests"] == 0
+    assert metrics["confirmed_value_fils"] == 15000
+    assert metrics["completed_value_fils"] == 0
+
+    redeem_pass(
+        athar_pass.pass_token, artisan.id
+    )
+
+    metrics = get_regional_impact()["metrics"]
+
+    assert metrics["unique_opportunities"] == 1
+    assert metrics["confirmed_requests"] == 0
+    assert metrics["completed_experiences"] == 1
+    assert metrics["completed_value_fils"] == 15000
+    assert metrics["participants_served"] == 2
+
+
+def test_impact_recovery_deduplication(recovery_scenario):
+
+    source, original, alternatives = recovery_scenario
+
+    demand, athar_pass = create_demand(
+        source.id, original.id, 4, True
+    )
+
+    replacement = impact_transfer(
+        demand, alternatives[1]
+    )
+
+    process_reservation(
+        replacement.id,
+        replacement.offer.business_id,
+        "confirm"
+    )
+
+    redeem_pass(
+        replacement.athar_pass.pass_token,
+        replacement.offer.business_id
+    )
+
+    result = get_regional_impact()
+
+    metrics = result["metrics"]
+
+    assert metrics["total_demand_records"] == 2
+    assert metrics["unique_opportunities"] == 1
+    assert metrics["recovery_transfers"] == 1
+    assert metrics["recovered_completed"] == 1
+    assert metrics["recovered_original_value_fils"] == 30000
+    assert metrics["completed_value_fils"] == 34000
+    assert metrics["recovered_completed_value_fils"] == 34000
+    assert metrics["excluded_records"] == 0
+    assert len(result["journeys"]) == 1
+    assert len(result["flows"]) == 1
+    assert result["flows"][0]["value_fils"] == 34000
+    assert result["flows"][0]["participants"] == 4
+
+
+def test_impact_multiple_transfers(recovery_scenario):
+
+    source, original, alternatives = recovery_scenario
+
+    demand, athar_pass = create_demand(
+        source.id, original.id, 4, True
+    )
+
+    first = impact_transfer(
+        demand, alternatives[0]
+    )
+
+    process_reservation(
+        first.id,
+        first.offer.business_id,
+        "decline"
+    )
+
+    second = impact_transfer(
+        first, alternatives[1]
+    )
+
+    process_reservation(
+        second.id,
+        second.offer.business_id,
+        "confirm"
+    )
+
+    redeem_pass(
+        second.athar_pass.pass_token,
+        second.offer.business_id
+    )
+
+    result = get_regional_impact()
+    metrics = result["metrics"]
+
+    assert metrics["total_demand_records"] == 3
+    assert metrics["unique_opportunities"] == 1
+    assert metrics["recovery_transfers"] == 2
+    assert metrics["recovery_journeys"] == 1
+    assert metrics["completed_experiences"] == 1
+    assert metrics["completed_value_fils"] == 34000
+    assert metrics["participants_served"] == 4
+    assert metrics["excluded_records"] == 0
+    assert len(result["journeys"]) == 1
+    assert result["journeys"][0]["transfer_count"] == 2
+
+
+def test_impact_invalid_transaction(scenario):
+
+    source, artisan, other, offer = scenario
+
+    demand, athar_pass = create_demand(
+        source.id, offer.id, 2, True
+    )
+
+    process_reservation(
+        demand.id, artisan.id, "confirm"
+    )
+
+    transaction = redeem_pass(
+        athar_pass.pass_token, artisan.id
+    )
+
+    transaction.verification_status = "pending"
+    db.session.commit()
+
+    metrics = get_regional_impact()["metrics"]
+
+    assert metrics["completed_experiences"] == 0
+    assert metrics["completed_value_fils"] == 0
+    assert metrics["excluded_records"] == 1
+
+    transaction.verification_status = "simulated"
+    transaction.amount_fils = 999999
+
+    db.session.commit()
+
+    metrics = get_regional_impact()["metrics"]
+
+    assert metrics["completed_value_fils"] == 0
+    assert metrics["excluded_records"] == 1
+
+
+def test_impact_incomplete_transfer(scenario):
+
+    source, artisan, other, offer = scenario
+
+    demand, athar_pass = create_demand(
+        source.id, offer.id, 2, True
+    )
+
+    # Simulate inconsistent data:
+    # transferred request without a replacement.
+
+    demand.status = "transferred"
+
+    db.session.commit()
+
+    metrics = get_regional_impact()["metrics"]
+
+    assert metrics["unique_opportunities"] == 0
+    assert metrics["completed_value_fils"] == 0
+    assert metrics["excluded_records"] == 1
+
+
+def test_http_regional_impact(
+    recovery_scenario, http_client
+):
+
+    source, original, alternatives = recovery_scenario
+
+    demand, athar_pass = create_demand(
+        source.id, original.id, 4, True
+    )
+
+    replacement = impact_transfer(
+        demand, alternatives[1]
+    )
+
+    process_reservation(
+        replacement.id,
+        replacement.offer.business_id,
+        "confirm"
+    )
+
+    redeem_pass(
+        replacement.athar_pass.pass_token,
+        replacement.offer.business_id
+    )
+
+    response = http_client.get("/insights")
+
+    assert response.status_code == 200
+    assert b"Regional Economic Intelligence" in response.data
+    assert b"AED 340.00" in response.data
+    assert b"AED 300.00" in response.data
+
+    # Private redemption credentials must not appear
+    # on the public intelligence dashboard.
+
+    assert replacement.athar_pass.pass_token.encode() not in response.data
