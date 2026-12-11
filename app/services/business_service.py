@@ -35,6 +35,11 @@ def get_business_dashboard(business_id):
         if item.status == "redeemed"
     ]
 
+    unmet = [
+        item for item in requests
+        if item.status in ("unmet", "recovery_proposed")
+    ]
+
     active_requests = pending + confirmed
 
     source_counts = Counter(
@@ -46,6 +51,16 @@ def get_business_dashboard(business_id):
         "total_requests": len(requests),
 
         "pending_requests": len(pending),
+
+        "unmet_requests": len(unmet),
+
+        "unmet_participants": sum(
+            item.quantity for item in unmet
+        ),
+
+        "unmet_value": sum(
+            item.potential_value_fils for item in unmet
+        ) / 100,
 
         "confirmed_requests": len(confirmed),
 

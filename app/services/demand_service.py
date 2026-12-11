@@ -83,10 +83,14 @@ def create_demand(
         - offer.reserved_capacity
     )
 
-    if quantity > available_capacity:
-        raise DemandValidationError(
-            "Insufficient available capacity."
-        )
+    # Preserve unmet demand for intelligent recovery.
+    # Do not reserve capacity until confirmation.
+
+    demand_status = (
+        "unmet"
+        if quantity > available_capacity
+        else "requested"
+    )
 
     # 8. Create demand and pass atomically
 
@@ -100,7 +104,7 @@ def create_demand(
             offer_id=offer.id,
             quantity=quantity,
             quoted_price_fils=offer.price_fils,
-            status="requested",
+            status=demand_status,
             consent_given=True,
             is_demo=True
         )
@@ -109,6 +113,9 @@ def create_demand(
         db.session.flush()
 
         athar_pass = generate_pass(demand)
+
+        if demand.status == "unmet":
+            athar_pass.status = "pending_recovery"
 
         db.session.commit()
 

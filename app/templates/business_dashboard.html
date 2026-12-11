@@ -93,6 +93,80 @@ Athar Business | Dhafra Athar
 
         </div>
 
+        {% for category, message in
+            get_flashed_messages(with_categories=true) %}
+
+        <div class="notice" role="status">
+            {{ message }}
+        </div>
+
+        {% endfor %}
+
+        <article class="dashboard-panel">
+
+            {% if can_manage %}
+
+            <h3>Business management enabled</h3>
+
+            <p>You can review and process customer requests.</p>
+
+            <form method="POST"
+                  action="{{ url_for('main.business_logout') }}">
+
+                <input type="hidden" name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <button class="button button-green"
+                        type="submit">
+                    Sign out
+                </button>
+
+            </form>
+
+            {% elif can_login %}
+
+            <h3>Business management access</h3>
+
+            <p>Sign in to approve or decline requests.</p>
+
+            <form method="POST"
+                  action="{{ url_for('main.business_login') }}">
+
+                <input type="hidden" name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <input type="hidden" name="business_id"
+                       value="{{ business.id }}">
+
+                <div class="form-group">
+
+                    <label for="business_password">
+                        Business password
+                    </label>
+
+                    <input type="password"
+                           id="business_password"
+                           name="password"
+                           autocomplete="current-password"
+                           required>
+
+                </div>
+
+                <button class="button button-green"
+                        type="submit">
+                    Sign in
+                </button>
+
+            </form>
+
+            {% else %}
+
+            <p>Read-only demonstration dashboard.</p>
+
+            {% endif %}
+
+        </article>
+
         <!-- KEY PERFORMANCE INDICATORS -->
 
         <div class="dashboard-metrics">
@@ -195,6 +269,47 @@ Athar Business | Dhafra Athar
 
         </div>
 
+        <!-- ATHAR RECOVER INTELLIGENCE -->
+
+        <article class="dashboard-panel">
+
+            <div class="section-heading">
+
+                <div class="eyebrow">ATHAR RECOVER</div>
+
+                <h2>Economic opportunities awaiting recovery</h2>
+
+                <p>
+                    Unfulfilled demand retained for
+                    future recovery recommendations.
+                </p>
+
+            </div>
+
+            <div class="dashboard-metrics">
+
+                <article class="metric-card">
+                    <span>Unmet Requests</span>
+                    <strong>{{ metrics.unmet_requests }}</strong>
+                </article>
+
+                <article class="metric-card">
+                    <span>Unfulfilled Participants</span>
+                    <strong>{{ metrics.unmet_participants }}</strong>
+                </article>
+
+                <article class="metric-card">
+                    <span>Potential Value at Risk</span>
+                    <strong>
+                        AED {{ "%.2f"|format(metrics.unmet_value) }}
+                    </strong>
+                    <p>Not realized revenue</p>
+                </article>
+
+            </div>
+
+        </article>
+
         <!-- SOURCE FESTIVAL ANALYTICS -->
 
         <article class="dashboard-panel">
@@ -281,7 +396,7 @@ Athar Business | Dhafra Athar
                             <th>Experience</th>
                             <th>Participants</th>
                             <th>Potential Value</th>
-                            <th>Status</th>
+                            <th>Status</th><th>Action</th>
                         </tr>
 
                     </thead>
@@ -327,9 +442,53 @@ Athar Business | Dhafra Athar
                                 <span class="request-status
                                              status-{{ item.status }}">
 
-                                    {{ item.status|capitalize }}
+                                    {{ item.status|replace("_", " ")|capitalize }}
 
                                 </span>
+
+                            </td>
+
+                            <td>
+
+                                {% if item.status == "requested"
+                                      and can_manage %}
+
+                                <form method="POST"
+                                      action="{{ url_for(
+                                          'main.business_reservation',
+                                          demand_id=item.id
+                                      ) }}">
+
+                                    <input type="hidden"
+                                           name="csrf_token"
+                                           value="{{ csrf_token() }}">
+
+                                    <button type="submit"
+                                            name="action"
+                                            value="confirm"
+                                            class="button button-green">
+                                        Confirm
+                                    </button>
+
+                                    <button type="submit"
+                                            name="action"
+                                            value="decline"
+                                            class="button">
+                                        Decline
+                                    </button>
+
+                                </form>
+
+                                {% elif item.status in
+                                    ("unmet", "recovery_proposed") %}
+
+                                Awaiting recovery
+
+                                {% else %}
+
+                                No action required
+
+                                {% endif %}
 
                             </td>
 
@@ -339,7 +498,7 @@ Athar Business | Dhafra Athar
 
                         <tr>
 
-                            <td colspan="6">
+                            <td colspan="7">
                                 No requests received yet.
                             </td>
 

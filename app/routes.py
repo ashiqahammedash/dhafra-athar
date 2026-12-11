@@ -257,11 +257,175 @@ def business_dashboard():
 
         return "Business not found.", 404
 
+    business = result["business"]
+
     return render_template(
         "business_dashboard.html",
         businesses=businesses,
         business=result["business"],
         requests=result["requests"],
         metrics=result["metrics"],
-        source_counts=result["source_counts"]
+        source_counts=result["source_counts"],
+        can_manage=can_manage_business(business.id),
+        can_login=bool(demo_password(business.id))
+            and is_local_demo()
+            and business.is_demo
     )
+
+
+# ==========================================
+# LOCAL DEMO BUSINESS AUTHENTICATION
+# ==========================================
+
+import os
+import json
+import hmac
+
+from flask import abort, flash, session
+
+from app.services.reservation_service import (
+    process_reservation,
+    ReservationError
+)
+
+
+def is_local_demo():
+
+    return request.remote_addr in (
+        "127.0.0.1", "::1"
+    )
+
+
+def demo_password(business_id):
+
+    try:
+        passwords = json.loads(
+            os.environ.get(
+                "ATHAR_DEMO_BUSINESS_PASSWORDS", "{}"
+            )
+        )
+
+        password = passwords.get(str(business_id))
+
+        return password if isinstance(password, str) else None
+
+    except (ValueError, AttributeError):
+        return None
+
+
+def can_manage_business(business_id):
+
+    return (
+        is_local_demo()
+        and bool(demo_password(business_id))
+        and session.get("business_id") == business_id
+    )
+
+
+@main.route("/business/login", methods=["POST"])
+def business_login():
+
+    if not is_local_demo():
+        abort(403)
+
+    business_id = request.form.get(
+        "business_id", type=int
+    )
+
+    business = db.get_or_404(Business, business_id)
+
+    if not business.is_demo:
+        abort(403)
+
+    expected = demo_password(business_id)
+
+    supplied = request.form.get("password", "")
+
+    if not expected or not hmac.compare_digest(
+        supplied.encode(), expected.encode()
+    ):
+
+        session.pop("business_id", None)
+
+        flash("Invalid business credentials.", "error")
+
+    else:
+
+        session.clear()
+        session["business_id"] = business_id
+
+        flash("Business access granted.", "success")
+
+    return redirect(url_for(
+        "main.business_dashboard",
+        business_id=business_id
+    ))
+
+
+@main.route("/business/logout", methods=["POST"])
+def business_logout():
+
+    session.clear()
+
+    return redirect(url_for(
+        "main.business_dashboard"
+    ))
+
+
+# ==========================================
+# BUSINESS RESERVATION ACTIONS
+# ==========================================
+
+@main.route(
+    "/business/reservation/<int:demand_id>",
+    methods=["POST"]
+)
+def business_reservation(demand_id):
+
+    business_id = session.get("business_id")
+
+    if not business_id or not can_manage_business(
+        business_id
+    ):
+        abort(403)
+
+    demand = db.get_or_404(DemandRequest, demand_id)
+
+    if (
+        demand.offer.business_id != business_id
+        or not demand.is_demo
+        or not demand.offer.is_demo
+        or not demand.offer.business.is_demo
+    ):
+        abort(403)
+
+    action = request.form.get("action")
+
+    try:
+
+        result = process_reservation(
+            demand_id, business_id, action
+        )
+
+        if result == "confirmed":
+
+            flash(
+                "Reservation confirmed. Capacity allocated.",
+                "success"
+            )
+
+        else:
+
+            flash(
+                "Request retained for Athar Recover.",
+                "success"
+            )
+
+    except ReservationError as error:
+
+        flash(str(error), "error")
+
+    return redirect(url_for(
+        "main.business_dashboard",
+        business_id=business_id
+    ))

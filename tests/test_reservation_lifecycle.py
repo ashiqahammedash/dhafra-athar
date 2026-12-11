@@ -1,0 +1,471 @@
+import pytest
+
+from flask import Flask
+
+from app import db
+
+from app.models import (
+    Community,
+    Festival,
+    Business,
+    Offer
+)
+
+from app.services.demand_service import create_demand
+
+from app.services.reservation_service import (
+    process_reservation,
+    ReservationError
+)
+
+
+@pytest.fixture
+def scenario():
+
+    app = Flask(__name__)
+
+    app.config["SQLALCHEMY_DATABASE_URI"] = (
+        "sqlite:///:memory:"
+    )
+
+    app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+
+    db.init_app(app)
+
+    with app.app_context():
+
+        db.create_all()
+
+        liwa = Community(name="Liwa")
+
+        madinat = Community(name="Madinat Zayed")
+
+        db.session.add_all([liwa, madinat])
+        db.session.flush()
+
+        source = Festival(
+            name="Liwa International Festival",
+            community_id=liwa.id
+        )
+
+        destination = Festival(
+            name="Al Dhafra Festival",
+            community_id=madinat.id
+        )
+
+        artisan = Business(
+            name="Demo Sadu Artisan",
+            community_id=madinat.id
+        )
+
+        other_business = Business(
+            name="Other Demo Business",
+            community_id=madinat.id
+        )
+
+        db.session.add_all([
+            source, destination,
+            artisan, other_business
+        ])
+
+        db.session.flush()
+
+        offer = Offer(
+            title="Traditional Sadu Weaving Workshop",
+            category="Heritage",
+            business_id=artisan.id,
+            festival_id=destination.id,
+            price_fils=7500,
+            total_capacity=2,
+            reserved_capacity=0,
+            active=True
+        )
+
+        db.session.add(offer)
+        db.session.commit()
+
+        yield source, artisan, other_business, offer
+
+        db.session.remove()
+        db.drop_all()
+
+
+def test_successful_confirmation(scenario):
+
+    source, artisan, other, offer = scenario
+
+    demand, athar_pass = create_demand(
+        source.id, offer.id, 2, True
+    )
+
+    result = process_reservation(
+        demand.id, artisan.id, "confirm"
+    )
+
+    assert result == "confirmed"
+    assert demand.status == "confirmed"
+    assert athar_pass.status == "confirmed"
+    assert offer.reserved_capacity == 2
+
+
+def test_duplicate_confirmation(scenario):
+
+    source, artisan, other, offer = scenario
+
+    demand, athar_pass = create_demand(
+        source.id, offer.id, 2, True
+    )
+
+    process_reservation(
+        demand.id, artisan.id, "confirm"
+    )
+
+    with pytest.raises(ReservationError):
+
+        process_reservation(
+            demand.id, artisan.id, "confirm"
+        )
+
+    assert offer.reserved_capacity == 2
+
+
+def test_capacity_shortage(scenario):
+
+    source, artisan, other, offer = scenario
+
+    first, first_pass = create_demand(
+        source.id, offer.id, 2, True
+    )
+
+    second, second_pass = create_demand(
+        source.id, offer.id, 2, True
+    )
+
+    process_reservation(
+        first.id, artisan.id, "confirm"
+    )
+
+    result = process_reservation(
+        second.id, artisan.id, "confirm"
+    )
+
+    assert result == "unmet"
+    assert second.status == "unmet"
+    assert second_pass.status == "pending_recovery"
+    assert offer.reserved_capacity == 2
+
+
+def test_business_decline(scenario):
+
+    source, artisan, other, offer = scenario
+
+    demand, athar_pass = create_demand(
+        source.id, offer.id, 2, True
+    )
+
+    result = process_reservation(
+        demand.id, artisan.id, "decline"
+    )
+
+    assert result == "unmet"
+    assert demand.status == "unmet"
+    assert athar_pass.status == "pending_recovery"
+    assert offer.reserved_capacity == 0
+
+
+def test_wrong_business(scenario):
+
+    source, artisan, other, offer = scenario
+
+    demand, athar_pass = create_demand(
+        source.id, offer.id, 2, True
+    )
+
+    with pytest.raises(ReservationError):
+
+        process_reservation(
+            demand.id, other.id, "confirm"
+        )
+
+    assert demand.status == "requested"
+    assert offer.reserved_capacity == 0
+
+
+def test_ahmed_unmet_demand(scenario):
+
+    source, artisan, other, offer = scenario
+
+    demand, athar_pass = create_demand(
+        source.id, offer.id, 4, True
+    )
+
+    assert demand.status == "unmet"
+    assert athar_pass.status == "pending_recovery"
+    assert demand.quantity == 4
+    assert demand.potential_value_fils == 30000
+
+    with pytest.raises(ReservationError):
+
+        process_reservation(
+            demand.id, artisan.id, "confirm"
+        )
+
+    assert offer.reserved_capacity == 0
+
+
+# ==========================================
+# HTTP INTEGRATION AND AUTHORIZATION TESTS
+# ==========================================
+
+import json
+import re
+from pathlib import Path
+
+from flask import current_app, g
+from flask_wtf.csrf import CSRFProtect
+from app.routes import main
+
+
+@pytest.fixture
+def http_client(scenario, monkeypatch):
+
+    source, artisan, other, offer = scenario
+
+    app = current_app._get_current_object()
+
+    app.config.update(
+        TESTING=True,
+        SECRET_KEY="isolated-http-test-key"
+    )
+
+    app.template_folder = str(
+        Path(__file__).resolve().parents[1]
+        / "app" / "templates"
+    )
+
+    # The test fixture retains an application context.
+    # Reset request-local CSRF cache between HTTP requests.
+
+    @app.before_request
+    def reset_test_csrf_cache():
+        g.pop("csrf_token", None)
+        g.pop("csrf_valid", None)
+
+    CSRFProtect(app)
+
+    app.register_blueprint(main)
+
+    monkeypatch.setenv(
+        "ATHAR_DEMO_BUSINESS_PASSWORDS",
+        json.dumps({
+            str(artisan.id): "test-password"
+        })
+    )
+
+    return app.test_client()
+
+
+def csrf_from(response):
+
+    match = re.search(
+        r'name="csrf_token"\s+value="([^"]+)"',
+        response.get_data(as_text=True)
+    )
+
+    assert match is not None
+
+    return match.group(1)
+
+
+def login_business(client, business_id):
+
+    page = client.get(
+        f"/business/dashboard?business_id={business_id}"
+    )
+
+    response = client.post(
+        "/business/login",
+        data={
+            "business_id": business_id,
+            "password": "test-password",
+            "csrf_token": csrf_from(page)
+        },
+        follow_redirects=True
+    )
+
+    assert response.status_code == 200, response.get_data(as_text=True)
+
+    assert b"Business management enabled" in response.data
+
+    return response
+
+
+def test_http_business_dashboard(
+    scenario, http_client
+):
+
+    source, artisan, other, offer = scenario
+
+    response = http_client.get(
+        f"/business/dashboard?business_id={artisan.id}"
+    )
+
+    assert response.status_code == 200, response.get_data(as_text=True)
+
+    assert b"Business management access" in response.data
+
+
+def test_http_unauthorized_confirmation(
+    scenario, http_client
+):
+
+    source, artisan, other, offer = scenario
+
+    demand, athar_pass = create_demand(
+        source.id, offer.id, 2, True
+    )
+
+    page = http_client.get(
+        f"/business/dashboard?business_id={artisan.id}"
+    )
+
+    response = http_client.post(
+        f"/business/reservation/{demand.id}",
+        data={
+            "action": "confirm",
+            "csrf_token": csrf_from(page)
+        }
+    )
+
+    assert response.status_code == 403
+    assert demand.status == "requested"
+    assert offer.reserved_capacity == 0
+
+
+def test_http_missing_csrf(
+    scenario, http_client
+):
+
+    source, artisan, other, offer = scenario
+
+    demand, athar_pass = create_demand(
+        source.id, offer.id, 2, True
+    )
+
+    login_business(http_client, artisan.id)
+
+    response = http_client.post(
+        f"/business/reservation/{demand.id}",
+        data={"action": "confirm"}
+    )
+
+    assert response.status_code == 400
+    assert offer.reserved_capacity == 0
+
+
+def test_http_visitor_confirmation(
+    scenario, http_client
+):
+
+    source, artisan, other, offer = scenario
+
+    page = http_client.get(
+        f"/offers/{offer.id}?source={source.id}"
+    )
+
+    response = http_client.post(
+        "/demand",
+        data={
+            "offer_id": offer.id,
+            "source_festival_id": source.id,
+            "quantity": 2,
+            "consent": "yes",
+            "csrf_token": csrf_from(page)
+        }
+    )
+
+    assert response.status_code == 302
+
+    pass_url = response.headers["Location"]
+
+    demand = offer.demand_requests[0]
+
+    dashboard = login_business(
+        http_client, artisan.id
+    )
+
+    response = http_client.post(
+        f"/business/reservation/{demand.id}",
+        data={
+            "action": "confirm",
+            "csrf_token": csrf_from(dashboard)
+        },
+        follow_redirects=True
+    )
+
+    assert response.status_code == 200, response.get_data(as_text=True)
+    assert offer.reserved_capacity == 2
+
+    visitor_pass = http_client.get(pass_url)
+
+    assert visitor_pass.status_code == 200
+
+    assert b"Your reservation is confirmed." in visitor_pass.data
+
+
+def test_http_ahmed_recovery(
+    scenario, http_client
+):
+
+    source, artisan, other, offer = scenario
+
+    page = http_client.get(
+        f"/offers/{offer.id}?source={source.id}"
+    )
+
+    response = http_client.post(
+        "/demand",
+        data={
+            "offer_id": offer.id,
+            "source_festival_id": source.id,
+            "quantity": 4,
+            "consent": "yes",
+            "csrf_token": csrf_from(page)
+        },
+        follow_redirects=True
+    )
+
+    assert response.status_code == 200, response.get_data(as_text=True)
+
+    assert b"Your journey does not end here." in response.data
+
+    assert b"PENDING RECOVERY" in response.data
+
+    assert offer.reserved_capacity == 0
+
+    assert offer.demand_requests[0].status == "unmet"
+
+
+def test_http_remote_business_login_blocked(
+    scenario, http_client
+):
+
+    source, artisan, other, offer = scenario
+
+    page = http_client.get(
+        f"/business/dashboard?business_id={artisan.id}"
+    )
+
+    response = http_client.post(
+        "/business/login",
+        data={
+            "business_id": artisan.id,
+            "password": "test-password",
+            "csrf_token": csrf_from(page)
+        },
+        environ_overrides={
+            "REMOTE_ADDR": "192.0.2.10"
+        }
+    )
+
+    assert response.status_code == 403

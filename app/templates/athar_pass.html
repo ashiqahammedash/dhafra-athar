@@ -17,7 +17,15 @@ My Athar Pass | Dhafra Athar
                 YOUR JOURNEY CONTINUES
             </div>
 
+            {% if demand.status in ("unmet", "recovery_proposed") %}
+            <h1>Your journey does not end here.</h1>
+            {% elif demand.status == "confirmed" %}
+            <h1>Your reservation is confirmed.</h1>
+            {% elif demand.status == "redeemed" %}
+            <h1>Your experience is completed.</h1>
+            {% else %}
             <h1>Interest successfully registered.</h1>
+            {% endif %}
 
             <p>
                 Your request has been recorded for
@@ -41,7 +49,11 @@ My Athar Pass | Dhafra Athar
             <div class="pass-body">
 
                 <span class="pass-status">
-                    {{ athar_pass.status|upper }}
+                    {% if demand.status == "requested" %}
+                    AWAITING BUSINESS CONFIRMATION
+                    {% else %}
+                    {{ athar_pass.status|replace("_", " ")|upper }}
+                    {% endif %}
                 </span>
 
                 <div class="journey-transfer">
@@ -120,9 +132,57 @@ My Athar Pass | Dhafra Athar
 
                 <div class="notice">
 
-                    This is a demonstration pass.
-                    Your request is not a confirmed
-                    reservation. No payment has been made.
+                    {% if demand.status in ("unmet", "recovery_proposed") %}
+
+                    <strong>Athar Recover</strong>
+
+                    <p>
+                        Your original request could not be
+                        fulfilled at this stage. We have
+                        retained the opportunity for
+                        recovery analysis.
+                    </p>
+
+                    <p>
+                        Requested participants:
+                        {{ demand.quantity }}
+                    </p>
+
+                    <p>
+                        Currently available places:
+                        {{ [0, demand.offer.total_capacity -
+                            demand.offer.reserved_capacity]|max }}
+                    </p>
+
+                    <p>
+                        No capacity has been reserved.
+                        Alternative recommendations are
+                        planned for the next development phase.
+                    </p>
+
+                    {% elif demand.status == "confirmed" %}
+
+                    <strong>Reservation confirmed.</strong>
+                    <p>
+                        The business has approved your request
+                        and allocated the required capacity.
+                    </p>
+
+                    {% elif demand.status == "redeemed" %}
+
+                    <strong>Experience completed.</strong>
+
+                    {% else %}
+
+                    Your request is awaiting business approval.
+                    Capacity has not yet been reserved.
+
+                    {% endif %}
+
+                    <p>
+                        Demonstration only. No payment has been made.
+                        Keep your private pass link to check your status.
+                    </p>
 
                 </div>
 
