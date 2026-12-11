@@ -239,12 +239,27 @@ def view_pass(token):
 
     recovery_options = find_recovery_options(demand)
 
+    from app.services.collaboration_service import (
+        find_collaboration_plan
+    )
+
+    collaboration_requested = (
+        request.args.get("allow_split") == "yes"
+    )
+
+    collaboration_plan = find_collaboration_plan(
+        demand,
+        allow_split=collaboration_requested
+    )
+
     return render_template(
         "athar_pass.html",
         athar_pass=athar_pass,
         demand=demand,
         recovery_options=recovery_options,
-        recovery_origin=recovery_origin
+        recovery_origin=recovery_origin,
+        collaboration_requested=collaboration_requested,
+        collaboration_plan=collaboration_plan
     )
 
 

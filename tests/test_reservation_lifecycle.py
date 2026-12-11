@@ -829,3 +829,183 @@ def test_http_recovery_acceptance(
 
     assert old_pass.status_code == 200
     assert b"Affordable Alternative" in old_pass.data
+
+
+# ==========================================
+# ATHAR COLLABORATIVE FULFILLMENT TESTS
+# ==========================================
+
+from app.services.collaboration_service import (
+    find_collaboration_plan
+)
+
+
+def test_collaboration_optimal_allocation(recovery_scenario):
+
+    source, original, alternatives = recovery_scenario
+
+    demand, athar_pass = create_demand(
+        source.id, original.id, 10, True
+    )
+
+    plan = find_collaboration_plan(
+        demand, allow_split=True
+    )
+
+    assert plan is not None
+    assert plan["allocated_quantity"] == 10
+    assert plan["business_count"] == 3
+    assert plan["original_value_fils"] == 75000
+    assert plan["total_value_fils"] == 74500
+    assert plan["price_difference_fils"] == -500
+
+    allocation = {
+        item["offer_id"]: item["quantity"]
+        for item in plan["allocations"]
+    }
+
+    assert allocation[alternatives[0].id] == 6
+    assert allocation[alternatives[1].id] == 1
+    assert allocation[alternatives[2].id] == 3
+
+    assert demand.status == "unmet"
+
+    assert all(
+        offer.reserved_capacity == 0
+        for offer in alternatives
+    )
+
+
+def test_collaboration_requires_permission(recovery_scenario):
+
+    source, original, alternatives = recovery_scenario
+
+    demand, athar_pass = create_demand(
+        source.id, original.id, 10, True
+    )
+
+    assert find_collaboration_plan(demand) is None
+
+
+def test_collaboration_prefers_single_business(recovery_scenario):
+
+    source, original, alternatives = recovery_scenario
+
+    demand, athar_pass = create_demand(
+        source.id, original.id, 4, True
+    )
+
+    assert find_recovery_options(demand)
+
+    assert find_collaboration_plan(
+        demand, allow_split=True
+    ) is None
+
+
+def test_collaboration_insufficient_capacity(recovery_scenario):
+
+    source, original, alternatives = recovery_scenario
+
+    alternatives[1].active = False
+    alternatives[2].active = False
+
+    db.session.commit()
+
+    demand, athar_pass = create_demand(
+        source.id, original.id, 10, True
+    )
+
+    assert find_collaboration_plan(
+        demand, allow_split=True
+    ) is None
+
+
+def test_collaboration_no_duplicate_business(recovery_scenario):
+
+    source, original, alternatives = recovery_scenario
+
+    alternatives[1].business_id = alternatives[0].business_id
+    alternatives[2].active = False
+
+    db.session.commit()
+
+    demand, athar_pass = create_demand(
+        source.id, original.id, 10, True
+    )
+
+    # Two offers from the same business must not
+    # be treated as independent business capacity.
+
+    assert find_collaboration_plan(
+        demand, allow_split=True
+    ) is None
+
+
+def test_collaboration_confirmed_request(recovery_scenario):
+
+    source, original, alternatives = recovery_scenario
+
+    demand, athar_pass = create_demand(
+        source.id, original.id, 2, True
+    )
+
+    process_reservation(
+        demand.id, original.business_id, "confirm"
+    )
+
+    assert find_collaboration_plan(
+        demand, allow_split=True
+    ) is None
+
+
+def test_http_collaboration_interface(
+    recovery_scenario, http_client
+):
+
+    source, original, alternatives = recovery_scenario
+
+    demand, athar_pass = create_demand(
+        source.id, original.id, 10, True
+    )
+
+    url = f"/pass/{athar_pass.pass_token}"
+
+    page = http_client.get(url)
+
+    assert page.status_code == 200
+    assert b"Explore Collaborative Options" in page.data
+    assert b"Proposed collaborative arrangement" not in page.data
+
+    response = http_client.get(
+        url + "?allow_split=yes"
+    )
+
+    assert response.status_code == 200
+    assert b"Proposed collaborative arrangement" in response.data
+    assert b"AED 745.00" in response.data
+    assert b"Keep My Group Together" in response.data
+
+    assert demand.status == "unmet"
+    assert all(
+        offer.reserved_capacity == 0
+        for offer in alternatives
+    )
+
+
+def test_http_collaboration_hidden_for_single_match(
+    recovery_scenario, http_client
+):
+
+    source, original, alternatives = recovery_scenario
+
+    demand, athar_pass = create_demand(
+        source.id, original.id, 4, True
+    )
+
+    response = http_client.get(
+        f"/pass/{athar_pass.pass_token}?allow_split=yes"
+    )
+
+    assert response.status_code == 200
+    assert b"RECOMMENDED MATCH" in response.data
+    assert b"Proposed collaborative arrangement" not in response.data

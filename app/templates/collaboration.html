@@ -1,0 +1,201 @@
+{% if demand.status in ("unmet", "recovery_proposed")
+       and not recovery_options %}
+
+<article class="recovery-card">
+
+    <div class="eyebrow">
+        ATHAR INTELLIGENCE | COLLABORATE
+    </div>
+
+    <h2>Local businesses, working together.</h2>
+
+    <p>
+        No single alternative business currently has
+        sufficient capacity for your entire group.
+    </p>
+
+    {% if not collaboration_requested %}
+
+    <p>
+        Would you consider attending the experience
+        in smaller groups with different local artisans?
+    </p>
+
+    <form method="GET"
+          action="{{ url_for(
+              'main.view_pass',
+              token=athar_pass.pass_token
+          ) }}">
+
+        <label class="consent-label">
+
+            <input type="checkbox"
+                   name="allow_split"
+                   value="yes"
+                   required>
+
+            <span>
+                I am comfortable exploring separate
+                groups with different businesses.
+            </span>
+
+        </label>
+
+        <button type="submit"
+                class="button button-green full-width">
+
+            Explore Collaborative Options
+
+        </button>
+
+    </form>
+
+    {% elif collaboration_plan %}
+
+    <h3>Proposed collaborative arrangement</h3>
+
+    <div class="recovery-metrics">
+
+        <div>
+            <small>Participants accommodated</small>
+            <strong>
+                {{ collaboration_plan.allocated_quantity }}
+                / {{ collaboration_plan.requested_quantity }}
+            </strong>
+        </div>
+
+        <div>
+            <small>Local businesses</small>
+            <strong>
+                {{ collaboration_plan.business_count }}
+            </strong>
+        </div>
+
+        <div>
+            <small>Estimated total</small>
+            <strong>
+                AED {{ "%.2f"|format(
+                    collaboration_plan.total_value_fils / 100
+                ) }}
+            </strong>
+        </div>
+
+    </div>
+
+    {% for item in collaboration_plan.allocations %}
+
+    <div class="recovery-price-note">
+
+        <h4>{{ item.business_name }}</h4>
+
+        <p>{{ item.experience }}</p>
+
+        <p>{{ item.community }}</p>
+
+        <p>
+            Proposed allocation:
+            {{ item.quantity }} participant(s)
+        </p>
+
+        <p>
+            AED {{ "%.2f"|format(
+                item.price_fils / 100
+            ) }} per participant
+        </p>
+
+        <p>
+            Subtotal:
+            AED {{ "%.2f"|format(
+                item.subtotal_fils / 100
+            ) }}
+        </p>
+
+    </div>
+
+    {% endfor %}
+
+    <div class="recovery-price-note">
+
+        Original estimated value:
+        AED {{ "%.2f"|format(
+            collaboration_plan.original_value_fils / 100
+        ) }}
+
+        {% if collaboration_plan.price_difference_fils < 0 %}
+
+        <p>
+            Estimated savings:
+            AED {{ "%.2f"|format(
+                (collaboration_plan.price_difference_fils|abs)
+                / 100
+            ) }}
+        </p>
+
+        {% elif collaboration_plan.price_difference_fils > 0 %}
+
+        <p>
+            Additional estimated cost:
+            AED {{ "%.2f"|format(
+                collaboration_plan.price_difference_fils / 100
+            ) }}
+        </p>
+
+        {% else %}
+
+        <p>Original estimated budget maintained.</p>
+
+        {% endif %}
+
+    </div>
+
+    <div class="recovery-reasons">
+
+        <h4>Why this arrangement?</h4>
+
+        <ul>
+            <li>Accommodates the entire requested group.</li>
+            <li>Matches the original cultural experience.</li>
+            <li>Respects each business's available capacity.</li>
+            <li>Minimizes the estimated collective cost.</li>
+            <li>Distributes opportunities across local businesses.</li>
+        </ul>
+
+    </div>
+
+    <div class="notice">
+
+        Planning proposal only. No reservations have
+        been created. Session times, customer approval
+        and individual business confirmations are required.
+
+    </div>
+
+    {% else %}
+
+    <div class="notice">
+
+        No complete collaborative arrangement is
+        currently available. Your original demand
+        remains recorded.
+
+    </div>
+
+    {% endif %}
+
+    {% if collaboration_requested %}
+
+    <a class="button button-green full-width"
+       href="{{ url_for(
+           'main.view_pass',
+           token=athar_pass.pass_token
+       ) }}">
+
+        Keep My Group Together
+
+    </a>
+
+    {% endif %}
+
+</article>
+
+{% endif %}
