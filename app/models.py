@@ -242,3 +242,96 @@ class RecoveryTransfer(db.Model):
         default=lambda: datetime.now(timezone.utc),
         nullable=False
     )
+
+
+# ==========================================
+# ATHAR DISCOVER
+# ==========================================
+
+class DiscoveryInterest(db.Model):
+
+    __tablename__ = "discovery_interests"
+
+    id = db.Column(
+        db.Integer, primary_key=True
+    )
+
+    source_festival_id = db.Column(
+        db.Integer,
+        db.ForeignKey("festivals.id"),
+        nullable=False
+    )
+
+    community_id = db.Column(
+        db.Integer,
+        db.ForeignKey("communities.id"),
+        nullable=False
+    )
+
+    experience_key = db.Column(
+        db.String(80),
+        nullable=False
+    )
+
+    quantity = db.Column(
+        db.Integer,
+        nullable=False
+    )
+
+    budget_fils = db.Column(
+        db.Integer,
+        nullable=False
+    )
+
+    visitor_key = db.Column(
+        db.String(64),
+        nullable=False
+    )
+
+    consent_given = db.Column(
+        db.Boolean,
+        nullable=False,
+        default=False
+    )
+
+    is_demo = db.Column(
+        db.Boolean,
+        nullable=False,
+        default=True
+    )
+
+    created_at = db.Column(
+        db.DateTime,
+        nullable=False,
+        server_default=db.func.now()
+    )
+
+    source_festival = db.relationship("Festival")
+
+    community = db.relationship("Community")
+
+    __table_args__ = (
+
+        db.UniqueConstraint(
+            "visitor_key",
+            "community_id",
+            "experience_key",
+            name="uq_discovery_visitor_interest"
+        ),
+
+        db.CheckConstraint(
+            "quantity >= 1 AND quantity <= 10",
+            name="ck_discovery_quantity"
+        ),
+
+        db.CheckConstraint(
+            "budget_fils > 0 AND budget_fils <= 100000",
+            name="ck_discovery_budget"
+        ),
+
+    )
+
+    @property
+    def potential_value_fils(self):
+
+        return self.quantity * self.budget_fils

@@ -647,3 +647,123 @@ def insights():
         "insights.html",
         impact=get_regional_impact()
     )
+
+
+# ==========================================
+# ATHAR DISCOVER ROUTES
+# ==========================================
+
+@main.route("/discover", methods=["GET", "POST"])
+def discover():
+
+    import secrets
+
+    from app.models import Community, Festival
+
+    from app.services.discovery_service import (
+        EXPERIENCES,
+        matching_offers,
+        register_interest,
+        get_emerging_opportunities,
+        DiscoveryError
+    )
+
+    values = (
+        request.form if request.method == "POST"
+        else request.args
+    )
+
+    source_id = values.get("source", type=int)
+
+    community_id = values.get(
+        "community", type=int
+    )
+
+    experience_key = values.get(
+        "experience", ""
+    )
+
+    if request.method == "POST":
+
+        visitor_key = session.get(
+            "discovery_visitor_key"
+        )
+
+        if not visitor_key:
+
+            visitor_key = secrets.token_urlsafe(24)
+
+            session["discovery_visitor_key"] = visitor_key
+
+        try:
+
+            register_interest(
+                source_festival_id=source_id,
+                community_id=community_id,
+                experience_key=experience_key,
+                quantity=values.get("quantity", ""),
+                budget_aed=values.get("budget", ""),
+                consent_given=(
+                    values.get("consent") == "yes"
+                ),
+                visitor_key=visitor_key
+            )
+
+            flash(
+                "Your interest has been recorded. "
+                "Thank you for helping local communities.",
+                "success"
+            )
+
+        except DiscoveryError as error:
+
+            flash(str(error), "error")
+
+        return redirect(
+            url_for(
+                "main.discover",
+                source=source_id,
+                community=community_id,
+                experience=experience_key
+            ),
+            code=303
+        )
+
+    source = (
+        db.session.get(Festival, source_id)
+        if source_id else None
+    )
+
+    community = (
+        db.session.get(Community, community_id)
+        if community_id else None
+    )
+
+    searched = bool(
+        source
+        and source.is_demo
+        and community
+        and experience_key in EXPERIENCES
+    )
+
+    offers = (
+        matching_offers(experience_key, community_id)
+        if searched else []
+    )
+
+    return render_template(
+        "discover.html",
+        experiences=EXPERIENCES,
+        festivals=Festival.query.filter_by(
+            is_demo=True
+        ).order_by(Festival.name).all(),
+        communities=Community.query.order_by(
+            Community.name
+        ).all(),
+        source_id=source_id,
+        community_id=community_id,
+        experience_key=experience_key,
+        searched=searched,
+        offers=offers,
+        opportunities=get_emerging_opportunities()
+    )

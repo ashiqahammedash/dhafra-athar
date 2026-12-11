@@ -1439,3 +1439,159 @@ def test_http_regional_impact(
     # on the public intelligence dashboard.
 
     assert replacement.athar_pass.pass_token.encode() not in response.data
+
+
+from app.models import DiscoveryInterest
+
+from app.services.discovery_service import (
+    register_interest,
+    get_emerging_opportunities,
+    matching_offers,
+    DiscoveryError
+)
+
+
+def discovery_test_interest(scenario, key, quantity=4):
+
+    source, artisan, other, offer = scenario
+
+    return register_interest(
+        source_festival_id=source.id,
+        community_id=artisan.community_id,
+        experience_key="pottery",
+        quantity=quantity,
+        budget_aed="80",
+        consent_given=True,
+        visitor_key=key
+    )
+
+
+def test_discovery_registration(scenario):
+
+    interest = discovery_test_interest(
+        scenario, "test-visitor-key-001"
+    )
+
+    assert interest.potential_value_fils == 32000
+
+    assert DiscoveryInterest.query.count() == 1
+
+    # Discovery must not inflate reservation impact.
+
+    assert get_regional_impact()["metrics"][
+        "unique_opportunities"
+    ] == 0
+
+
+def test_discovery_duplicate_interest(scenario):
+
+    discovery_test_interest(
+        scenario, "test-visitor-key-001"
+    )
+
+    with pytest.raises(DiscoveryError):
+
+        discovery_test_interest(
+            scenario, "test-visitor-key-001"
+        )
+
+    assert DiscoveryInterest.query.count() == 1
+
+
+def test_discovery_requires_consent(scenario):
+
+    source, artisan, other, offer = scenario
+
+    with pytest.raises(DiscoveryError):
+
+        register_interest(
+            source.id,
+            artisan.community_id,
+            "pottery",
+            4,
+            "80",
+            False,
+            "test-visitor-key-001"
+        )
+
+    assert DiscoveryInterest.query.count() == 0
+
+
+def test_discovery_existing_offer(scenario):
+
+    source, artisan, other, offer = scenario
+
+    offer.title = "Traditional Pottery Making Workshop"
+
+    db.session.commit()
+
+    assert matching_offers(
+        "pottery", artisan.community_id
+    )
+
+    with pytest.raises(DiscoveryError):
+
+        discovery_test_interest(
+            scenario, "test-visitor-key-001"
+        )
+
+
+def test_discovery_aggregation(scenario):
+
+    for i, quantity in enumerate([4, 5, 8, 10]):
+
+        discovery_test_interest(
+            scenario,
+            f"test-visitor-key-{i:03d}",
+            quantity
+        )
+
+    opportunities = get_emerging_opportunities()
+
+    assert len(opportunities) == 1
+
+    item = opportunities[0]
+
+    assert item["interest_count"] == 4
+    assert item["participants"] == 27
+    assert item["potential_value_fils"] == 216000
+    assert item["signal"] == "Emerging demand"
+
+
+def test_http_discovery(scenario, http_client):
+
+    source, artisan, other, offer = scenario
+
+    url = (
+        f"/discover?source={source.id}"
+        f"&community={artisan.community_id}"
+        "&experience=pottery"
+    )
+
+    page = http_client.get(url)
+
+    assert page.status_code == 200
+
+    assert b"Register My Interest" in page.data
+
+    response = http_client.post(
+        "/discover",
+        data={
+            "csrf_token": csrf_from(page),
+            "source": source.id,
+            "community": artisan.community_id,
+            "experience": "pottery",
+            "quantity": 4,
+            "budget": "80",
+            "consent": "yes"
+        },
+        follow_redirects=True
+    )
+
+    assert response.status_code == 200
+
+    assert DiscoveryInterest.query.count() == 1
+
+    assert b"AED 320.00" in response.data
+
+    assert b"Early interest" in response.data

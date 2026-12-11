@@ -1,0 +1,397 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<main class="impact-page">
+
+    <section class="impact-hero">
+
+        <div class="eyebrow">
+            DHAFRA ATHAR | DISCOVER
+        </div>
+
+        <h1>Your curiosity creates opportunities.</h1>
+
+        <p>
+            Discover what Al Dhafra has to offer,
+            and help shape what comes next.
+        </p>
+
+        <p class="impact-disclaimer">
+            Demonstration only. Interests are not
+            reservations, payments or guaranteed sales.
+        </p>
+
+    </section>
+
+    {% for category, message in
+           get_flashed_messages(with_categories=true) %}
+
+        <div class="notice {{ category }}">
+            {{ message }}
+        </div>
+
+    {% endfor %}
+
+    <section class="impact-section">
+
+        <div class="eyebrow">
+            EXPERIENCE DISCOVERY
+        </div>
+
+        <h2>What would you love to experience?</h2>
+
+        <form method="GET"
+              action="{{ url_for('main.discover') }}">
+
+            <div class="form-group">
+
+                <label for="source">
+                    Festival where you discovered Athar
+                </label>
+
+                <select name="source" id="source" required>
+
+                    <option value="">Select festival</option>
+
+                    {% for item in festivals %}
+
+                    <option value="{{ item.id }}"
+                        {% if item.id == source_id %}
+                            selected
+                        {% endif %}>
+
+                        {{ item.name }}
+
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="community">
+                    Preferred community
+                </label>
+
+                <select name="community"
+                        id="community"
+                        required>
+
+                    <option value="">Select community</option>
+
+                    {% for item in communities %}
+
+                    <option value="{{ item.id }}"
+                        {% if item.id == community_id %}
+                            selected
+                        {% endif %}>
+
+                        {{ item.name }}
+
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="experience">
+                    Desired experience
+                </label>
+
+                <select name="experience"
+                        id="experience"
+                        required>
+
+                    <option value="">Select experience</option>
+
+                    {% for key, item in experiences.items() %}
+
+                    <option value="{{ key }}"
+                        {% if key == experience_key %}
+                            selected
+                        {% endif %}>
+
+                        {{ item.label }}
+
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <button class="button button-green"
+                    type="submit">
+
+                Find Experiences
+
+            </button>
+
+        </form>
+
+    </section>
+
+    {% if searched %}
+
+    <section class="impact-section">
+
+        {% if offers %}
+
+        <h2>Matching experiences</h2>
+
+        {% for offer in offers %}
+
+        <article class="impact-metric">
+
+            <strong>{{ offer.title }}</strong>
+
+            <p>{{ offer.business.name }}</p>
+
+            <p>
+                AED {{ "%.2f"|format(
+                    offer.price_fils / 100
+                ) }} per participant
+            </p>
+
+            {% if offer.festival_id != source_id %}
+
+            <a href="/offers/{{ offer.id }}?source={{ source_id }}"
+               class="button button-green">
+
+                Explore Experience
+
+            </a>
+
+            {% else %}
+
+            <small>
+                Listed at your selected origin festival.
+            </small>
+
+            {% endif %}
+
+        </article>
+
+        {% endfor %}
+
+        {% else %}
+
+        <div class="eyebrow">
+            ATHAR INTELLIGENCE
+        </div>
+
+        <h2>Help create a new local opportunity.</h2>
+
+        <p>
+            No matching experience is currently listed
+            in this community in our demonstration catalog.
+        </p>
+
+        <p>
+            Share your interest to help local businesses
+            understand potential visitor demand.
+        </p>
+
+        <form method="POST"
+              action="{{ url_for('main.discover') }}">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <input type="hidden"
+                   name="source"
+                   value="{{ source_id }}">
+
+            <input type="hidden"
+                   name="community"
+                   value="{{ community_id }}">
+
+            <input type="hidden"
+                   name="experience"
+                   value="{{ experience_key }}">
+
+            <div class="form-group">
+
+                <label for="quantity">
+                    Number of participants
+                </label>
+
+                <input type="number"
+                       id="quantity"
+                       name="quantity"
+                       value="4"
+                       min="1"
+                       max="10"
+                       required>
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="budget">
+                    Estimated budget per person (AED)
+                </label>
+
+                <input type="number"
+                       id="budget"
+                       name="budget"
+                       value="80"
+                       min="0.01"
+                       max="1000"
+                       step="0.01"
+                       required>
+
+            </div>
+
+            <label class="consent-label">
+
+                <input type="checkbox"
+                       name="consent"
+                       value="yes"
+                       required>
+
+                <span>
+                    I agree to share my experience
+                    preferences for aggregated community
+                    opportunity discovery.
+                </span>
+
+            </label>
+
+            <button type="submit"
+                    class="button button-green">
+
+                Register My Interest
+
+            </button>
+
+        </form>
+
+        <p class="impact-note">
+            No contact details are requested.
+            No booking or payment will be created.
+        </p>
+
+        {% endif %}
+
+    </section>
+
+    {% endif %}
+
+    <section class="impact-section">
+
+        <div class="eyebrow">
+            COMMUNITY OPPORTUNITY INTELLIGENCE
+        </div>
+
+        <h2>Emerging market opportunities</h2>
+
+        <p>
+            Explore recorded visitor interests that
+            could help shape future local experiences.
+        </p>
+
+        {% for item in opportunities %}
+
+        <article class="impact-section">
+
+            <div class="eyebrow">
+                {{ item.signal }}
+            </div>
+
+            <h3>{{ item.experience }}</h3>
+
+            <p>{{ item.community }}</p>
+
+            <div class="impact-grid">
+
+                <div class="impact-metric">
+                    <span>Recorded interests</span>
+                    <strong>{{ item.interest_count }}</strong>
+                </div>
+
+                <div class="impact-metric">
+                    <span>Potential participants</span>
+                    <strong>{{ item.participants }}</strong>
+                </div>
+
+                <div class="impact-metric featured">
+                    <span>Indicative potential value</span>
+                    <strong>
+                        AED {{ "{:,.2f}".format(
+                            item.potential_value_fils / 100
+                        ) }}
+                    </strong>
+                </div>
+
+                <div class="impact-metric">
+                    <span>Average participant budget</span>
+                    <strong>
+                        AED {{ "%.2f"|format(
+                            item.average_budget_fils / 100
+                        ) }}
+                    </strong>
+                </div>
+
+            </div>
+
+            <h4>Festival demand origins</h4>
+
+            {% for festival, count in item.sources.items() %}
+
+                <p>{{ festival }}: {{ count }} interest(s)</p>
+
+            {% endfor %}
+
+            <div class="notice">
+
+                {% if item.signal == "Emerging demand" %}
+
+                Explore the feasibility of introducing
+                this experience with local artisans.
+
+                {% elif item.signal == "Early interest" %}
+
+                Continue gathering visitor feedback
+                before making commercial decisions.
+
+                {% else %}
+
+                Review the newly listed experience
+                against the recorded visitor interests.
+
+                {% endif %}
+
+            </div>
+
+        </article>
+
+        {% else %}
+
+        <p>No emerging interests recorded yet.</p>
+
+        {% endfor %}
+
+        <p class="impact-note">
+
+            Demonstration signals only. Recorded interests
+            do not represent verified unique people,
+            confirmed demand or actual revenue.
+
+        </p>
+
+    </section>
+
+</main>
+
+{% endblock %}
