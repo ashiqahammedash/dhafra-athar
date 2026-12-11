@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<main class="impact-page">
+
+    <section class="impact-hero">
+
+        <div class="eyebrow">
+            DHAFRA ATHAR | INTELLIGENCE
+        </div>
+
+        <h1>Intelligence for lasting impact.</h1>
+
+        <p>
+            Connecting visitor demand, local businesses,
+            emerging opportunities and regional outcomes.
+        </p>
+
+        <p class="impact-disclaimer">
+            AI-assisted advisory intelligence.
+            All commercial data is simulated.
+        </p>
+
+    </section>
+
+    {% for category, message in
+           get_flashed_messages(with_categories=true) %}
+
+        <div class="notice {{ category }}">
+            {{ message }}
+        </div>
+
+    {% endfor %}
+
+    <section class="impact-section">
+
+        <div class="eyebrow">CONNECTED INTELLIGENCE</div>
+
+        <h2>Four capabilities. One regional vision.</h2>
+
+        <div class="impact-grid">
+
+            <article class="impact-metric">
+
+                <span>ATHAR EXCHANGE</span>
+
+                <strong>
+                    {{ context.exchange.unique_opportunities }}
+                </strong>
+
+                <small>Unique economic opportunities</small>
+
+            </article>
+
+            <article class="impact-metric">
+
+                <span>ATHAR RECOVER</span>
+
+                <strong>
+                    AED {{ "%.2f"|format(
+                        context.recover.unmet_value_aed
+                    ) }}
+                </strong>
+
+                <small>Unfulfilled potential demand</small>
+
+            </article>
+
+            <article class="impact-metric">
+
+                <span>ATHAR DISCOVER</span>
+
+                <strong>
+                    {{ context.discover|length }}
+                </strong>
+
+                <small>Top recorded market opportunity groups</small>
+
+            </article>
+
+            <article class="impact-metric featured">
+
+                <span>ATHAR IMPACT</span>
+
+                <strong>
+                    AED {{ "%.2f"|format(
+                        context.impact.completed_value_aed
+                    ) }}
+                </strong>
+
+                <small>Simulated completed economic value</small>
+
+            </article>
+
+        </div>
+
+    </section>
+
+    <section class="impact-section">
+
+        <div class="eyebrow">
+            AI REASONING ENGINE
+        </div>
+
+        <h2>Regional intelligence briefing</h2>
+
+        {% if configured %}
+
+        <p>AI provider configured.</p>
+        <p>Model: {{ model }}</p>
+
+        {% else %}
+
+        <p>
+            AI provider is not configured.
+            Database intelligence remains available.
+        </p>
+
+        {% endif %}
+
+        <form method="POST"
+              action="{{ url_for(
+                  'main.intelligence_dashboard'
+              ) }}">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <button type="submit"
+                    class="button button-green"
+                    {% if not configured %}
+                        disabled
+                    {% endif %}>
+
+                Generate AI Intelligence Report
+
+            </button>
+
+        </form>
+
+        <p class="impact-note">
+
+            Reports are generated on demand using
+            aggregated demonstration data.
+
+            No private pass references or visitor
+            session identifiers are sent to the AI provider.
+
+        </p>
+
+        {% if result %}
+
+        <div class="impact-section"
+             style="margin-top:24px;">
+
+            <div class="eyebrow">
+                LATEST INTELLIGENCE REPORT
+            </div>
+
+            <p>Generated: {{ generated_at }}</p>
+
+            <p>
+                Mode:
+                {{ result.mode.replace("_", " ")|title }}
+            </p>
+
+            <div style="
+                white-space:pre-wrap;
+                line-height:1.8;
+                overflow-wrap:anywhere;
+                font-size:15px;
+            ">{{ result.analysis }}</div>
+
+            <p class="impact-note">
+
+                This report reflects the database
+                snapshot at generation time.
+
+                Recommendations require human review
+                and independent market validation.
+
+            </p>
+
+        </div>
+
+        {% endif %}
+
+    </section>
+
+</main>
+
+{% endblock %}

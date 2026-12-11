@@ -767,3 +767,115 @@ def discover():
         offers=offers,
         opportunities=get_emerging_opportunities()
     )
+
+
+# ==========================================
+# ATHAR AI INTELLIGENCE
+# ==========================================
+
+@main.route("/intelligence", methods=["GET", "POST"])
+def intelligence_dashboard():
+
+    import os
+    import time
+
+    from flask import current_app
+    from threading import Lock
+
+    from app.services.intelligence_service import (
+        build_intelligence_context,
+        generate_intelligence_brief
+    )
+
+    if not is_local_demo():
+        abort(403)
+
+    state = current_app.extensions.setdefault(
+        "athar_intelligence",
+        {
+            "lock": Lock(),
+            "result": None,
+            "last_attempt": None,
+            "generated_at": None
+        }
+    )
+
+    if request.method == "POST":
+
+        if not os.environ.get("OPENAI_API_KEY"):
+
+            flash(
+                "AI provider is not configured.",
+                "error"
+            )
+
+        elif not state["lock"].acquire(blocking=False):
+
+            flash(
+                "An intelligence report is being generated.",
+                "error"
+            )
+
+        else:
+
+            try:
+
+                now = time.monotonic()
+
+                last = state["last_attempt"]
+
+                if last is not None and now - last < 30:
+
+                    flash(
+                        "Please allow 30 seconds between reports.",
+                        "error"
+                    )
+
+                else:
+
+                    state["last_attempt"] = now
+
+                    state["result"] = (
+                        generate_intelligence_brief()
+                    )
+
+                    state["generated_at"] = time.strftime(
+                        "%Y-%m-%d %H:%M:%S UTC",
+                        time.gmtime()
+                    )
+
+                    flash(
+                        "Intelligence report generated.",
+                        "success"
+                    )
+
+            except Exception:
+
+                flash(
+                    "AI generation is temporarily unavailable. "
+                    "Database intelligence remains accessible.",
+                    "error"
+                )
+
+            finally:
+
+                state["lock"].release()
+
+        return redirect(
+            url_for("main.intelligence_dashboard"),
+            code=303
+        )
+
+    return render_template(
+        "intelligence.html",
+        context=build_intelligence_context(),
+        result=state["result"],
+        generated_at=state["generated_at"],
+        configured=bool(
+            os.environ.get("OPENAI_API_KEY")
+        ),
+        model=os.environ.get(
+            "ATHAR_AI_MODEL",
+            "gpt-6.1-terra"
+        )
+    )

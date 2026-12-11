@@ -1595,3 +1595,235 @@ def test_http_discovery(scenario, http_client):
     assert b"AED 320.00" in response.data
 
     assert b"Early interest" in response.data
+
+
+# ==========================================
+# ATHAR INTELLIGENCE REGRESSION TESTS
+# ==========================================
+
+import json
+
+from types import SimpleNamespace
+
+from app.services import intelligence_service
+
+
+def test_intelligence_context(scenario):
+
+    source, artisan, other, offer = scenario
+
+    demand, athar_pass = create_demand(
+        source.id, offer.id, 2, True
+    )
+
+    process_reservation(
+        demand.id, artisan.id, "confirm"
+    )
+
+    redeem_pass(
+        athar_pass.pass_token, artisan.id
+    )
+
+    context = (
+        intelligence_service.build_intelligence_context()
+    )
+
+    assert context["exchange"]["unique_opportunities"] == 1
+    assert context["impact"]["completed_value_aed"] == 150
+    assert context["impact"]["participants_served"] == 2
+
+    serialized = json.dumps(context)
+
+    assert athar_pass.pass_token not in serialized
+    assert "visitor_key" not in serialized
+    assert "pass_token" not in serialized
+    assert "password" not in serialized
+
+
+def test_intelligence_without_api_key(
+    scenario, monkeypatch
+):
+
+    monkeypatch.delenv(
+        "OPENAI_API_KEY", raising=False
+    )
+
+    result = (
+        intelligence_service.generate_intelligence_brief()
+    )
+
+    assert result["mode"] == "database_only"
+    assert "context" in result
+    assert result["analysis"]
+
+
+def test_intelligence_provider_integration(
+    scenario, monkeypatch
+):
+
+    import openai
+
+    captured = {}
+
+    def fake_create(**kwargs):
+
+        captured.update(kwargs)
+
+        return SimpleNamespace(
+            output_text="Simulated AI test report."
+        )
+
+    fake_client = SimpleNamespace(
+        responses=SimpleNamespace(
+            create=fake_create
+        )
+    )
+
+    monkeypatch.setenv(
+        "OPENAI_API_KEY", "test-key-only"
+    )
+
+    monkeypatch.setenv(
+        "ATHAR_AI_MODEL", "test-model"
+    )
+
+    monkeypatch.setattr(
+        openai,
+        "OpenAI",
+        lambda **kwargs: fake_client
+    )
+
+    result = (
+        intelligence_service.generate_intelligence_brief()
+    )
+
+    assert result["mode"] == "ai_generated"
+    assert result["analysis"] == "Simulated AI test report."
+    assert captured["model"] == "test-model"
+    assert captured["store"] is False
+
+    payload = json.loads(captured["input"])
+
+    assert "exchange" in payload
+    assert "recover" in payload
+    assert "discover" in payload
+    assert "impact" in payload
+    assert "test-key-only" not in captured["input"]
+
+
+def test_http_intelligence_generation(
+    scenario, http_client, monkeypatch
+):
+
+    monkeypatch.setenv(
+        "OPENAI_API_KEY", "test-key-only"
+    )
+
+    calls = []
+
+    def fake_report():
+
+        calls.append(1)
+
+        return {
+            "mode": "ai_generated",
+            "analysis": "Test regional intelligence report.",
+            "context":
+                intelligence_service.build_intelligence_context()
+        }
+
+    monkeypatch.setattr(
+        intelligence_service,
+        "generate_intelligence_brief",
+        fake_report
+    )
+
+    page = http_client.get("/intelligence")
+
+    assert page.status_code == 200
+    assert len(calls) == 0
+
+    response = http_client.post(
+        "/intelligence",
+        data={"csrf_token": csrf_from(page)},
+        follow_redirects=True
+    )
+
+    assert response.status_code == 200
+    assert b"Test regional intelligence report." in response.data
+    assert len(calls) == 1
+
+    refreshed = http_client.get("/intelligence")
+
+    assert refreshed.status_code == 200
+    assert len(calls) == 1
+
+    # Immediate regeneration must be rate-limited.
+
+    response = http_client.post(
+        "/intelligence",
+        data={"csrf_token": csrf_from(refreshed)},
+        follow_redirects=True
+    )
+
+    assert response.status_code == 200
+    assert len(calls) == 1
+
+
+def test_http_intelligence_provider_failure(
+    scenario, http_client, monkeypatch
+):
+
+    monkeypatch.setenv(
+        "OPENAI_API_KEY", "test-key-only"
+    )
+
+    def fake_failure():
+
+        raise RuntimeError(
+            "PRIVATE_TEST_ERROR_DETAILS"
+        )
+
+    monkeypatch.setattr(
+        intelligence_service,
+        "generate_intelligence_brief",
+        fake_failure
+    )
+
+    page = http_client.get("/intelligence")
+
+    response = http_client.post(
+        "/intelligence",
+        data={"csrf_token": csrf_from(page)},
+        follow_redirects=True
+    )
+
+    assert response.status_code == 200
+    assert b"temporarily unavailable" in response.data
+    assert b"PRIVATE_TEST_ERROR_DETAILS" not in response.data
+
+
+def test_http_intelligence_remote_access(
+    scenario, http_client
+):
+
+    response = http_client.get(
+        "/intelligence",
+        environ_overrides={
+            "REMOTE_ADDR": "203.0.113.10"
+        }
+    )
+
+    assert response.status_code == 403
+
+
+def test_http_intelligence_missing_csrf(
+    scenario, http_client
+):
+
+    response = http_client.post(
+        "/intelligence",
+        data={}
+    )
+
+    assert response.status_code == 400
