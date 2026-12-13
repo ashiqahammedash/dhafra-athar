@@ -1355,3 +1355,123 @@ hr {
     }
 
 }
+
+
+/* ==========================================
+   ATHAR REVERSE TOURISM STYLES
+   ========================================== */
+
+.reverse-page {
+    max-width: 1150px;
+    margin: 35px auto;
+    padding: 0 20px;
+}
+
+.reverse-hero {
+    background: #173e38;
+    color: #ffffff;
+    border-radius: 14px;
+    padding: 42px;
+    margin-bottom: 28px;
+}
+
+.reverse-hero .eyebrow {
+    color: #c6a46b;
+}
+
+.reverse-hero h1 {
+    color: #ffffff;
+    margin: 12px 0;
+}
+
+.reverse-hero p {
+    color: #e1eae6;
+    max-width: 650px;
+}
+
+.reverse-layout {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 24px;
+    align-items: start;
+}
+
+.reverse-card {
+    background: #ffffff;
+    border: 1px solid #ded8ca;
+    border-radius: 12px;
+    padding: 28px;
+}
+
+.reverse-card form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.reverse-card label {
+    font-weight: 600;
+    color: #173e38;
+}
+
+.reverse-card select,
+.reverse-card input[type="number"] {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    border: 1px solid #c9d2cb;
+    border-radius: 6px;
+    background: #ffffff;
+    color: #173e38;
+    font-size: 15px;
+}
+
+.reverse-consent {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 15px;
+    background: #f5f2eb;
+    border-radius: 6px;
+    font-size: 13px;
+    margin: 12px 0;
+}
+
+.reverse-consent input {
+    width: auto;
+    flex-shrink: 0;
+}
+
+.reverse-benefit {
+    padding: 18px 0;
+    border-bottom: 1px solid #e5e0d7;
+}
+
+.reverse-benefit h3 {
+    color: #173e38;
+    margin-bottom: 8px;
+}
+
+.reverse-benefit p {
+    color: #65766f;
+}
+
+.reverse-card .notice {
+    margin-top: 24px;
+}
+
+@media (max-width: 800px) {
+
+    .reverse-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .reverse-hero {
+        padding: 26px;
+    }
+
+    .reverse-card {
+        padding: 20px;
+    }
+}

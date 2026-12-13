@@ -10,7 +10,7 @@ from app.services.discovery_service import (
 )
 
 
-def build_intelligence_context():
+def build_base_intelligence_context():
 
     impact = get_regional_impact()
 
@@ -185,3 +185,79 @@ Keep the report professional and presentation-ready.
         "context": context,
         "analysis": analysis
     }
+
+
+# ==========================================
+# REVERSE TOURISM INTELLIGENCE INTEGRATION
+# ==========================================
+
+def build_intelligence_context():
+
+    from app.services.reverse_tourism_service import (
+        get_reverse_tourism_summary
+    )
+
+    context = build_base_intelligence_context()
+
+    summary = get_reverse_tourism_summary()
+
+    context["reverse_tourism"] = {
+
+        "registered_interests": summary["total_interests"],
+
+        "cities_reached": summary["total_cities"],
+
+        "demand_clusters": summary["total_clusters"],
+
+        "indicative_value_aed": (
+            summary["potential_value_fils"] / 100
+        ),
+
+        "clusters": [
+
+            {
+                "city": cluster["city"],
+
+                "category": cluster["category"],
+
+                "registered_interests": (
+                    cluster["interest_count"]
+                ),
+
+                "indicative_value_aed": (
+                    cluster["potential_value_fils"] / 100
+                ),
+
+                "average_budget_aed": (
+                    cluster["average_budget_fils"] / 100
+                ),
+
+                "frequency_preferences": (
+                    cluster["frequency_counts"]
+                ),
+
+                "source_festivals": (
+                    cluster["source_festivals"]
+                ),
+
+                "suggested_channel": (
+                    cluster["suggested_channel"]
+                ),
+
+                "signal": cluster["signal"]
+            }
+
+            for cluster in summary["clusters"][:10]
+        ],
+
+        "limitations": [
+            "Demonstration data only.",
+            "Interest counts are not verified unique customers.",
+            "Budgets are indicative per occasion.",
+            "No confirmed orders or recurring revenue.",
+            "Demand thresholds are provisional.",
+            "Commercial feasibility requires validation."
+        ]
+    }
+
+    return context

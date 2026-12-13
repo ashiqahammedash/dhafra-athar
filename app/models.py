@@ -335,3 +335,86 @@ class DiscoveryInterest(db.Model):
     def potential_value_fils(self):
 
         return self.quantity * self.budget_fils
+
+
+# ==========================================
+# ATHAR REVERSE TOURISM INTELLIGENCE
+# ==========================================
+
+class ReverseTourismInterest(db.Model):
+
+    __tablename__ = "reverse_tourism_interests"
+
+    id = db.Column(
+        db.Integer,
+        primary_key=True
+    )
+
+    source_festival_id = db.Column(
+        db.Integer,
+        db.ForeignKey("festivals.id"),
+        nullable=False
+    )
+
+    home_city = db.Column(
+        db.String(80),
+        nullable=False,
+        index=True
+    )
+
+    interest_category = db.Column(
+        db.String(80),
+        nullable=False,
+        index=True
+    )
+
+    preferred_frequency = db.Column(
+        db.String(30),
+        nullable=False
+    )
+
+    budget_fils = db.Column(
+        db.Integer,
+        nullable=False
+    )
+
+    visitor_key = db.Column(
+        db.String(64),
+        nullable=False
+    )
+
+    consent_given = db.Column(
+        db.Boolean,
+        nullable=False,
+        default=False
+    )
+
+    is_demo = db.Column(
+        db.Boolean,
+        nullable=False,
+        default=True
+    )
+
+    created_at = db.Column(
+        db.DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc),
+        nullable=False
+    )
+
+    source_festival = db.relationship("Festival")
+
+    __table_args__ = (
+
+        db.UniqueConstraint(
+            "visitor_key",
+            "home_city",
+            "interest_category",
+            name="uq_reverse_tourism_interest"
+        ),
+
+        db.CheckConstraint(
+            "budget_fils > 0 AND budget_fils <= 100000",
+            name="ck_reverse_tourism_budget"
+        ),
+
+    )

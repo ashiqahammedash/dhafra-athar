@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="reverse-page">
+
+    <div class="reverse-hero">
+
+        <div class="eyebrow">
+            ATHAR | REVERSE TOURISM INTELLIGENCE
+        </div>
+
+        <h1>Beyond Regional Boundaries</h1>
+
+        <p>
+            Transform post-visit interest into future
+            economic opportunities for Al Dhafra.
+        </p>
+
+    </div>
+
+    <div class="impact-grid">
+
+        <article class="reverse-card">
+            <p>Registered Interests</p>
+            <h2>{{ summary.total_interests }}</h2>
+        </article>
+
+        <article class="reverse-card">
+            <p>Cities Reached</p>
+            <h2>{{ summary.total_cities }}</h2>
+        </article>
+
+        <article class="reverse-card">
+            <p>Demand Clusters</p>
+            <h2>{{ summary.total_clusters }}</h2>
+        </article>
+
+        <article class="reverse-card">
+            <p>Indicative Spending Potential</p>
+            <h2>
+                AED {{ "%.2f"|format(
+                    summary.potential_value_fils / 100
+                ) }}
+            </h2>
+        </article>
+
+    </div>
+
+    <h2 style="margin-top: 35px;">
+        Geographic Demand Clusters
+    </h2>
+
+    <p>
+        Explore future purchasing and cultural
+        interests across UAE cities.
+    </p>
+
+    <div class="reverse-layout">
+
+        {% for cluster in summary.clusters %}
+
+        <article class="reverse-card">
+
+            <div class="eyebrow">
+                {{ cluster.signal }}
+            </div>
+
+            <h2>{{ cluster.city }}</h2>
+
+            <h3>{{ cluster.category }}</h3>
+
+            <div class="reverse-benefit">
+
+                <p>
+                    Registered interests:
+                    <strong>
+                        {{ cluster.interest_count }}
+                    </strong>
+                </p>
+
+                <p>
+                    Indicative spending per occasion:
+                    <strong>
+                        AED {{ "%.2f"|format(
+                            cluster.potential_value_fils / 100
+                        ) }}
+                    </strong>
+                </p>
+
+                <p>
+                    Average indicative budget:
+                    <strong>
+                        AED {{ "%.2f"|format(
+                            cluster.average_budget_fils / 100
+                        ) }}
+                    </strong>
+                </p>
+
+            </div>
+
+            <div class="reverse-benefit">
+
+                <h3>Preferred Frequency</h3>
+
+                {% for frequency, count in
+                    cluster.frequency_counts.items() %}
+
+                    <p>{{ frequency }}: {{ count }}</p>
+
+                {% endfor %}
+
+            </div>
+
+            <div class="reverse-benefit">
+
+                <h3>Origin Festivals</h3>
+
+                {% for festival, count in
+                    cluster.source_festivals.items() %}
+
+                    <p>{{ festival }}: {{ count }}</p>
+
+                {% endfor %}
+
+            </div>
+
+            <div class="notice">
+
+                <strong>Potential Opportunity</strong>
+
+                <p>{{ cluster.suggested_channel }}</p>
+
+                <p>
+                    Further demand, supplier capacity
+                    and cost validation are required.
+                </p>
+
+            </div>
+
+        </article>
+
+        {% else %}
+
+        <article class="reverse-card">
+
+            <h3>No demand clusters yet</h3>
+
+            <p>
+                Clusters will appear when visitors
+                register their future interests.
+            </p>
+
+        </article>
+
+        {% endfor %}
+
+    </div>
+
+    <div class="reverse-card" style="margin-top: 25px;">
+
+        <h3>Data Transparency</h3>
+
+        <p>
+            All records belong to the demonstration
+            environment. Interest counts are not
+            verified unique customers.
+        </p>
+
+        <p>
+            Indicative budgets represent preferences
+            per occasion, not confirmed purchases,
+            recurring revenue or guaranteed demand.
+        </p>
+
+        <p>
+            Demand signal thresholds are provisional
+            prototype assumptions.
+        </p>
+
+        <a href="{{ url_for('main.reverse_tourism') }}"
+           class="button button-green">
+
+            Register Future Interest
+
+        </a>
+
+    </div>
+
+</section>
+
+{% endblock %}

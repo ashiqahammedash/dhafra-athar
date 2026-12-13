@@ -879,3 +879,109 @@ def intelligence_dashboard():
             "gpt-6.1-terra"
         )
     )
+
+
+# ==========================================
+# ATHAR REVERSE TOURISM
+# ==========================================
+
+@main.route(
+    "/reverse-tourism",
+    methods=["GET", "POST"]
+)
+def reverse_tourism():
+
+    import secrets
+
+    from flask import session
+
+    from app.models import Festival
+
+    from app.services.reverse_tourism_service import (
+        HOME_CITIES,
+        INTEREST_CATEGORIES,
+        FREQUENCIES,
+        register_future_interest,
+        ReverseTourismError
+    )
+
+    if request.method == "POST":
+
+        visitor_key = session.get(
+            "reverse_tourism_visitor_key"
+        )
+
+        if not visitor_key:
+
+            visitor_key = secrets.token_hex(24)
+
+            session[
+                "reverse_tourism_visitor_key"
+            ] = visitor_key
+
+        try:
+
+            register_future_interest(
+                source_festival_id=request.form.get(
+                    "source_festival_id", type=int
+                ),
+                home_city=request.form.get(
+                    "home_city", ""
+                ),
+                interest_category=request.form.get(
+                    "interest_category", ""
+                ),
+                preferred_frequency=request.form.get(
+                    "preferred_frequency", ""
+                ),
+                budget_aed=request.form.get(
+                    "budget_aed", ""
+                ),
+                consent_given=(
+                    request.form.get("consent") == "yes"
+                ),
+                visitor_key=visitor_key
+            )
+
+            flash(
+                "Your future interest has been registered. "
+                "Thank you for staying connected with Al Dhafra.",
+                "success"
+            )
+
+        except ReverseTourismError as error:
+
+            flash(str(error), "error")
+
+        return redirect(
+            url_for("main.reverse_tourism"),
+            code=303
+        )
+
+    festivals = Festival.query.filter_by(
+        is_demo=True
+    ).order_by(Festival.name).all()
+
+    return render_template(
+        "reverse_tourism.html",
+        festivals=festivals,
+        cities=HOME_CITIES,
+        categories=INTEREST_CATEGORIES,
+        frequencies=FREQUENCIES
+    )
+
+
+@main.route("/reverse-tourism/dashboard")
+def reverse_tourism_dashboard():
+
+    from app.services.reverse_tourism_service import (
+        get_reverse_tourism_summary
+    )
+
+    if not is_local_demo():
+        abort(403)
+
+    return render_template(
+        "reverse_tourism_dashboard.html",
+        summary=get_reverse_tourism_summary()
+    )

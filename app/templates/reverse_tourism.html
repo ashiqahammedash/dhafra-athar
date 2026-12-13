@@ -1,0 +1,227 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="reverse-page">
+
+    <div class="reverse-hero">
+
+        <div class="eyebrow">
+            ATHAR | BEYOND THE FESTIVAL
+        </div>
+
+        <h1>Your journey doesn't end here.</h1>
+
+        <p>
+            Bring the heritage, craftsmanship and
+            cultural experiences of Al Dhafra
+            closer to your home.
+        </p>
+
+    </div>
+
+    {% for category, message in
+        get_flashed_messages(with_categories=true) %}
+
+        <div class="notice" role="status">
+            {{ message }}
+        </div>
+
+    {% endfor %}
+
+    <div class="reverse-layout">
+
+        <article class="reverse-card">
+
+            <h2>Stay connected with Al Dhafra</h2>
+
+            <p>
+                Tell us what you would like to purchase
+                or experience in the future.
+            </p>
+
+            <form method="POST"
+                  action="{{ url_for('main.reverse_tourism') }}">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <label for="source_festival_id">
+                    Which festival did you visit?
+                </label>
+
+                <select id="source_festival_id"
+                        name="source_festival_id"
+                        required>
+
+                    <option value="">Select festival</option>
+
+                    {% for festival in festivals %}
+
+                        <option value="{{ festival.id }}">
+                            {{ festival.name }}
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+                <label for="home_city">
+                    Where do you live?
+                </label>
+
+                <select id="home_city"
+                        name="home_city"
+                        required>
+
+                    <option value="">Select city</option>
+
+                    {% for key, name in cities.items() %}
+
+                        <option value="{{ key }}">
+                            {{ name }}
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+                <label for="interest_category">
+                    What are you interested in?
+                </label>
+
+                <select id="interest_category"
+                        name="interest_category"
+                        required>
+
+                    <option value="">Select interest</option>
+
+                    {% for key, item in categories.items() %}
+
+                        <option value="{{ key }}">
+                            {{ item.label }}
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+                <label for="preferred_frequency">
+                    How frequently?
+                </label>
+
+                <select id="preferred_frequency"
+                        name="preferred_frequency"
+                        required>
+
+                    <option value="">Select frequency</option>
+
+                    {% for key, name in frequencies.items() %}
+
+                        <option value="{{ key }}">
+                            {{ name }}
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+                <label for="budget_aed">
+                    Estimated budget per occasion (AED)
+                </label>
+
+                <input id="budget_aed"
+                       name="budget_aed"
+                       type="number"
+                       min="1"
+                       max="1000"
+                       step="0.01"
+                       placeholder="150"
+                       required>
+
+                <label class="reverse-consent">
+
+                    <input type="checkbox"
+                           name="consent"
+                           value="yes"
+                           required>
+
+                    <span>
+                        I consent to my preferences being
+                        aggregated for future economic
+                        opportunity planning.
+                    </span>
+
+                </label>
+
+                <button type="submit"
+                        class="button button-green full-width">
+
+                    Register Future Interest
+
+                </button>
+
+            </form>
+
+        </article>
+
+        <aside class="reverse-card">
+
+            <div class="eyebrow">
+                REVERSE TOURISM
+            </div>
+
+            <h2>From Al Dhafra to your city</h2>
+
+            <div class="reverse-benefit">
+
+                <h3>01. Shared deliveries</h3>
+
+                <p>
+                    Identify opportunities for local
+                    producers to coordinate deliveries
+                    to cities with common demand.
+                </p>
+
+            </div>
+
+            <div class="reverse-benefit">
+
+                <h3>02. Pop-up markets</h3>
+
+                <p>
+                    Explore opportunities for artisans
+                    to showcase their products closer
+                    to interested customers.
+                </p>
+
+            </div>
+
+            <div class="reverse-benefit">
+
+                <h3>03. Cultural workshops</h3>
+
+                <p>
+                    Discover potential demand for
+                    heritage workshops outside
+                    Al Dhafra.
+                </p>
+
+            </div>
+
+            <div class="notice">
+
+                This prototype records indicative
+                preferences only. No orders, payments
+                or delivery commitments are created.
+
+            </div>
+
+        </aside>
+
+    </div>
+
+</section>
+
+{% endblock %}
