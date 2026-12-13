@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block title %}
+Welcome to {{ festival.name }} | Dhafra Athar
+{% endblock %}
+
+{% block content %}
+
+<main class="festival-entry">
+
+    <section class="festival-entry-hero">
+
+        <div class="festival-entry-logo">
+            &#1571;&#1579;&#1585;
+        </div>
+
+        <div class="eyebrow">DHAFRA ATHAR</div>
+
+        <div class="festival-entry-location">
+            YOU ARE EXPLORING
+            {{ festival.community.name|upper }}
+        </div>
+
+        <h1>Welcome to {{ festival.name }}</h1>
+
+        <p>
+            One visit. Many experiences.
+            Make more of your time in Al Dhafra.
+        </p>
+
+    </section>
+
+    <section class="festival-entry-actions">
+
+        <h2>What would you like to do?</h2>
+
+        <a class="festival-entry-card"
+           href="{{ url_for(
+               'main.festival_detail',
+               festival_id=festival.id
+           ) }}">
+
+            <span class="festival-entry-number">01</span>
+
+            <div>
+                <h3>Explore more experiences</h3>
+                <p>Discover your next adventure across Al Dhafra.</p>
+            </div>
+
+            <span aria-hidden="true">&#8250;</span>
+
+        </a>
+
+        <a class="festival-entry-card"
+           href="{{ url_for(
+               'main.discover',
+               source=festival.id
+           ) }}">
+
+            <span class="festival-entry-number">02</span>
+
+            <div>
+                <h3>Can't find what you want?</h3>
+                <p>Tell us what you would love to experience.</p>
+            </div>
+
+            <span aria-hidden="true">&#8250;</span>
+
+        </a>
+
+        <a class="festival-entry-card"
+           href="{{ url_for(
+               'main.reverse_tourism',
+               source=festival.id
+           ) }}">
+
+            <span class="festival-entry-number">03</span>
+
+            <div>
+                <h3>Take Al Dhafra home</h3>
+                <p>Stay connected with local crafts, food and culture.</p>
+            </div>
+
+            <span aria-hidden="true">&#8250;</span>
+
+        </a>
+
+    </section>
+
+    <div class="festival-entry-note">
+
+        <strong>No app installation required.</strong>
+
+        <p>
+            Independent demonstration project.
+            No actual bookings or payments are available.
+        </p>
+
+    </div>
+
+</main>
+
+{% endblock %}

@@ -59,7 +59,10 @@
 
                     {% for festival in festivals %}
 
-                        <option value="{{ festival.id }}">
+                        <option value="{{ festival.id }}"
+    {% if festival.id == (request.args.get('source', '0') | int) %}
+        selected
+    {% endif %}>
                             {{ festival.name }}
                         </option>
 

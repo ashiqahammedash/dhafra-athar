@@ -990,3 +990,78 @@ def reverse_tourism_dashboard():
         "reverse_tourism_dashboard.html",
         summary=get_reverse_tourism_summary()
     )
+
+
+# ==========================================
+# ATHAR SMART FESTIVAL ENTRY
+# ==========================================
+
+@main.route("/welcome/<int:festival_id>")
+def festival_welcome(festival_id):
+
+    from app.models import Festival
+
+    festival = Festival.query.filter_by(
+        id=festival_id,
+        is_demo=True
+    ).first_or_404()
+
+    return render_template(
+        "festival_welcome.html",
+        festival=festival
+    )
+
+
+# ==========================================
+# ATHAR FESTIVAL QR GENERATOR
+# ==========================================
+
+@main.route("/festival-qr/<int:festival_id>")
+def festival_qr(festival_id):
+
+    import io
+    import os
+    import qrcode
+
+    from flask import send_file
+    from app.models import Festival
+
+    festival = Festival.query.filter_by(
+        id=festival_id,
+        is_demo=True
+    ).first_or_404()
+
+    base_url = os.environ.get(
+        "ATHAR_PUBLIC_URL",
+        "http://127.0.0.1:5000"
+    ).rstrip("/")
+
+    welcome_url = base_url + url_for(
+        "main.festival_welcome",
+        festival_id=festival.id
+    )
+
+    qr = qrcode.QRCode(
+        error_correction=qrcode.constants.ERROR_CORRECT_M,
+        box_size=12,
+        border=4
+    )
+
+    qr.add_data(welcome_url)
+    qr.make(fit=True)
+
+    image = qr.make_image(
+        fill_color="#173e38",
+        back_color="white"
+    )
+
+    buffer = io.BytesIO()
+
+    image.save(buffer, format="PNG")
+    buffer.seek(0)
+
+    return send_file(
+        buffer,
+        mimetype="image/png",
+        max_age=0
+    )
