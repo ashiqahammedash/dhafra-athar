@@ -2,30 +2,27 @@
 
 {% block content %}
 
-<main class="impact-page">
+<main class="visual-page">
 
-    <section class="impact-hero">
+    <header class="visual-hero">
 
         <div class="eyebrow">
-            DHAFRA ATHAR | INTELLIGENCE
+            DHAFRA ATHAR | BUSINESS OPPORTUNITIES
         </div>
 
-        <h1>Intelligence for lasting impact.</h1>
+        <h1>Discover. Connect. Grow.</h1>
 
         <p>
-            Connecting visitor demand, local businesses,
-            emerging opportunities and regional outcomes.
+            See what customers want, find new opportunities
+            and grow beyond the festival season.
         </p>
 
-        <p class="impact-disclaimer">
-            AI-assisted advisory intelligence.
-            All commercial data is simulated.
-        </p>
+        <small>Demonstration data - not actual sales.</small>
 
-    </section>
+    </header>
 
     {% for category, message in
-           get_flashed_messages(with_categories=true) %}
+        get_flashed_messages(with_categories=true) %}
 
         <div class="notice {{ category }}">
             {{ message }}
@@ -33,63 +30,63 @@
 
     {% endfor %}
 
-    <section class="impact-section">
+    <section class="visual-section">
 
-        <div class="eyebrow">CONNECTED INTELLIGENCE</div>
+        <h2>Business at a glance</h2>
 
-        <h2>Four capabilities. One regional vision.</h2>
+        <div class="visual-kpi-grid">
 
-        <div class="impact-grid">
+            <article class="visual-kpi">
 
-            <article class="impact-metric">
-
-                <span>ATHAR EXCHANGE</span>
+                <span>Customer requests</span>
 
                 <strong>
-                    {{ context.exchange.unique_opportunities }}
+                    {{ visual.kpis.customer_requests }}
                 </strong>
 
-                <small>Unique economic opportunities</small>
+                <small>Unique requests recorded</small>
 
             </article>
 
-            <article class="impact-metric">
+            <article class="visual-kpi">
 
-                <span>ATHAR RECOVER</span>
+                <span>Missed business</span>
 
                 <strong>
-                    AED {{ "%.2f"|format(
-                        context.recover.unmet_value_aed
+                    AED {{ "{:,.2f}".format(
+                        visual.kpis.missed_business_aed
                     ) }}
                 </strong>
 
-                <small>Unfulfilled potential demand</small>
+                <small>Requests not yet fulfilled</small>
 
             </article>
 
-            <article class="impact-metric">
+            <article class="visual-kpi">
 
-                <span>ATHAR DISCOVER</span>
-
-                <strong>
-                    {{ context.discover|length }}
-                </strong>
-
-                <small>Top recorded market opportunity groups</small>
-
-            </article>
-
-            <article class="impact-metric featured">
-
-                <span>ATHAR IMPACT</span>
+                <span>Future buying interest</span>
 
                 <strong>
-                    AED {{ "%.2f"|format(
-                        context.impact.completed_value_aed
+                    AED {{ "{:,.2f}".format(
+                        visual.kpis.future_interest_aed
                     ) }}
                 </strong>
 
-                <small>Simulated completed economic value</small>
+                <small>Potential spending outside Al Dhafra</small>
+
+            </article>
+
+            <article class="visual-kpi">
+
+                <span>Completed business</span>
+
+                <strong>
+                    AED {{ "{:,.2f}".format(
+                        visual.kpis.completed_business_aed
+                    ) }}
+                </strong>
+
+                <small>Simulated completed experiences</small>
 
             </article>
 
@@ -97,32 +94,310 @@
 
     </section>
 
-    <section class="impact-section">
+    <section class="visual-section">
 
-        <div class="eyebrow">
-            AI REASONING ENGINE
+        <h2>What happened to customer requests?</h2>
+
+        <div class="visual-status-bar">
+
+            {% for item in visual.statuses %}
+
+                {% if item.count > 0 %}
+
+                    <div class="visual-fill {{ item.color }}"
+                         style="flex: {{ item.count }};">
+
+                        {{ item.count }}
+
+                    </div>
+
+                {% endif %}
+
+            {% endfor %}
+
         </div>
 
-        <h2>Regional intelligence briefing</h2>
+        <div class="visual-legend">
 
-        {% if configured %}
+            {% for item in visual.statuses %}
 
-        <p>AI provider configured.</p>
-        <p>Model: {{ model }}</p>
+                <div>
+
+                    <span class="visual-dot {{ item.color }}">
+                    </span>
+
+                    {{ item.label }}:
+                    <strong>{{ item.count }}</strong>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+    <section class="visual-section">
+
+        <h2>Where are the business opportunities?</h2>
+
+        <p>Compare the value of different opportunities.</p>
+
+        {% for item in visual.comparisons %}
+
+            <div class="visual-chart-row">
+
+                <div class="visual-chart-label">
+
+                    <span>{{ item.label }}</span>
+
+                    <strong>
+                        AED {{ "{:,.2f}".format(item.value) }}
+                    </strong>
+
+                </div>
+
+                <div class="visual-track">
+
+                    <div class="visual-fill {{ item.color }}"
+                         style="width: {{ item.percentage }}%;">
+                    </div>
+
+                </div>
+
+            </div>
+
+        {% endfor %}
+
+        <small class="visual-note">
+
+            These are different types of opportunities.
+            Do not add them together as revenue.
+
+        </small>
+
+    </section>
+
+    <section class="visual-section">
+
+        <h2>What are people looking for?</h2>
+
+        <div class="visual-two-columns">
+
+            {% for item in visual.opportunities %}
+
+                <article class="visual-opportunity">
+
+                    <small>{{ item.type }}</small>
+
+                    <h3>{{ item.title }}</h3>
+
+                    <p>Location: {{ item.location }}</p>
+
+                    <strong class="visual-money">
+
+                        AED {{ "{:,.2f}".format(item.value) }}
+
+                    </strong>
+
+                    <p>Potential spending</p>
+
+                    <p>
+                        {{ item.interest_count }}
+                        registered interest(s)
+                    </p>
+
+                    {% if item.participants is not none %}
+
+                        <p>
+                            {{ item.participants }}
+                            potential participants
+                        </p>
+
+                    {% endif %}
+
+                    <div class="visual-action">
+
+                        <strong>What you can do</strong>
+
+                        <p>{{ item.next_step }}</p>
+
+                        <small>
+                            Validate demand and costs first.
+                        </small>
+
+                    </div>
+
+                </article>
+
+            {% else %}
+
+                <p>No new customer interests recorded yet.</p>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+    <section class="visual-section">
+
+        <h2>Where are your future customers?</h2>
+
+        <p>
+            Discover buying interests from other UAE cities.
+        </p>
+
+        {% for city in visual.cities %}
+
+            <div class="visual-chart-row">
+
+                <div class="visual-chart-label">
+
+                    <span>{{ city.city }}</span>
+
+                    <strong>
+
+                        {% if city.interests %}
+
+                            AED {{ "{:,.2f}".format(city.value) }}
+
+                        {% else %}
+
+                            No interest recorded
+
+                        {% endif %}
+
+                    </strong>
+
+                </div>
+
+                <div class="visual-track">
+
+                    <div class="visual-fill teal"
+                         style="width: {{ city.percentage }}%;">
+                    </div>
+
+                </div>
+
+                {% if city.interests %}
+
+                    <small>
+                        {{ city.interests }} registered interest(s)
+                    </small>
+
+                {% endif %}
+
+            </div>
+
+        {% endfor %}
+
+        <a class="button button-green"
+           href="{{ url_for('main.reverse_tourism_dashboard') }}">
+
+            Explore Future Customers
+
+        </a>
+
+    </section>
+
+    <section class="visual-section">
+
+        <h2>How Athar helped local businesses</h2>
+
+        {% for story in visual.recovery_stories %}
+
+            <article class="visual-story">
+
+                <h3>A missed opportunity recovered</h3>
+
+                <p>
+
+                    {{ story.origin }}
+                    to {{ story.destination }}
+
+                </p>
+
+                <div class="visual-two-columns">
+
+                    <div class="visual-kpi">
+
+                        <span>Original request</span>
+
+                        <strong>
+                            AED {{ "{:,.2f}".format(
+                                story.original_value
+                            ) }}
+                        </strong>
+
+                        <small>Opportunity at risk</small>
+
+                    </div>
+
+                    <div class="visual-kpi">
+
+                        <span>Successfully completed</span>
+
+                        <strong>
+                            AED {{ "{:,.2f}".format(
+                                story.completed_value
+                            ) }}
+                        </strong>
+
+                        <small>Simulated transaction value</small>
+
+                    </div>
+
+                </div>
+
+                <div class="visual-action">
+
+                    <strong>
+                        {{ story.participants }}
+                        participants accommodated
+                    </strong>
+
+                    <p>{{ story.business }}</p>
+
+                    <small>
+                        The request was transferred to
+                        another local provider and completed
+                        in the demonstration environment.
+                    </small>
+
+                </div>
+
+            </article>
 
         {% else %}
 
+            <p>No completed recovery journeys yet.</p>
+
+        {% endfor %}
+
+    </section>
+
+    <section class="visual-section">
+
+        <h2>Smart Business Suggestions</h2>
+
         <p>
-            AI provider is not configured.
-            Database intelligence remains available.
+            Get AI-powered ideas about what to do next.
         </p>
+
+        {% if not configured %}
+
+            <div class="notice">
+
+                Smart suggestions are currently unavailable.
+                All business charts remain accessible.
+
+            </div>
 
         {% endif %}
 
         <form method="POST"
-              action="{{ url_for(
-                  'main.intelligence_dashboard'
-              ) }}">
+              action="{{ url_for('main.intelligence_dashboard') }}">
 
             <input type="hidden"
                    name="csrf_token"
@@ -130,64 +405,182 @@
 
             <button type="submit"
                     class="button button-green"
-                    {% if not configured %}
-                        disabled
-                    {% endif %}>
+                    {% if not configured %}disabled{% endif %}>
 
-                Generate AI Intelligence Report
+                Generate Smart Suggestions
 
             </button>
 
         </form>
 
-        <p class="impact-note">
-
-            Reports are generated on demand using
-            aggregated demonstration data.
-
-            No private pass references or visitor
-            session identifiers are sent to the AI provider.
-
-        </p>
-
         {% if result %}
 
-        <div class="impact-section"
-             style="margin-top:24px;">
+            <div class="visual-ai-result">
 
-            <div class="eyebrow">
-                LATEST INTELLIGENCE REPORT
+                <small>Generated: {{ generated_at }}</small>
+
+                {% if result.suggestions %}
+
+    {% set evidence = result.context %}
+
+    <p class="smart-summary">
+        {{ result.summary }}
+    </p>
+
+    <div class="smart-suggestion-grid">
+
+        {% for item in result.suggestions %}
+
+        <article class="smart-card">
+
+            <div class="smart-card-header">
+
+                <span class="smart-category">
+
+                    {% if item.category == "recover" %}
+                        Missed business
+
+                    {% elif item.category == "reverse_tourism" %}
+                        Future customers
+
+                    {% elif item.category == "discover" %}
+                        New opportunities
+
+                    {% elif item.category == "exchange" %}
+                        Customer requests
+
+                    {% else %}
+                        Business impact
+
+                    {% endif %}
+
+                </span>
+
+                <span class="smart-priority {{ item.priority }}">
+                    {{ item.priority|title }} priority
+                </span>
+
             </div>
 
-            <p>Generated: {{ generated_at }}</p>
+            <h3>{{ item.title }}</h3>
 
-            <p>
-                Mode:
-                {{ result.mode.replace("_", " ")|title }}
-            </p>
+            <div class="smart-evidence">
 
-            <div style="
-                white-space:pre-wrap;
-                line-height:1.8;
-                overflow-wrap:anywhere;
-                font-size:15px;
-            ">{{ result.analysis }}</div>
+                {% if item.category == "recover" %}
 
-            <p class="impact-note">
+                    <strong>
+                        AED {{ "{:,.2f}".format(
+                            evidence.recover.unmet_value_aed
+                        ) }}
+                    </strong>
 
-                This report reflects the database
-                snapshot at generation time.
+                    <small>
+                        {{ evidence.recover.unmet_requests }}
+                        unfulfilled requests across Al Dhafra
+                    </small>
 
-                Recommendations require human review
-                and independent market validation.
+                {% elif item.category == "reverse_tourism" %}
 
-            </p>
+                    <strong>
+                        AED {{ "{:,.2f}".format(
+                            evidence.reverse_tourism.indicative_value_aed
+                        ) }}
+                    </strong>
 
-        </div>
+                    <small>
+                        Total future buying interest across
+                        {{ evidence.reverse_tourism.cities_reached }}
+                        recorded cities
+                    </small>
+
+                {% elif item.category == "discover" %}
+
+                    <strong>
+                        {{ evidence.discover|length }}
+                    </strong>
+
+                    <small>
+                        Recorded opportunity groups
+                    </small>
+
+                {% elif item.category == "exchange" %}
+
+                    <strong>
+                        {{ evidence.exchange.unique_opportunities }}
+                    </strong>
+
+                    <small>
+                        Unique customer requests
+                    </small>
+
+                {% elif item.category == "impact" %}
+
+                    <strong>
+                        AED {{ "{:,.2f}".format(
+                            evidence.impact.completed_value_aed
+                        ) }}
+                    </strong>
+
+                    <small>
+                        Simulated completed business
+                    </small>
+
+                {% endif %}
+
+            </div>
+
+            <div class="smart-explanation">
+
+                <h4>Why it matters</h4>
+
+                <p>{{ item.why }}</p>
+
+            </div>
+
+            <div class="smart-next-step">
+
+                <h4>What to do next</h4>
+
+                <p>{{ item.action }}</p>
+
+            </div>
+
+            <small class="visual-note">
+                AI suggestion - validate before acting.
+            </small>
+
+        </article>
+
+        {% endfor %}
+
+    </div>
+
+{% else %}
+
+    <div class="visual-ai-text">
+        {{ result.analysis }}
+    </div>
+
+{% endif %}
+
+                <small>
+                    Based on the database at generation time.
+                    Validate recommendations before acting.
+                </small>
+
+            </div>
 
         {% endif %}
 
     </section>
+
+    <footer class="visual-footer">
+
+        All figures are from the Dhafra Athar prototype.
+        Registered interests are not verified unique customers.
+        Potential spending is not guaranteed revenue.
+
+    </footer>
 
 </main>
 

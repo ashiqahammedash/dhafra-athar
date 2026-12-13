@@ -120,44 +120,12 @@ def generate_intelligence_brief():
         max_retries=0
     )
 
-    instructions = """
-You are Athar Intelligence, an advisory AI for Al Dhafra.
+    from app.services.smart_suggestions_service import (
+        SUGGESTION_INSTRUCTIONS,
+        parse_smart_suggestions
+    )
 
-Analyze the supplied aggregate demonstration data.
-
-Connect the four capabilities:
-Exchange, Recover, Discover and Impact.
-
-Provide:
-1. Current economic situation.
-2. Most important recovery opportunity.
-3. Emerging market opportunity.
-4. Practical actions for local businesses.
-5. Evidence limitations and validation requirements.
-
-Use only the supplied figures.
-
-Distinguish completed experiences, confirmed bookings,
-unmet requests and early visitor interests.
-
-All monetary values are simulated, not actual revenue.
-Do not add overlapping economic lifecycle values.
-Do not treat browser sessions as verified individuals.
-Do not invent businesses, demand, partnerships or outcomes.
-
-Recommendations must be advisory.
-Do not promise bookings, payments or business success.
-
-Return concise, practical recommendations.
-
-FORMATTING REQUIREMENTS:
-Use plain text numbered section headings.
-Use short paragraphs and simple bullet points.
-Do not use Markdown heading symbols.
-Do not use asterisks for bold formatting.
-Use blank lines between sections.
-Keep the report professional and presentation-ready.
-"""
+    instructions = SUGGESTION_INSTRUCTIONS
 
     response = client.responses.create(
         model=os.environ.get(
@@ -175,7 +143,11 @@ Keep the report professional and presentation-ready.
         store=False
     )
 
-    analysis = response.output_text.strip()
+    raw = response.output_text.strip()
+
+    structured = parse_smart_suggestions(raw)
+
+    analysis = structured["summary"]
 
     if not analysis:
         raise RuntimeError("AI returned no analysis.")
@@ -183,7 +155,9 @@ Keep the report professional and presentation-ready.
     return {
         "mode": "ai_generated",
         "context": context,
-        "analysis": analysis
+        "analysis": analysis,
+        "summary": structured["summary"],
+        "suggestions": structured["suggestions"]
     }
 
 

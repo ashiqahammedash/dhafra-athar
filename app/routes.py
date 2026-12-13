@@ -775,6 +775,10 @@ def discover():
 
 @main.route("/intelligence", methods=["GET", "POST"])
 def intelligence_dashboard():
+    from app.services.visual_intelligence_service import (
+        get_visual_intelligence
+    )
+
 
     import os
     import time
@@ -868,6 +872,7 @@ def intelligence_dashboard():
 
     return render_template(
         "intelligence.html",
+        visual=get_visual_intelligence(),
         context=build_intelligence_context(),
         result=state["result"],
         generated_at=state["generated_at"],

@@ -1670,7 +1670,18 @@ def test_intelligence_provider_integration(
         captured.update(kwargs)
 
         return SimpleNamespace(
-            output_text="Simulated AI test report."
+            output_text=json.dumps({
+                "summary": "Simulated AI test report.",
+                "suggestions": [
+                    {
+                        "title": "Review customer requests",
+                        "category": "exchange",
+                        "priority": "medium",
+                        "why": "Customer requests need review.",
+                        "action": "Check available local providers."
+                    }
+                ]
+            })
         )
 
     fake_client = SimpleNamespace(
