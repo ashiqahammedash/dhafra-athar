@@ -1841,3 +1841,48 @@ hr {
     }
 
 }
+
+
+/* ATHAR CONNECTED JOURNEY STYLES */
+
+.athar-journey-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+}
+
+.athar-journey-grid .step-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 26px;
+    gap: 14px;
+}
+
+.athar-journey-grid .button {
+    margin-top: auto;
+}
+
+.athar-continue {
+    max-width: 1000px;
+    margin: 40px auto;
+    padding: 28px;
+    background: #f6f5ef;
+    border: 1px solid #ded8ca;
+    border-radius: 14px;
+}
+
+.athar-continue .athar-journey-grid {
+    margin-top: 24px;
+}
+
+#smart-suggestions {
+    scroll-margin-top: 100px;
+}
+
+@media (max-width: 700px) {
+    .athar-journey-grid {
+        grid-template-columns: 1fr;
+    }
+}
+

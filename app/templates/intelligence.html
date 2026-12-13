@@ -19,6 +19,13 @@
 
         <small>Demonstration data - not actual sales.</small>
 
+    <div style="margin-top:20px;">
+        <a class="button button-primary"
+           href="#smart-suggestions">
+            View Smart Business Suggestions
+        </a>
+    </div>
+
     </header>
 
     {% for category, message in
@@ -50,7 +57,7 @@
 
             <article class="visual-kpi">
 
-                <span>Missed business</span>
+                <span>Unfulfilled requests</span>
 
                 <strong>
                     AED {{ "{:,.2f}".format(
@@ -204,7 +211,7 @@
 
                     <p>
                         {{ item.interest_count }}
-                        registered interest(s)
+                        recorded customer interest
                     </p>
 
                     {% if item.participants is not none %}
@@ -283,7 +290,7 @@
                 {% if city.interests %}
 
                     <small>
-                        {{ city.interests }} registered interest(s)
+                        {{ city.interests }} recorded customer interest
                     </small>
 
                 {% endif %}
@@ -377,9 +384,8 @@
 
     </section>
 
-    <section class="visual-section">
-
-        <h2>Smart Business Suggestions</h2>
+    <section class="visual-section" id="smart-suggestions">
+<h2>Smart Business Suggestions</h2>
 
         <p>
             Get AI-powered ideas about what to do next.
@@ -490,28 +496,32 @@
                     <small>
                         Total future buying interest across
                         {{ evidence.reverse_tourism.cities_reached }}
-                        recorded cities
+                        UAE {{ 'city' if evidence.reverse_tourism.cities_reached == 1 else 'cities' }}
                     </small>
 
                 {% elif item.category == "discover" %}
 
                     <strong>
-                        {{ evidence.discover|length }}
+                        {{ evidence.discover|sum(attribute="potential_participants") }}
                     </strong>
 
                     <small>
-                        Recorded opportunity groups
+                        Potential participants across new experiences
                     </small>
 
                 {% elif item.category == "exchange" %}
 
                     <strong>
-                        {{ evidence.exchange.unique_opportunities }}
+                        {{ evidence.exchange.pending_requests }}
                     </strong>
 
                     <small>
-                        Unique customer requests
-                    </small>
+        Requests awaiting confirmation across Al Dhafra.
+        Potential value:
+        AED {{ "{:,.2f}".format(
+            evidence.exchange.pending_value_aed
+        ) }}
+    </small>
 
                 {% elif item.category == "impact" %}
 
