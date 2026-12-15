@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Refresh your session | Dhafra Athar{% endblock %}
+{% block content %}
+<section class="section"><div class="container"><article class="step-card">
+    <div class="eyebrow">SESSION SAFETY</div><h1>This form needs a refresh.</h1>
+    <p>Your session may have changed or the form may have expired. This request was not processed.</p>
+    <p>Return to a fresh page, review the current status and try again. No reservation or payment was created by this rejected submission.</p>
+    <div class="guided-actions"><a class="button button-green" href="{{ destination }}">Open a fresh page →</a><a class="button guided-light" href="{{ url_for('main.home') }}">Home</a></div>
+</article></div></section>
+{% endblock %}

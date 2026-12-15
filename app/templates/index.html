@@ -26,10 +26,23 @@ Dhafra Athar | Every Visit Leaves a Lasting Impact
             experience and another opportunity.
         </p>
 
-        <a class="button button-primary"
-           href="{{ url_for('main.festivals') }}">
-            Explore Your Next Festival →
-        </a>
+        <div class="oasis-entry-grid">
+            <a class="oasis-entry oasis-entry-visitor" href="{{ url_for('main.festivals') }}">
+                <span class="oasis-entry-kicker">FOR VISITORS</span>
+                <strong>Explore Al Dhafra</strong>
+                <span>Discover experiences, reserve and follow your journey.</span>
+                <span class="oasis-entry-action">Start exploring <span aria-hidden="true">→</span></span>
+            </a>
+            <a class="oasis-entry oasis-entry-business" href="{{ url_for('main.business_dashboard') }}">
+                <span class="oasis-entry-kicker">FOR LOCAL BUSINESSES</span>
+                <strong>Grow with Athar</strong>
+                <span>Manage reservations and uncover new customer demand.</span>
+                <span class="oasis-entry-action">Open workspace <span aria-hidden="true">→</span></span>
+            </a>
+        </div>
+        {% if journey_origin %}
+        <p><a class="guided-underlined" href="{{ url_for('main.my_journey') }}">Continue my journey from {{ journey_origin.name }} →</a></p>
+        {% endif %}
 
     </div>
 
@@ -70,233 +83,21 @@ Dhafra Athar | Every Visit Leaves a Lasting Impact
 
 </section>
 
-<section class="section" id="explore">
-
-    <div class="container">
-
-        <div class="section-heading">
-
-            <div class="eyebrow">
-                Athar Explore
-            </div>
-
-            <h2>Your next journey begins here.</h2>
-
-            <p>
-                Explore the distinctive culture, heritage
-                and experiences of Al Dhafra's communities.
-            </p>
-
-        </div>
-
-        <div class="card-grid">
-
-            {% for festival in festivals %}
-
-            <article class="festival-card">
-
-                <div class="card-cover">
-                    <h3>{{ festival.community.name }}</h3>
-                </div>
-
-                <div class="card-body">
-
-                    <span class="card-label">
-                        {{ festival.category }}
-                    </span>
-
-                    <h3>{{ festival.name }}</h3>
-
-                    <p>{{ festival.description }}</p>
-
-                    <a class="card-link"
-                       href="{{ url_for(
-                           'main.festival_detail',
-                           festival_id=festival.id
-                       ) }}">
-                        Discover Festival →
-                    </a>
-
-                </div>
-
-            </article>
-
-            {% endfor %}
-
-        </div>
-
-    </div>
-
-</section>
-
-
 <section class="section" id="athar-journey">
-
     <div class="container">
-
-        <div class="section-heading">
-
-            <div class="eyebrow">ONE CONNECTED REGION</div>
-
-            <h2>Your journey with Athar</h2>
-
-            <p>
-                From your first festival visit to your next
-                experience, Athar keeps you connected.
-            </p>
-
+        <div class="section-heading"><div class="eyebrow">ONE CONNECTED REGION</div><h2>From one visit to lasting opportunity.</h2></div>
+        <div class="guided-grid">
+            {% for title, description in [
+                ('Exchange', 'Explore another festival and request an experience.'),
+                ('Recover', 'Find an alternative when a local business cannot fulfill a request.'),
+                ('Discover', 'Share unmet interests and future demand, even after returning home.'),
+                ('Impact', 'Track each simulated economic journey from request to completion.')
+            ] %}
+            <article class="step-card"><span class="step-number">0{{ loop.index }}</span><h3>{{ title }}</h3><p>{{ description }}</p></article>
+            {% endfor %}
         </div>
-
-        <div class="athar-journey-grid">
-
-            <article class="step-card">
-
-                <span class="step-number">01</span>
-
-                <h3>Explore Al Dhafra</h3>
-
-                <p>
-                    Discover festivals, local businesses
-                    and traditional experiences.
-                </p>
-
-                <a class="button button-green"
-                   href="{{ url_for('main.festivals') }}">
-                    Explore Festivals
-                </a>
-
-            </article>
-
-            <article class="step-card">
-
-                <span class="step-number">02</span>
-
-                <h3>Can't find an experience?</h3>
-
-                <p>
-                    Tell us what you are looking for.
-                    Help local businesses understand
-                    what visitors want.
-                </p>
-
-                <a class="button button-green"
-                   href="{{ url_for('main.discover') }}">
-                    Share Your Interest
-                </a>
-
-            </article>
-
-            <article class="step-card">
-
-                <span class="step-number">03</span>
-
-                <h3>Take Al Dhafra home</h3>
-
-                <p>
-                    Register your interest in local crafts,
-                    food products and cultural workshops
-                    after returning home.
-                </p>
-
-                <a class="button button-green"
-                   href="{{ url_for('main.reverse_tourism') }}">
-                    Stay Connected
-                </a>
-
-            </article>
-
-            <article class="step-card">
-
-                <span class="step-number">04</span>
-
-                <h3>Grow your local business</h3>
-
-                <p>
-                    Understand customer requests,
-                    missed opportunities and potential
-                    new markets.
-                </p>
-
-                <a class="button button-green"
-                   href="{{ url_for('main.intelligence_dashboard') }}">
-                    View Opportunities
-                </a>
-
-            </article>
-
-        </div>
-
+        <p class="guided-actions"><a class="button button-green" href="{{ url_for('main.insights') }}">See our impact →</a> <a class="button guided-light" href="{{ url_for('main.regional_map') }}">Explore the regional map →</a></p>
     </div>
-
-</section>
-
-<section class="section section-white" id="how-it-works">
-
-    <div class="container">
-
-        <div class="section-heading">
-
-            <div class="eyebrow">
-                The Athar Experience
-            </div>
-
-            <h2>One festival. Your next opportunity.</h2>
-
-            <p>
-                Transform a single festival visit into a
-                continuing journey across Al Dhafra.
-            </p>
-
-        </div>
-
-        <div class="card-grid">
-
-            <article class="step-card">
-
-                <span class="step-number">01</span>
-
-                <h3>Discover</h3>
-
-                <p>
-                    Explore upcoming festivals and discover
-                    products and experiences from other
-                    communities.
-                </p>
-
-            </article>
-
-            <article class="step-card">
-
-                <span class="step-number">02</span>
-
-                <h3>Connect</h3>
-
-                <p>
-                    Register your interest in local
-                    experiences and create future
-                    opportunities through Athar Pass.
-                </p>
-
-            </article>
-
-            <article class="step-card">
-
-                <span class="step-number">03</span>
-
-                <h3>Continue the Impact</h3>
-
-                <p>
-                    Visit another community, support its
-                    businesses and continue your journey
-                    across Al Dhafra.
-                </p>
-
-            </article>
-
-        </div>
-
-    </div>
-
 </section>
 
 <section class="section impact-section" id="community">

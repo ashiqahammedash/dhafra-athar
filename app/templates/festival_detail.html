@@ -18,6 +18,7 @@
         <h1>{{ festival.name }}</h1>
 
         <p>{{ festival.description }}</p>
+        {% if journey_origin %}<p>Journey started at {{ journey_origin.name }} · <a class="guided-underlined" href="{{ url_for('main.festival_welcome', festival_id=festival.id) }}">Start from this festival instead</a></p>{% endif %}
 
     </div>
 
@@ -82,6 +83,9 @@
                            offer.reserved_capacity }}
                         sample places available
                     </p>
+                    {% if origin_id != offer.festival_id %}
+                    <a class="button button-green" href="{{ url_for('main.offer_detail', offer_id=offer.id, source=origin_id) }}">Request experience →</a>
+                    {% endif %}
 
                 </div>
 
@@ -93,61 +97,6 @@
                 No demonstration experiences are currently
                 listed for this festival.
             </p>
-
-            {% endfor %}
-
-        </div>
-
-    </div>
-
-</section>
-
-<section class="section section-white">
-
-    <div class="container">
-
-        <div class="section-heading">
-
-            <div class="eyebrow">
-                Continue Your Journey
-            </div>
-
-            <h2>Discover another festival</h2>
-
-            <p>
-                Every festival is an opportunity to
-                connect with another community.
-            </p>
-
-        </div>
-
-        <div class="card-grid">
-
-            {% for item in other_festivals %}
-
-            <article class="festival-card">
-
-                <div class="card-cover">
-                    <h3>{{ item.community.name }}</h3>
-                </div>
-
-                <div class="card-body">
-
-                    <h3>{{ item.name }}</h3>
-
-                    <p>{{ item.description }}</p>
-
-                    <a class="card-link"
-                       href="{{ url_for(
-                           'main.festival_detail',
-                           festival_id=item.id
-                       ) }}">
-                        Discover More →
-                    </a>
-
-                </div>
-
-            </article>
 
             {% endfor %}
 
@@ -214,7 +163,7 @@
                        href="{{ url_for(
                            'main.offer_detail',
                            offer_id=offer.id,
-                           source=festival.id
+                           source=origin_id
                        ) }}">
 
                         Unlock Next Experience →
@@ -228,6 +177,61 @@
             {% else %}
 
             <p>No cross-festival previews are available.</p>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+</section>
+
+<section class="section section-white">
+
+    <div class="container">
+
+        <div class="section-heading">
+
+            <div class="eyebrow">
+                Continue Your Journey
+            </div>
+
+            <h2>Discover another festival</h2>
+
+            <p>
+                Every festival is an opportunity to
+                connect with another community.
+            </p>
+
+        </div>
+
+        <div class="card-grid">
+
+            {% for item in other_festivals %}
+
+            <article class="festival-card">
+
+                <div class="card-cover">
+                    <h3>{{ item.community.name }}</h3>
+                </div>
+
+                <div class="card-body">
+
+                    <h3>{{ item.name }}</h3>
+
+                    <p>{{ item.description }}</p>
+
+                    <a class="card-link"
+                       href="{{ url_for(
+                           'main.festival_detail',
+                           festival_id=item.id
+                       ) }}">
+                        Discover More →
+                    </a>
+
+                </div>
+
+            </article>
 
             {% endfor %}
 

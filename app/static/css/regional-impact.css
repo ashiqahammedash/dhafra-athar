@@ -1,0 +1,57 @@
+/* Arabian Oasis regional discovery and digital impact receipt. */
+.regional-callout { display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap; padding:24px; margin-bottom:24px; border:1px solid #d8c7a7; border-radius:16px; background:linear-gradient(110deg,#f7f2e8,#e6eee5); }
+.regional-callout h2 { margin:4px 0; color:#103b36; }
+.regional-callout p { margin:0; }
+.regional-layout { display:grid; grid-template-columns:minmax(0,1.65fr) minmax(0,1fr); gap:24px; align-items:start; }
+.regional-map { position:relative; width:100%; min-width:0; aspect-ratio:800/480; min-height:230px; border:1px solid #d7c7a8; border-radius:16px; overflow:hidden; isolation:isolate; }
+.regional-art { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+.regional-pin { position:absolute; left:var(--pin-x); top:var(--pin-y); transform:translate(-50%,-50%); display:flex; align-items:center; flex-direction:column; justify-content:center; min-height:44px; min-width:44px; gap:3px; color:#103b36; text-decoration:none; z-index:1; }
+.regional-dot { width:19px; height:19px; border:3px solid #fff; border-radius:50%; background:#277d70; box-shadow:0 0 0 1px #103b36,0 3px 9px #103b3640; }
+.regional-origin .regional-dot { background:#cba66b; box-shadow:0 0 0 2px #795b2b; }
+.regional-pin-label { background:#fffdf6; border:1px solid #c9b993; border-radius:6px; padding:2px 6px; font-size:clamp(9px,1.1vw,13px); font-weight:700; white-space:nowrap; }
+.regional-pin[aria-current=true] { z-index:2; }
+.regional-pin[aria-current=true] .regional-pin-label { background:#103b36; color:#fff; border-color:#103b36; }
+.regional-pin[aria-current=true] .regional-dot { outline:3px solid #cba66b; outline-offset:3px; }
+.regional-legend { display:flex; flex-wrap:wrap; gap:16px; margin:12px 0; font-size:13px; }
+.regional-legend i { display:inline-block; width:11px; height:11px; border-radius:50%; background:#277d70; margin-right:5px; }
+.regional-legend .origin-key { background:#cba66b; border:1px solid #795b2b; }
+.regional-directory { min-width:0; }
+.regional-directory h2 { margin:0 0 8px; }
+.regional-select { display:flex; flex-wrap:wrap; gap:7px; margin:14px 0; }
+.regional-select a { display:inline-flex; align-items:center; min-height:40px; padding:7px 12px; background:white; border:1px solid #d8c7a7; border-radius:8px; color:#103b36; font-weight:600; font-size:13px; }
+.regional-select a[aria-current=true] { background:#103b36; color:white; }
+.regional-community { background:#fff; border:1px solid #e2d9c9; border-radius:16px; padding:20px; margin:12px 0; scroll-margin-top:100px; }
+.regional-kicker { color:#795b2b; font-weight:700; font-size:11px; letter-spacing:1px; }
+.regional-counts { display:flex; flex-wrap:wrap; gap:16px; margin:12px 0; font-size:13px; color:#53655d; }
+.regional-counts strong { color:#103b36; font-size:18px; }
+.regional-festival { padding:14px 0; border-top:1px solid #e2d9c9; }
+.regional-festival h4 { margin:4px 0; }
+.regional-festival small { color:#795b2b; font-weight:600; }
+.receipt-section { background:#f7f2e8; }
+.receipt-print-note { max-width:780px; margin:0 auto 18px; }
+.receipt-actions { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; max-width:780px; margin:0 auto 18px; }
+.impact-receipt { max-width:780px; margin:auto; background:#fff; border:1px solid #e2d9c9; border-radius:18px; overflow:hidden; box-shadow:0 8px 26px #103b3612; }
+.receipt-header { background:#103b36; color:#fff; padding:28px 32px; }
+.receipt-brand { font-weight:750; letter-spacing:2px; color:#e6c48b; }
+.receipt-brand span { font-size:26px; margin-right:8px; }
+.receipt-header h1 { font-size:clamp(27px,4vw,40px); color:white; margin:14px 0 4px; }
+.receipt-header p { margin:0; color:#e5eee9; }
+.receipt-body { padding:clamp(18px,4vw,32px); }
+.receipt-body h2 { margin:14px 0 6px; color:#103b36; }
+.receipt-route { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:12px; background:#f7f2e8; border-radius:12px; padding:16px; margin:20px 0; }
+.receipt-route strong { display:block; color:#103b36; font-size:20px; }
+.receipt-route small,.receipt-total small { font-size:11px; letter-spacing:1px; font-weight:700; }
+.receipt-route p { margin:0; font-size:13px; }
+.receipt-details { margin:18px 0; }
+.receipt-details div { display:flex; justify-content:space-between; gap:12px; border-bottom:1px solid #e2d9c9; padding:10px 0; }
+.receipt-details dt { color:#53655d; }
+.receipt-details dd { margin:0; text-align:right; font-weight:650; }
+.receipt-recovery { padding:14px; border-left:4px solid #cba66b; background:#f7f2e8; border-radius:8px; margin:16px 0; }
+.receipt-recovery p { margin:5px 0; font-size:14px; }
+.receipt-total { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; background:#e4efe7; border:1px solid #c5d8c9; padding:18px; border-radius:12px; color:#103b36; }
+.receipt-total strong { display:block; font-size:clamp(26px,4vw,38px); line-height:1.2; }
+.receipt-disclaimer { font-size:13px; color:#53655d; margin:18px 0; }
+.receipt-disclaimer strong { display:block; color:#103b36; }
+.receipt-signoff { color:#795b2b; font-weight:700; text-align:center; margin:18px 0 0; }
+@media(max-width:760px) { .regional-layout { grid-template-columns:minmax(0,1fr); } .regional-map { aspect-ratio:auto; height:245px; min-height:0; } .regional-pin-label { font-size:10px; padding:2px 4px; } .receipt-route { gap:8px; padding:12px; } .receipt-route strong { font-size:16px; } }
+@media print { @page { size:A4; margin:12mm; } body:has(.impact-receipt) { background:white; font-size:10pt; } body:has(.impact-receipt) .site-header,body:has(.impact-receipt) .site-footer,body:has(.impact-receipt) .skip-link,.receipt-actions,.receipt-print-note { display:none !important; } .receipt-section { padding:0; background:white; } .receipt-section .container { width:100%; max-width:none; } .impact-receipt { box-shadow:none; border:1px solid #aaa; max-width:none; overflow:visible; } .receipt-header { background:white; color:#103b36; padding:16px 20px; border-bottom:2px solid #103b36; } .receipt-header h1,.receipt-header p,.receipt-brand { color:#103b36; } .receipt-body { padding:16px 20px; } .receipt-route,.receipt-total,.receipt-recovery { break-inside:avoid; } .receipt-body h2 { font-size:18pt; } .receipt-total strong { font-size:24pt; } }

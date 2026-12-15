@@ -2006,3 +2006,23 @@ hr {
         gap: 12px;
     }
 }
+
+/* Guided experience: one primary action and compact secondary information. */
+.guided-actions { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin:20px 0; }
+.guided-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr)); gap:18px; margin:20px 0; }
+.guided-grid .step-card { display:flex; flex-direction:column; align-items:flex-start; gap:12px; }
+.guided-grid .step-card .button { margin-top:auto; }
+.guided-outline { border:1px solid var(--gold); color:var(--white); background:transparent; }
+.guided-light { border:1px solid var(--green); color:var(--green); background:var(--white); }
+.guided-underlined { text-decoration:underline; text-underline-offset:3px; }
+.guided-toolbar { display:flex; justify-content:space-between; align-items:center; gap:18px; flex-wrap:wrap; }
+.guided-journey-card { border-top:4px solid var(--gold); }
+.guided-value { display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; width:100%; padding:12px 0; border-top:1px solid var(--border); }
+.guided-note { font-size:.9rem; color:var(--muted); margin:18px 0 34px; }
+.guided-details { margin:24px 0; padding:18px; background:var(--white); border:1px solid var(--border); border-radius:12px; }
+.guided-details > summary, .recovery-card > summary { cursor:pointer; font-weight:700; color:var(--green); }
+.guided-details[open] > summary, .recovery-card[open] > summary { margin-bottom:16px; }
+.guided-complete { min-width:185px; }
+.guided-complete .consent-label { font-size:.85rem; line-height:1.4; margin-bottom:10px; }
+.guided-complete .button { white-space:normal; }
+@media(max-width:600px) { .guided-actions .button { width:100%; } .guided-grid { grid-template-columns:1fr; } .guided-toolbar .button { width:100%; } }

@@ -15,7 +15,7 @@ Athar Business | Dhafra Athar
             ATHAR BUSINESS — COMMUNITY INTELLIGENCE
         </div>
 
-        <h1>Your future customers.</h1>
+        <h1>{{ business.name }}</h1>
 
         <p>
             Discover customer demand generated
@@ -46,7 +46,7 @@ Athar Business | Dhafra Athar
                     RECEIVING BUSINESS
                 </div>
 
-                <h2>{{ business.name }}</h2>
+                <h2>Manage reservations</h2>
 
                 <p>
                     {{ business.community.name }}
@@ -61,7 +61,7 @@ Athar Business | Dhafra Athar
                   ) }}">
 
                 <label for="business_id">
-                    Select Business
+                    Switch demo business
                 </label>
 
                 <select name="business_id"
@@ -110,8 +110,8 @@ Athar Business | Dhafra Athar
 
             <p>You can review and process customer requests.</p>
 
-            <div class="recovery-card"
-                 style="margin-top:20px;">
+            <details class="recovery-card" style="margin-top:20px;">
+                <summary>Scan QR or enter a pass reference</summary>
 
                 <div class="eyebrow">
                     ATHAR PASS | REDEMPTION
@@ -172,7 +172,7 @@ Athar Business | Dhafra Athar
                     is collected or verified.
                 </p>
 
-            </div>
+            </details>
 
             <form method="POST"
                   action="{{ url_for('main.business_logout') }}">
@@ -231,6 +231,216 @@ Athar Business | Dhafra Athar
 
         </article>
 
+        <!-- REQUEST STATUS -->
+
+        <div class="dashboard-status-grid">
+
+            <div class="status-card">
+
+                <span>Pending Requests</span>
+
+                <strong>
+                    {{ metrics.pending_requests }}
+                </strong>
+
+            </div>
+
+            <div class="status-card">
+
+                <span>Confirmed Requests</span>
+
+                <strong>
+                    {{ metrics.confirmed_requests }}
+                </strong>
+
+            </div>
+
+            <div class="status-card">
+
+                <span>Completed Experiences</span>
+
+                <strong>
+                    {{ metrics.redeemed_requests }}
+                </strong>
+
+            </div>
+
+        </div>
+
+        <!-- CUSTOMER REQUESTS -->
+
+        <article class="dashboard-panel">
+
+            <div class="section-heading">
+
+                <div class="eyebrow">
+                    ATHAR EXCHANGE
+                </div>
+
+                <h2>Incoming customer demand</h2>
+
+                <p>
+                    Customer requests transferred
+                    from other festivals.
+                </p>
+
+            </div>
+
+            <div class="oasis-filter" data-filter-controls="reservation-list" hidden>
+                <div><label for="reservation-search">Find a reservation</label>
+                <input type="search" id="reservation-search" data-filter-search placeholder="Reference, festival or experience" autocomplete="off"></div>
+                <div><label for="reservation-status">Reservation status</label>
+                <select id="reservation-status" data-filter-status>
+                    <option value="">All statuses</option>
+                    <option value="requested">Pending</option>
+                    <option value="confirmed">Confirmed</option>
+                    <option value="redeemed">Completed</option>
+                    <option value="unmet recovery_proposed">Needs recovery</option>
+                    <option value="transferred">Transferred</option>
+                </select></div>
+                <button type="button" class="button guided-light" data-filter-clear>Clear</button>
+                <p class="oasis-filter-count" data-filter-count role="status" aria-live="polite"></p>
+            </div>
+            <p class="notice" id="reservation-list-empty" hidden>No reservations match these filters.</p>
+            <div class="table-responsive" tabindex="0" role="region" aria-label="Customer reservations, scroll horizontally if needed">
+
+                <table class="dashboard-table">
+
+                    <thead>
+
+                        <tr>
+                            <th>Reference</th>
+                            <th>Origin</th>
+                            <th>Experience</th>
+                            <th>Participants</th>
+                            <th>Potential Value</th>
+                            <th>Status</th><th>Action</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="reservation-list" data-filter-empty="reservation-list-empty">
+
+                        {% for item in requests %}
+
+                        <tr data-filter-item data-status="{{ item.status }}">
+
+                            <td data-label="Reference">
+                                #ATH-{{ "%04d"|format(
+                                    item.id
+                                ) }}
+                            </td>
+
+                            <td data-label="Origin">
+
+                                <strong>
+                                    {{ item.source_festival.community.name }}
+                                </strong>
+
+                                <small>
+                                    {{ item.source_festival.name }}
+                                </small>
+
+                            </td>
+
+                            <td data-label="Experience">{{ item.offer.title }}</td>
+
+                            <td data-label="Participants">{{ item.quantity }}</td>
+
+                            <td data-label="Value (simulated)">
+
+                                AED {{ "%.2f"|format(
+                                    item.potential_value_fils / 100
+                                ) }}
+
+                            </td>
+
+                            <td data-label="Status">
+
+                                <span class="request-status
+                                             status-{{ item.status }}">
+
+                                    {{ item.status|replace("_", " ")|capitalize }}
+
+                                </span>
+
+                            </td>
+
+                            <td data-label="Action">
+
+                                {% if item.status == "requested"
+                                      and can_manage %}
+
+                                <form method="POST"
+                                      action="{{ url_for(
+                                          'main.business_reservation',
+                                          demand_id=item.id
+                                      ) }}">
+
+                                    <input type="hidden"
+                                           name="csrf_token"
+                                           value="{{ csrf_token() }}">
+
+                                    <button type="submit"
+                                            name="action"
+                                            value="confirm"
+                                            class="button button-green">
+                                        Confirm
+                                    </button>
+
+                                    <button type="submit"
+                                            name="action"
+                                            value="decline"
+                                            class="button">
+                                        Decline
+                                    </button>
+
+                                </form>
+
+                                {% elif item.status == "confirmed" and can_manage %}
+                                <form method="POST" action="{{ url_for('main.business_redeem') }}" class="guided-complete">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <input type="hidden" name="demand_id" value="{{ item.id }}">
+                                    <label class="consent-label"><input type="checkbox" name="completed" value="yes" required> I verified the customer and confirm completion (demo).</label>
+                                    <button type="submit" class="button button-green">Complete experience</button>
+                                </form>
+                                {% elif item.status in
+                                    ("unmet", "recovery_proposed") %}
+
+                                Awaiting recovery
+
+                                {% else %}
+
+                                No action required
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+
+                            <td colspan="7">
+                                No requests received yet.
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </article>
+
+        <div class="guided-actions"><a class="button button-green" href="{{ url_for('main.intelligence_dashboard') }}">Explore business opportunities →</a></div>
+        <details class="guided-details"><summary>Business analytics and preparation</summary>
         <!-- KEY PERFORMANCE INDICATORS -->
 
         <div class="dashboard-metrics">
@@ -280,56 +490,6 @@ Athar Business | Dhafra Athar
                 <p>Not realized revenue</p>
 
             </article>
-
-            <article class="metric-card">
-
-                <span class="metric-label">
-                    Confirmed Reservations
-                </span>
-
-                <strong>
-                    {{ metrics.confirmed_requests }}
-                </strong>
-
-                <p>Business-approved requests</p>
-
-            </article>
-
-        </div>
-
-        <!-- REQUEST STATUS -->
-
-        <div class="dashboard-status-grid">
-
-            <div class="status-card">
-
-                <span>Pending Requests</span>
-
-                <strong>
-                    {{ metrics.pending_requests }}
-                </strong>
-
-            </div>
-
-            <div class="status-card">
-
-                <span>Confirmed Requests</span>
-
-                <strong>
-                    {{ metrics.confirmed_requests }}
-                </strong>
-
-            </div>
-
-            <div class="status-card">
-
-                <span>Completed Experiences</span>
-
-                <strong>
-                    {{ metrics.redeemed_requests }}
-                </strong>
-
-            </div>
 
         </div>
 
@@ -429,155 +589,6 @@ Athar Business | Dhafra Athar
 
         </article>
 
-        <!-- CUSTOMER REQUESTS -->
-
-        <article class="dashboard-panel">
-
-            <div class="section-heading">
-
-                <div class="eyebrow">
-                    ATHAR EXCHANGE
-                </div>
-
-                <h2>Incoming customer demand</h2>
-
-                <p>
-                    Customer requests transferred
-                    from other festivals.
-                </p>
-
-            </div>
-
-            <div class="table-responsive">
-
-                <table class="dashboard-table">
-
-                    <thead>
-
-                        <tr>
-                            <th>Reference</th>
-                            <th>Origin</th>
-                            <th>Experience</th>
-                            <th>Participants</th>
-                            <th>Potential Value</th>
-                            <th>Status</th><th>Action</th>
-                        </tr>
-
-                    </thead>
-
-                    <tbody>
-
-                        {% for item in requests %}
-
-                        <tr>
-
-                            <td>
-                                #ATH-{{ "%04d"|format(
-                                    item.id
-                                ) }}
-                            </td>
-
-                            <td>
-
-                                <strong>
-                                    {{ item.source_festival.community.name }}
-                                </strong>
-
-                                <small>
-                                    {{ item.source_festival.name }}
-                                </small>
-
-                            </td>
-
-                            <td>{{ item.offer.title }}</td>
-
-                            <td>{{ item.quantity }}</td>
-
-                            <td>
-
-                                AED {{ "%.2f"|format(
-                                    item.potential_value_fils / 100
-                                ) }}
-
-                            </td>
-
-                            <td>
-
-                                <span class="request-status
-                                             status-{{ item.status }}">
-
-                                    {{ item.status|replace("_", " ")|capitalize }}
-
-                                </span>
-
-                            </td>
-
-                            <td>
-
-                                {% if item.status == "requested"
-                                      and can_manage %}
-
-                                <form method="POST"
-                                      action="{{ url_for(
-                                          'main.business_reservation',
-                                          demand_id=item.id
-                                      ) }}">
-
-                                    <input type="hidden"
-                                           name="csrf_token"
-                                           value="{{ csrf_token() }}">
-
-                                    <button type="submit"
-                                            name="action"
-                                            value="confirm"
-                                            class="button button-green">
-                                        Confirm
-                                    </button>
-
-                                    <button type="submit"
-                                            name="action"
-                                            value="decline"
-                                            class="button">
-                                        Decline
-                                    </button>
-
-                                </form>
-
-                                {% elif item.status in
-                                    ("unmet", "recovery_proposed") %}
-
-                                Awaiting recovery
-
-                                {% else %}
-
-                                No action required
-
-                                {% endif %}
-
-                            </td>
-
-                        </tr>
-
-                        {% else %}
-
-                        <tr>
-
-                            <td colspan="7">
-                                No requests received yet.
-                            </td>
-
-                        </tr>
-
-                        {% endfor %}
-
-                    </tbody>
-
-                </table>
-
-            </div>
-
-        </article>
-
         <!-- INVENTORY PREPARATION -->
 
         <article class="dashboard-panel">
@@ -639,6 +650,7 @@ Athar Business | Dhafra Athar
 
         </article>
 
+        </details>
     </div>
 
 </section>

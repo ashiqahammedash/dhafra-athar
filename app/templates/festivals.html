@@ -24,17 +24,33 @@ Explore Festivals | Dhafra Athar
 
         </div>
 
+        <div class="regional-callout">
+            <div><span class="eyebrow">SIX CONNECTED COMMUNITIES</span><h2>Explore by community</h2><p>Choose a place on the regional map to find its festivals and experiences.</p></div>
+            <a class="button button-green" href="{{ url_for('main.regional_map') }}">Open regional map →</a>
+        </div>
+        {% if journey_origin %}
+        <div class="notice">Your journey started at <strong>{{ journey_origin.name }}</strong>. Explore other festivals or <a class="guided-underlined" href="{{ url_for('main.my_journey') }}">view your passes</a>.</div>
+        {% else %}
+        <div class="notice">Choose the festival where your journey starts.</div>
+        {% endif %}
         <div class="notice">
             Festival listings are provided for prototype
             demonstration. Dates and commercial offers
             are not confirmed bookings.
         </div>
 
-        <div class="card-grid">
+        <div class="oasis-filter" data-filter-controls="festival-list" hidden>
+            <div><label for="festival-search">Find a festival or community</label>
+            <input type="search" id="festival-search" data-filter-search placeholder="Try Liwa or Madinat Zayed" autocomplete="off"></div>
+            <button type="button" class="button guided-light" data-filter-clear>Clear</button>
+            <p class="oasis-filter-count" data-filter-count role="status" aria-live="polite"></p>
+        </div>
+        <p class="notice" id="festival-list-empty" hidden>No matching festivals. Try a different search.</p>
+        <div class="card-grid" id="festival-list" data-filter-empty="festival-list-empty">
 
             {% for festival in festivals %}
 
-            <article class="festival-card">
+            <article class="festival-card" data-filter-item>
 
                 <div class="card-cover">
                     <h3>{{ festival.community.name }}</h3>

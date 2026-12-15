@@ -108,7 +108,7 @@ My Athar Pass | Dhafra Athar
 
                     <div>
 
-                        <small>Potential Value</small>
+                        <small>{{ 'Simulated completed value' if demand.status == 'redeemed' else 'Potential Value' }}</small>
 
                         <strong>
 
@@ -165,6 +165,7 @@ My Athar Pass | Dhafra Athar
                         Thank you for supporting
                         Al Dhafra's local communities.
                     </strong>
+                    <p class="guided-actions"><a class="button button-green" href="{{ url_for('main.impact_receipt', token=athar_pass.pass_token) }}">View digital impact receipt →</a></p>
 
                 </div>
 
@@ -228,15 +229,15 @@ My Athar Pass | Dhafra Athar
 
                     <p>
                         Demonstration only. No payment has been made.
-                        Keep your private pass link to check your status.
+                        Open My Journey to check your status, or keep your private pass link.
                     </p>
 
                 </div>
 
                 <a class="button button-green full-width"
-                   href="{{ url_for('main.festivals') }}">
+                   href="{{ url_for('main.view_pass', token=athar_pass.pass_token) }}">
 
-                    Continue Exploring →
+                    Refresh pass status
 
                 </a>
 
@@ -246,54 +247,11 @@ My Athar Pass | Dhafra Athar
 
         {% include "recovery_options.html" %}
 
-        <section class="athar-continue">
-
-            <div class="eyebrow">YOUR JOURNEY CONTINUES</div>
-
-            <h2>Stay connected with Al Dhafra.</h2>
-
-            <p>
-                Your connection with local communities
-                can continue even after you return home.
-            </p>
-
-            <div class="athar-journey-grid">
-
-                <article class="step-card">
-
-                    <h3>Looking for something different?</h3>
-
-                    <p>
-                        Tell us about an experience
-                        you would like to discover.
-                    </p>
-
-                    <a class="button button-green"
-                       href="{{ url_for('main.discover') }}">
-                        Discover Experiences
-                    </a>
-
-                </article>
-
-                <article class="step-card">
-
-                    <h3>Bring Al Dhafra closer to home</h3>
-
-                    <p>
-                        Register future interest in local
-                        crafts, food or cultural workshops.
-                    </p>
-
-                    <a class="button button-green"
-                       href="{{ url_for('main.reverse_tourism') }}">
-                        Stay Connected
-                    </a>
-
-                </article>
-
-            </div>
-
-        </section>
+        <div class="guided-actions">
+            <a class="button button-green" href="{{ url_for('main.my_journey') }}">My Journey</a>
+            <a class="button guided-light" href="{{ url_for('main.discover') }}">Discover something new</a>
+            <a class="button guided-light" href="{{ url_for('main.reverse_tourism') }}">Stay connected</a>
+        </div>
 
 
     </div>

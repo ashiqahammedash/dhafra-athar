@@ -27,6 +27,50 @@ from app.services.demand_service import (
 
 main = Blueprint("main", __name__)
 
+from app.services.journey_service import (
+    journey_source, remember_source, remember_pass, current_passes, resolve_pass
+)
+from flask_wtf.csrf import CSRFError
+
+
+@main.app_context_processor
+def guided_context():
+    endpoint = request.endpoint or ""
+    business_mode = endpoint.startswith("main.business_") or endpoint in (
+        "main.intelligence_dashboard", "main.reverse_tourism_dashboard"
+    ) or (endpoint == "main.insights" and bool(session.get("business_id")))
+    return dict(business_mode=business_mode, journey_origin=journey_source())
+
+
+@main.app_errorhandler(CSRFError)
+def expired_form(error):
+    # Never replay a rejected POST or disable CSRF validation.
+    if request.path.startswith("/business/"):
+        destination = url_for("main.business_dashboard")
+    elif request.path == "/intelligence":
+        destination = url_for("main.intelligence_dashboard")
+    elif request.path == "/discover":
+        destination = url_for("main.discover")
+    elif request.path == "/reverse-tourism":
+        destination = url_for("main.reverse_tourism")
+    else:
+        destination = url_for("main.my_journey")
+    return render_template("expired_form.html", destination=destination), 400
+
+
+@main.after_request
+def private_journey_pages(response):
+    if request.path.startswith(("/pass/", "/business/", "/journey")):
+        response.headers["Cache-Control"] = "no-store"
+        response.headers["Referrer-Policy"] = "no-referrer"
+    return response
+
+
+@main.route("/journey")
+def my_journey():
+    return render_template("my_journey.html", passes=current_passes())
+
+
 
 # ==========================================
 # HOMEPAGE
@@ -35,13 +79,8 @@ main = Blueprint("main", __name__)
 @main.route("/")
 def home():
 
-    festivals = db.session.scalars(
-        db.select(Festival).order_by(Festival.id)
-    ).all()
-
     return render_template(
         "index.html",
-        festivals=festivals,
         community_count=Community.query.count(),
         festival_count=Festival.query.count(),
         offer_count=Offer.query.count()
@@ -65,6 +104,14 @@ def festivals():
     )
 
 
+@main.route("/map")
+def regional_map():
+    from app.services.regional_map_service import build_regional_map
+    origin = journey_source()
+    communities = build_regional_map(origin)
+    return render_template("regional_map.html", communities=communities)
+
+
 @main.route("/festivals/<int:festival_id>")
 def festival_detail(festival_id):
 
@@ -72,6 +119,10 @@ def festival_detail(festival_id):
         Festival,
         festival_id
     )
+
+    origin = journey_source()
+    if not origin and festival.is_demo:
+        origin = remember_source(festival.id)
 
     offers = Offer.query.filter_by(
         festival_id=festival.id,
@@ -84,6 +135,7 @@ def festival_detail(festival_id):
 
     preview_offers = Offer.query.filter(
         Offer.festival_id != festival.id,
+        Offer.festival_id != (origin.id if origin else festival.id),
         Offer.active.is_(True)
     ).order_by(Offer.id).all()
 
@@ -92,7 +144,8 @@ def festival_detail(festival_id):
         festival=festival,
         offers=offers,
         other_festivals=other_festivals,
-        preview_offers=preview_offers
+        preview_offers=preview_offers,
+        origin_id=origin.id if origin else festival.id
     )
 
 
@@ -108,10 +161,8 @@ def offer_detail(offer_id):
         offer_id
     )
 
-    source_id = request.args.get(
-        "source",
-        type=int
-    )
+    origin = journey_source(request.args.get("source", type=int))
+    source_id = origin.id if origin and origin.id != offer.festival_id else None
 
     source_festivals = Festival.query.filter(
         Festival.id != offer.festival_id
@@ -166,6 +217,8 @@ def submit_demand():
             consent_given=consent_given
         )
 
+        remember_source(source_festival_id)
+        remember_pass(athar_pass)
         return redirect(
             url_for(
                 "main.view_pass",
@@ -207,23 +260,12 @@ def view_pass(token):
 
     demand = athar_pass.demand_request
 
-    outgoing = RecoveryTransfer.query.filter_by(
-        original_demand_id=demand.id
-    ).first()
-
-    if outgoing:
-
-        replacement = db.session.get(
-            DemandRequest,
-            outgoing.replacement_demand_id
-        )
-
-        if replacement and replacement.athar_pass:
-
-            return redirect(url_for(
-                "main.view_pass",
-                token=replacement.athar_pass.pass_token
-            ))
+    active = resolve_pass(athar_pass)
+    if not active:
+        abort(409, description="This journey needs assistance.")
+    remember_pass(athar_pass)
+    if active.id != athar_pass.id:
+        return redirect(url_for("main.view_pass", token=active.pass_token))
 
     incoming = RecoveryTransfer.query.filter_by(
         replacement_demand_id=demand.id
@@ -261,6 +303,22 @@ def view_pass(token):
         collaboration_requested=collaboration_requested,
         collaboration_plan=collaboration_plan
     )
+
+
+@main.route("/pass/<token>/receipt")
+def impact_receipt(token):
+    from app.services.impact_receipt_service import build_impact_receipt
+    athar_pass = AtharPass.query.filter_by(pass_token=token).first_or_404()
+    active = resolve_pass(athar_pass)
+    if not active:
+        abort(404)
+    receipt = build_impact_receipt(active)
+    if not receipt:
+        abort(404, description="An impact receipt is available only after a valid completed experience.")
+    if active.id != athar_pass.id:
+        return redirect(url_for("main.impact_receipt", token=active.pass_token))
+    remember_pass(active)
+    return render_template("impact_receipt.html", receipt=receipt)
 
 
 # ==========================================
@@ -304,7 +362,7 @@ def business_dashboard():
 
     business_id = request.args.get(
         "business_id",
-        default=businesses[0].id,
+        default=session.get("business_id", businesses[0].id),
         type=int
     )
 
@@ -320,7 +378,7 @@ def business_dashboard():
         "business_dashboard.html",
         businesses=businesses,
         business=result["business"],
-        requests=result["requests"],
+        requests=sorted(result["requests"], key=lambda item: {"requested": 0, "confirmed": 1}.get(item.status, 2)),
         metrics=result["metrics"],
         source_counts=result["source_counts"],
         can_manage=can_manage_business(business.id),
@@ -370,6 +428,14 @@ def demo_password(business_id):
         return None
 
 
+def reset_business_session():
+    visitor_keys = ("visitor_source_id", "visitor_passes", "discovery_visitor_key",
+                    "reverse_tourism_visitor_key")
+    visitor_context = {key: session[key] for key in visitor_keys if key in session}
+    session.clear()
+    session.update(visitor_context)
+
+
 def can_manage_business(business_id):
 
     return (
@@ -408,7 +474,7 @@ def business_login():
 
     else:
 
-        session.clear()
+        reset_business_session()
         session["business_id"] = business_id
 
         flash("Business access granted.", "success")
@@ -422,7 +488,7 @@ def business_login():
 @main.route("/business/logout", methods=["POST"])
 def business_logout():
 
-    session.clear()
+    reset_business_session()
 
     return redirect(url_for(
         "main.business_dashboard"
@@ -616,6 +682,18 @@ def business_redeem():
         abort(400, description="Completion confirmation required.")
 
     token = request.form.get("pass_token", "").strip()
+    # Local demonstration shortcut: select the exact confirmed reservation.
+    # The same redemption service still validates ownership, status, expiry,
+    # duplicate completion and simulated transaction recording.
+    if "demand_id" in request.form:
+        demand_id = request.form.get("demand_id", type=int)
+        demand = db.get_or_404(DemandRequest, demand_id)
+        if (demand.offer.business_id != business_id or not demand.is_demo
+                or not demand.offer.is_demo or not demand.offer.business.is_demo):
+            abort(403)
+        if not demand.athar_pass:
+            abort(400, description="Reservation has no pass.")
+        token = demand.athar_pass.pass_token
 
     try:
 
@@ -673,7 +751,9 @@ def discover():
         else request.args
     )
 
-    source_id = values.get("source", type=int)
+    origin = journey_source(values.get("source", type=int))
+    source_id = (values.get("source", type=int) if request.method == "POST"
+                 else origin.id if origin else None)
 
     community_id = values.get(
         "community", type=int
@@ -709,6 +789,7 @@ def discover():
                 visitor_key=visitor_key
             )
 
+            remember_source(source_id)
             flash(
                 "Your interest has been recorded. "
                 "Thank you for helping local communities.",
@@ -948,6 +1029,7 @@ def reverse_tourism():
                 visitor_key=visitor_key
             )
 
+            remember_source(request.form.get("source_festival_id", type=int))
             flash(
                 "Your future interest has been registered. "
                 "Thank you for staying connected with Al Dhafra.",
@@ -967,8 +1049,10 @@ def reverse_tourism():
         is_demo=True
     ).order_by(Festival.name).all()
 
+    origin = journey_source(request.args.get("source", type=int))
     return render_template(
         "reverse_tourism.html",
+        source_id=origin.id if origin else None,
         festivals=festivals,
         cities=HOME_CITIES,
         categories=INTEREST_CATEGORIES,
@@ -1006,6 +1090,7 @@ def festival_welcome(festival_id):
         is_demo=True
     ).first_or_404()
 
+    remember_source(festival.id)
     return render_template(
         "festival_welcome.html",
         festival=festival

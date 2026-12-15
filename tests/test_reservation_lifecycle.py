@@ -1838,3 +1838,167 @@ def test_http_intelligence_missing_csrf(
     )
 
     assert response.status_code == 400
+
+
+# Guided experience regression tests (local demo only).
+def test_guided_origin_and_session_isolation(scenario, http_client):
+    source, artisan, other, offer = scenario
+    assert http_client.get(f"/welcome/{source.id}").status_code == 200
+    page = http_client.get(f"/offers/{offer.id}")
+    assert page.status_code == 200
+    assert re.search(r'<option value="' + str(source.id) + r'"\s+selected', page.get_data(as_text=True))
+    with http_client.session_transaction() as state:
+        assert state["visitor_source_id"] == source.id
+    response = http_client.post("/demand", data={
+        "offer_id": offer.id, "source_festival_id": source.id,
+        "quantity": 2, "consent": "yes", "csrf_token": csrf_from(page)
+    })
+    assert response.status_code == 302
+    journey = http_client.get("/journey")
+    assert b"Track reservation" in journey.data
+    assert b"Traditional Sadu Weaving Workshop" in journey.data
+    separate = current_app.test_client()
+    assert b"Your journey is waiting" in separate.get("/journey").data
+    login_business(http_client, artisan.id)
+    assert b"Track reservation" in http_client.get("/journey").data
+    assert b"Business management enabled" in http_client.get("/business/dashboard").data
+
+
+def test_guided_recovery_one_current_pass(recovery_scenario, http_client):
+    source, original, alternatives = recovery_scenario
+    demand, original_pass = create_demand(source.id, original.id, 4, True)
+    old_url = f"/pass/{original_pass.pass_token}"
+    page = http_client.get(old_url)
+    response = http_client.post(old_url + "/recover", data={
+        "offer_id": alternatives[0].id, "quoted_total_fils": 30000,
+        "consent": "yes", "csrf_token": csrf_from(page)
+    }, follow_redirects=True)
+    assert response.status_code == 200
+    journey = http_client.get("/journey").get_data(as_text=True)
+    assert journey.count('class="step-card guided-journey-card"') == 1
+    assert "Affordable Alternative" in journey
+    assert old_url not in journey
+
+
+def test_guided_direct_redemption(scenario, http_client):
+    source, artisan, other, offer = scenario
+    demand, athar_pass = create_demand(source.id, offer.id, 2, True)
+    process_reservation(demand.id, artisan.id, "confirm")
+    dashboard = login_business(http_client, artisan.id)
+    assert b"Complete experience" in dashboard.data
+    data = {"demand_id": demand.id, "completed": "yes", "csrf_token": csrf_from(dashboard)}
+    response = http_client.post("/business/redeem", data=data, follow_redirects=True)
+    assert response.status_code == 200
+    assert b"Experience completed successfully" in response.data
+    assert Transaction.query.count() == 1
+    http_client.post("/business/redeem", data=data, follow_redirects=True)
+    assert Transaction.query.count() == 1
+
+
+def test_guided_stale_form_is_rejected(scenario, http_client):
+    source, artisan, other, offer = scenario
+    demand, athar_pass = create_demand(source.id, offer.id, 2, True)
+    page = http_client.get(f"/business/dashboard?business_id={artisan.id}")
+    stale = csrf_from(page)
+    login_business(http_client, artisan.id)
+    response = http_client.post(f"/business/reservation/{demand.id}", data={"action":"confirm", "csrf_token":stale})
+    assert response.status_code == 400
+    assert b"This form needs a refresh" in response.data
+    assert demand.status == "requested"
+
+
+def test_guided_direct_redemption_wrong_business(scenario, http_client, monkeypatch):
+    source, artisan, other, offer = scenario
+    demand, athar_pass = create_demand(source.id, offer.id, 2, True)
+    process_reservation(demand.id, artisan.id, "confirm")
+    monkeypatch.setenv("ATHAR_DEMO_BUSINESS_PASSWORDS", json.dumps({str(other.id): "test-password"}))
+    dashboard = login_business(http_client, other.id)
+    response = http_client.post("/business/redeem", data={
+        "demand_id": demand.id, "completed": "yes", "csrf_token": csrf_from(dashboard)
+    })
+    assert response.status_code == 403
+    assert Transaction.query.count() == 0
+    assert demand.status == "confirmed"
+
+
+# Regional map and receipt regression tests.
+def test_regional_map_uses_demo_listings_and_preserves_origin(scenario, http_client):
+    source, artisan, other, offer = scenario
+    from app.services.regional_map_service import build_regional_map
+    extra = Community(name="Ghayathi")
+    unknown = Community(name="Unmapped test community")
+    db.session.add_all([extra, unknown])
+    db.session.commit()
+    data = {item["name"]: item for item in build_regional_map(source)}
+    assert data["Liwa"]["is_origin"]
+    assert data["Madinat Zayed"]["offer_count"] == 1
+    assert data["Ghayathi"]["point"] is not None
+    assert data["Ghayathi"]["offer_count"] == 0
+    assert data["Unmapped test community"]["point"] is None
+    http_client.get(f"/welcome/{source.id}")
+    response = http_client.get("/map")
+    assert response.status_code == 200
+    assert b"YOUR STARTING COMMUNITY" in response.data
+    assert b"Unmapped test community" in response.data
+    assert f'/festivals/{offer.festival_id}'.encode() in response.data
+    with http_client.session_transaction() as state:
+        assert state["visitor_source_id"] == source.id
+
+
+def test_impact_receipt_requires_completed_pass(scenario, http_client):
+    source, artisan, other, offer = scenario
+    demand, athar_pass = create_demand(source.id, offer.id, 2, True)
+    url = f"/pass/{athar_pass.pass_token}/receipt"
+    assert http_client.get(url).status_code == 404
+    process_reservation(demand.id, artisan.id, "confirm")
+    assert http_client.get(url).status_code == 404
+    assert http_client.get("/pass/not-a-real-token/receipt").status_code == 404
+    assert Transaction.query.count() == 0
+
+
+def test_impact_receipt_completed_read_only(scenario, http_client):
+    source, artisan, other, offer = scenario
+    demand, athar_pass = create_demand(source.id, offer.id, 2, True)
+    process_reservation(demand.id, artisan.id, "confirm")
+    transaction = redeem_pass(athar_pass.pass_token, artisan.id)
+    url = f"/pass/{athar_pass.pass_token}/receipt"
+    response = http_client.get(url)
+    assert response.status_code == 200
+    assert b"AED 150.00" in response.data
+    assert b"Demo Sadu Artisan" in response.data
+    assert b"not a payment receipt or tax invoice" in response.data
+    assert f"ATH-IMPACT-{transaction.id:06d}".encode() in response.data
+    assert athar_pass.pass_token.encode() not in response.data
+    assert response.headers["Cache-Control"] == "no-store"
+    assert response.headers["Referrer-Policy"] == "no-referrer"
+    assert http_client.get(url).status_code == 200
+    assert Transaction.query.count() == 1
+    assert b"View digital impact receipt" in http_client.get("/journey").data
+
+
+def test_impact_receipt_recovery_uses_final_value(recovery_scenario, http_client):
+    source, original, alternatives = recovery_scenario
+    demand, old_pass = create_demand(source.id, original.id, 4, True)
+    old_token = old_pass.pass_token
+    premium = alternatives[1]
+    token = accept_recovery(old_token, premium.id, 34000)
+    active = AtharPass.query.filter_by(pass_token=token).one()
+    process_reservation(active.demand_request_id, premium.business_id, "confirm")
+    redeem_pass(token, premium.business_id)
+    response = http_client.get(f"/pass/{old_token}/receipt", follow_redirects=True)
+    assert response.status_code == 200
+    assert b"Opportunity recovered" in response.data
+    assert b"AED 300.00" in response.data
+    assert b"AED 340.00" in response.data
+    assert b"1 completed journey" in response.data
+    assert Transaction.query.count() == 1
+
+
+def test_impact_receipt_rejects_inconsistent_transaction(scenario, http_client):
+    source, artisan, other, offer = scenario
+    demand, athar_pass = create_demand(source.id, offer.id, 2, True)
+    process_reservation(demand.id, artisan.id, "confirm")
+    transaction = redeem_pass(athar_pass.pass_token, artisan.id)
+    transaction.amount_fils += 1
+    db.session.commit()
+    assert http_client.get(f"/pass/{athar_pass.pass_token}/receipt").status_code == 404

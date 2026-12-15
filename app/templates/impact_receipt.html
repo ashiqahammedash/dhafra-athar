@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Digital Impact Receipt | Dhafra Athar{% endblock %}
+{% block content %}
+<section class="section receipt-section"><div class="container">
+    <div class="receipt-actions"><a class="button guided-light" href="{{ url_for('main.my_journey') }}">← My Journey</a><button type="button" class="button button-green" data-print-receipt hidden>Print / Save as PDF</button></div>
+    <p class="receipt-print-note guided-note">When printing or saving, turn off browser headers and footers to keep your private pass URL out of the document.</p>
+    <article class="impact-receipt">
+        <header class="receipt-header"><div class="receipt-brand"><span lang="ar">أثر</span> DHAFRA ATHAR</div><p>ONE REGION. LASTING IMPACT.</p><h1>Digital impact receipt</h1><p>{{ receipt.reference }} · {{ receipt.completed_at }}</p></header>
+        <div class="receipt-body">
+            <span class="request-status status-redeemed">Experience completed · Demo</span>
+            <h2>Thank you for connecting our communities.</h2>
+            <p>Your completed experience is recorded in the prototype's regional impact ledger.</p>
+            <div class="receipt-route"><div><small>STARTED AT</small><strong>{{ receipt.origin_community }}</strong><p>{{ receipt.origin }}</p></div><span aria-hidden="true">→</span><div><small>RECEIVING COMMUNITY</small><strong>{{ receipt.destination }}</strong><p>{{ receipt.destination_festival }}</p></div></div>
+            <dl class="receipt-details"><div><dt>Experience</dt><dd>{{ receipt.experience }}</dd></div><div><dt>Receiving business</dt><dd>{{ receipt.business }}</dd></div><div><dt>Participants</dt><dd>{{ receipt.participants }}</dd></div></dl>
+            {% if receipt.recovered %}<div class="receipt-recovery"><strong>Opportunity recovered</strong><p>The original request to {{ receipt.original_business }} was transferred {{ receipt.transfer_count }} time{{ '' if receipt.transfer_count == 1 else 's' }}.</p><p>Original requested value: AED {{ '%.2f'|format(receipt.original_value_fils / 100) }}. Only the final completed value is counted as simulated impact.</p></div>{% endif %}
+            <div class="receipt-total"><div><small>SIMULATED COMPLETED VALUE</small><strong>AED {{ '%.2f'|format(receipt.amount_fils / 100) }}</strong></div><span>1 completed journey</span></div>
+            <p class="receipt-disclaimer"><strong>Demonstration only — not a payment receipt or tax invoice.</strong> No real payment, revenue, or economic benefit has been verified. This record reflects a simulated completed experience and is not an additional transaction.</p>
+            <p class="receipt-signoff">Every visit leaves a lasting impact.</p>
+        </div>
+    </article>
+</div></section>
+{% endblock %}

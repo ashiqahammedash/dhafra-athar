@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}My Journey | Dhafra Athar{% endblock %}
+{% block content %}
+<section class="detail-header"><div class="container">
+    <div class="eyebrow">YOUR PERSONAL ATHAR SPACE</div>
+    <h1>My Journey</h1>
+    {% if journey_origin %}<p>Started at {{ journey_origin.name }} · {{ journey_origin.community.name }}</p>{% else %}<p>Start exploring Al Dhafra and keep your experiences together.</p>{% endif %}
+</div></section>
+<section class="section"><div class="container">
+    <div class="guided-toolbar"><div><h2>Your Athar passes</h2><p>One card per journey. Recovered reservations automatically show the current provider.</p></div>
+        <a class="button button-green" href="{{ url_for('main.my_journey') }}">Refresh status</a>
+    </div>
+    <div class="guided-grid journey-cards">
+    {% for pass_item in passes %}
+        {% set demand = pass_item.demand_request %}
+        <article class="step-card guided-journey-card">
+            <span class="request-status status-{{ demand.status }}">{{ {'requested':'Awaiting confirmation', 'unmet':'Alternative needed', 'recovery_proposed':'Alternative needed', 'confirmed':'Confirmed', 'redeemed':'Completed'}.get(demand.status, demand.status|replace('_',' ')|capitalize) }}</span>
+            <h3>{{ demand.offer.title }}</h3>
+            <p>{{ demand.offer.business.name }}</p>
+            <p>{{ demand.source_festival.community.name }} → {{ demand.destination_festival.community.name }}</p>
+            <div class="guided-value"><strong>{{ demand.quantity }} participants</strong><strong>AED {{ '%.2f'|format(demand.potential_value_fils / 100) }}</strong></div>
+            <a class="button button-green full-width" href="{{ url_for('main.view_pass', token=pass_item.pass_token) }}">{% if demand.status in ('unmet','recovery_proposed') %}Find alternatives{% elif demand.status == 'confirmed' %}View confirmed pass{% elif demand.status == 'redeemed' %}View completed experience{% else %}Track reservation{% endif %} →</a>
+            {% if demand.status == 'redeemed' %}<a class="button guided-light full-width" href="{{ url_for('main.impact_receipt', token=pass_item.pass_token) }}">View digital impact receipt →</a>{% endif %}
+        </article>
+    {% else %}
+        <article class="step-card"><h3>Your journey is waiting.</h3><p>Request an experience to see your pass here. If you have a private pass from an earlier session, open its link to restore it.</p><a class="button button-green" href="{{ url_for('main.festivals') }}">Explore festivals →</a></article>
+    {% endfor %}
+    </div>
+    <p class="guided-note">Shows up to 12 recent journeys in this browser session. Keep private pass links for later access. All bookings and commercial values are simulated.</p>
+    <div class="section-heading"><h2>What's next?</h2></div>
+    <div class="guided-grid">
+        <article class="step-card"><h3>Explore more</h3><p>Find your next experience.</p><a class="button button-green" href="{{ url_for('main.festivals') }}">Explore festivals</a></article>
+        <article class="step-card"><h3>Can't find an experience?</h3><p>Tell local businesses what you want.</p><a class="button button-green" href="{{ url_for('main.discover') }}">Share your interest</a></article>
+        <article class="step-card"><h3>Take Al Dhafra home</h3><p>Register your future interests.</p><a class="button button-green" href="{{ url_for('main.reverse_tourism') }}">Stay connected</a></article>
+    </div>
+</div></section>
+{% endblock %}
