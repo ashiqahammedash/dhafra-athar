@@ -226,7 +226,9 @@ def get_regional_impact():
                     "destination": community.name,
                     "experiences": 0,
                     "participants": 0,
-                    "value_fils": 0
+                    "value_fils": 0,
+                    "recovered_experiences": 0,
+                    "recovered_value_fils": 0
                 }
 
             flow = flows[key]
@@ -236,6 +238,10 @@ def get_regional_impact():
             flow["participants"] += current.quantity
 
             flow["value_fils"] += completed_value
+
+            if recovered:
+                flow["recovered_experiences"] += 1
+                flow["recovered_value_fils"] += completed_value
 
         journeys.append({
             "original_id": root.id,

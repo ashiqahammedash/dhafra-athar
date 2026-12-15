@@ -1295,6 +1295,8 @@ def test_impact_recovery_deduplication(recovery_scenario):
     assert len(result["flows"]) == 1
     assert result["flows"][0]["value_fils"] == 34000
     assert result["flows"][0]["participants"] == 4
+    assert result["flows"][0]["recovered_experiences"] == 1
+    assert result["flows"][0]["recovered_value_fils"] == 34000
 
 
 def test_impact_multiple_transfers(recovery_scenario):
@@ -2077,3 +2079,5 @@ def test_flow_bars_use_completed_records(scenario, http_client):
     assert b'class="lab-flow-track"' in response.data
     assert b'width: 100.0%' in response.data
     assert b'AED 150.00' in response.data
+    assert b'<strong>Direct:</strong> 1 journey' in response.data
+    assert b'<strong>Recovered:</strong> 0 journeys' in response.data

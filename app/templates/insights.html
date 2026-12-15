@@ -4,13 +4,15 @@
 
 {% set m = impact.metrics %}
 
-<main class="impact-page">
+<section class="impact-page">
 
     <section class="impact-hero">
 
         <div class="eyebrow">DHAFRA ATHAR | IMPACT</div>
 
         <h1>Regional Economic Intelligence</h1>
+
+        <div class="impact-hero-actions">
 
         <a href="{{ url_for(
             'main.intelligence_dashboard'
@@ -21,12 +23,14 @@
 
         </a>
 
-        <a href="{{ url_for('main.discover') }}"
+        <a href="{{ url_for('main.business_opportunity_lab') }}"
            class="button button-green">
 
-            Explore Emerging Opportunities
+            Open Opportunity Lab
 
         </a>
+
+        </div>
 
         <p>
             One Region. Connected Communities.
@@ -224,6 +228,10 @@
 
         </article>
         <div class="lab-flow-track" aria-hidden="true"><div style="width: {{ (100 * flow.value_fils / max_flow) if max_flow else 0 }}%"></div></div>
+        <div class="impact-flow-breakdown">
+            <span><strong>Direct:</strong> {{ flow.experiences - flow.recovered_experiences }} {{ "journey" if flow.experiences - flow.recovered_experiences == 1 else "journeys" }} · AED {{ "{:,.2f}".format((flow.value_fils - flow.recovered_value_fils) / 100) }}</span>
+            <span><strong>Recovered:</strong> {{ flow.recovered_experiences }} {{ "journey" if flow.recovered_experiences == 1 else "journeys" }} · AED {{ "{:,.2f}".format(flow.recovered_value_fils / 100) }}</span>
+        </div>
 
         {% else %}
 
@@ -239,7 +247,7 @@
 
         <h2>Follow every opportunity</h2>
 
-        <div class="impact-table-wrap">
+        <div class="impact-table-wrap" tabindex="0" role="region" aria-label="Economic journey table, scroll horizontally if needed">
 
             <table class="impact-table">
 
@@ -261,7 +269,7 @@
 
                     <tr>
 
-                        <td>
+                        <td data-label="Journey">
                             #ATH-{{ "%04d"|format(
                                 item.original_id
                             ) }}
@@ -276,25 +284,25 @@
                             {% endif %}
                         </td>
 
-                        <td>{{ item.origin }}</td>
+                        <td data-label="Origin">{{ item.origin }}</td>
 
-                        <td>
+                        <td data-label="Receiving business">
                             {{ item.business }}
                             <br>
                             <small>{{ item.destination }}</small>
                         </td>
 
-                        <td>{{ item.transfer_count }}</td>
+                        <td data-label="Transfers">{{ item.transfer_count }}</td>
 
-                        <td>{{ item.quantity }}</td>
+                        <td data-label="Participants">{{ item.quantity }}</td>
 
-                        <td>
+                        <td data-label="Current value">
                             AED {{ "{:,.2f}".format(
                                 item.current_value_fils / 100
                             ) }}
                         </td>
 
-                        <td>
+                        <td data-label="Status">
                             <span class="impact-status {{ item.status }}">
                                 {{ item.status.replace(
                                     "_", " "
@@ -330,6 +338,6 @@
 
     </section>
 
-</main>
+</section>
 
 {% endblock %}

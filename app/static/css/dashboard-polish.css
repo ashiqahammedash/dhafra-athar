@@ -1,0 +1,55 @@
+/* Final Arabian Oasis dashboard refinement. Keep visitor pages and print receipt unchanged. */
+@media screen {
+    .business-workspace .container,
+    .business-workspace .impact-page,
+    .business-workspace .visual-page,
+    .business-workspace .reverse-page {
+        width: min(1440px, calc(100% - clamp(28px, 6vw, 96px)));
+        max-width: none;
+        margin-inline: auto;
+    }
+    .business-workspace .impact-page,
+    .business-workspace .visual-page,
+    .business-workspace .reverse-page { padding-inline: 0; }
+    .impact-page .impact-section p { color: #465d53; max-width: 90ch; }
+    .impact-page .impact-note { font-size: 14px; opacity: 1; margin: 14px 0 18px; }
+    .impact-page .impact-section h2 { max-width: none; font-size: clamp(26px, 3vw, 40px); line-height: 1.2; }
+    .impact-hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0; }
+    .impact-hero-actions .button { background: #f1d39a; color: #092d29; }
+    .impact-hero-actions .button + .button { background: transparent; color: #fff; border: 1px solid #e6c48b; }
+    .impact-hero .impact-disclaimer { color: #e5eee9; opacity: 1; }
+    .impact-page .impact-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .impact-metric { gap: 8px; min-width: 0; }
+    .impact-metric strong { font-size: clamp(22px, 2.4vw, 32px); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+    .impact-flow { grid-template-columns: minmax(0, 1fr) minmax(0, .8fr) minmax(0, 1fr); gap: 14px; margin-top: 22px; margin-bottom: 12px; }
+    .impact-flow-value strong { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .impact-location { padding: 20px 14px; overflow-wrap: anywhere; }
+    .impact-flow-breakdown { display: flex; flex-wrap: wrap; gap: 8px 20px; padding: 0 0 14px; border-bottom: 1px solid #e2d9c9; font-size: 14px; color: #465d53; }
+    .impact-flow-breakdown strong { color: #103b36; }
+    .impact-table { font-size: 14px; }
+    .impact-table th { background: #e7efe8; color: #103b36; }
+    .impact-table td small { color: #465d53; }
+    .impact-table tbody tr:nth-child(even) { background: #fbf9f4; }
+    .visual-page .visual-note, .visual-page .visual-kpi small, .visual-page .visual-footer { color: #465d53; font-size: 14px; }
+    .visual-page .visual-section, .impact-page .impact-section, .lab-panel { padding: clamp(18px, 3vw, 32px); }
+    .visual-page #smart-suggestions { scroll-margin-top: 100px; }
+    .business-workspace .dashboard-table td { overflow-wrap: anywhere; }
+    .visual-page .visual-status-bar .gold { background: #795b2b; }
+    .visual-page .visual-status-bar .green { background: #356b58; }
+    .visual-page .visual-status-bar .teal { background: #236b60; }
+    .visual-page .visual-status-bar .blue { background: #486679; }
+}
+@media screen and (max-width: 950px) {
+    .impact-page .impact-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media screen and (max-width: 700px) {
+    .impact-flow { grid-template-columns: minmax(0, 1fr); }
+    .impact-table { min-width: 0; }
+    .impact-table th, .impact-table td { padding: 10px; }
+    .impact-table-wrap { overflow-x: auto; }
+    .impact-table { min-width: 650px; }
+}
+@media screen and (max-width: 480px) {
+    .impact-page .impact-grid { grid-template-columns: minmax(0, 1fr); }
+    .impact-hero-actions .button { width: 100%; }
+}

@@ -21,9 +21,10 @@
           href="{{ url_for('static', filename='css/oasis.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/regional-impact.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/opportunity-lab.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard-polish.css') }}">
 </head>
 
-<body>
+<body{% if business_mode %} class="business-workspace"{% endif %}>
     <a class="skip-link" href="#main-content">Skip to content</a>
 
     <header class="site-header">
