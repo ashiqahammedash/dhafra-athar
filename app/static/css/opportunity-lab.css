@@ -1,0 +1,26 @@
+.lab-page { padding-block: 30px 60px; }
+.lab-hero { padding: clamp(24px,5vw,48px); border-radius: 20px; background: linear-gradient(120deg,#092d29,#20584e); color:#fff; }
+.lab-hero .eyebrow,.lab-hero a { color:#f1d39a; }
+.lab-hero h1 { color:#fff; font-size:clamp(32px,5vw,54px); line-height:1.1; margin:12px 0; }
+.lab-hero p { max-width:760px; margin-bottom:18px; color:#e6eee9; }
+.lab-panel { background:#fff; border:1px solid #e2d9c9; border-radius:16px; margin-top:20px; padding:clamp(18px,3vw,30px); box-shadow:0 8px 26px #103b3612; }
+.lab-panel h2 { margin:0 0 10px; color:#103b36; }
+.lab-fields { display:grid; grid-template-columns:1fr 1.5fr .6fr; gap:14px; margin:20px 0; }
+.lab-fields label { display:grid; align-content:start; gap:6px; font-weight:600; min-width:0; }
+.lab-fields input,.lab-fields select { width:100%; min-width:0; min-height:44px; border:1px solid #b5c4bb; border-radius:8px; background:white; color:#20332e; padding:8px; font:inherit; }
+.lab-check { display:flex; gap:10px; align-items:flex-start; margin:16px 0; }
+.lab-check input { width:18px; height:18px; flex-shrink:0; margin-top:4px; accent-color:#277d70; }
+.lab-compare { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:20px 0; }
+.lab-compare article { padding:22px; border-radius:12px; }
+.lab-risk { background:#f9e5d9; color:#713d2c; }
+.lab-proposal { background:#e1eee6; color:#103b36; }
+.lab-compare strong { display:block; font-size:clamp(25px,3vw,38px); margin:8px 0; font-variant-numeric:tabular-nums; }
+.lab-match { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:16px 0; border-bottom:1px solid #e2d9c9; }
+.lab-match h3 { margin:4px 0; }
+.lab-match > strong { white-space:nowrap; color:#103b36; }
+.lab-allocation { margin:16px 0; }
+.lab-allocation-label { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; }
+.lab-flow-track { background:#e5ebe5; height:12px; border-radius:20px; overflow:hidden; margin:8px 0 16px; }
+.lab-flow-track > div { height:100%; background:linear-gradient(90deg,#277d70,#103b36); border-radius:20px; }
+.lab-note { color:#53655d; font-size:14px; margin-top:20px; }
+@media(max-width:720px) { .lab-fields,.lab-compare { grid-template-columns:1fr; } .lab-match { align-items:flex-start; flex-direction:column; } }

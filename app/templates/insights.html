@@ -190,6 +190,8 @@
 
         <h2>How festivals connect local economies</h2>
 
+        <p class="impact-note">Bar length compares each completed simulated flow with the largest recorded flow. Pending and proposed opportunities are excluded.</p>
+        {% set max_flow = impact.flows|map(attribute='value_fils')|max if impact.flows else 0 %}
         {% for flow in impact.flows %}
 
         <article class="impact-flow">
@@ -221,6 +223,7 @@
             </div>
 
         </article>
+        <div class="lab-flow-track" aria-hidden="true"><div style="width: {{ (100 * flow.value_fils / max_flow) if max_flow else 0 }}%"></div></div>
 
         {% else %}
 

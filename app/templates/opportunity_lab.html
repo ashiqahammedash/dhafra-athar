@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Opportunity Lab | Dhafra Athar{% endblock %}
+{% block content %}
+<section class="lab-page container">
+  <header class="lab-hero">
+    <div class="eyebrow">ATHAR INTELLIGENCE · WHAT-IF ANALYSIS</div>
+    <h1>Recover. Collaborate. Grow.</h1>
+    <p>What happens when one business cannot fulfill a visitor's request? Explore how compatible local providers could recover that opportunity.</p>
+    <a href="{{ url_for('main.intelligence_dashboard') }}">← Business opportunities</a>
+  </header>
+  <section class="lab-panel">
+    <h2>Simulate an unavailable experience</h2>
+    <p>Assume the original provider cannot accept the request. Alternatives use current demonstration inventory and capacity.</p>
+    <form method="get" action="{{ url_for('main.business_opportunity_lab') }}">
+      <div class="lab-fields">
+        <label>Origin festival
+          <select name="source" required>
+            {% for item in festivals %}<option value="{{ item.id }}" {% if item.id == source_id %}selected{% endif %}>{{ item.name }}</option>{% endfor %}
+          </select>
+        </label>
+        <label>Original experience
+          <select name="offer" required>
+            {% for item in offers %}<option value="{{ item.id }}" {% if item.id == offer_id %}selected{% endif %}>{{ item.title }} — {{ item.business.name }}</option>{% endfor %}
+          </select>
+        </label>
+        <label>Participants (1–10)
+          <input type="number" name="quantity" min="1" max="10" step="1" value="{{ quantity }}" required>
+        </label>
+      </div>
+      <label class="lab-check"><input type="checkbox" name="split" value="yes" {% if allow_split %}checked{% endif %}> Explore splitting the group across compatible businesses if no single provider can accommodate everyone.</label>
+      <button class="button button-green" name="run" value="1" type="submit">Run opportunity simulation →</button>
+    </form>
+    {% if error %}<p class="notice error" role="alert">{{ error }}</p>{% endif %}
+  </section>
+  {% if result %}
+  <section class="lab-panel" aria-labelledby="lab-results">
+    <div class="eyebrow">SIMULATION RESULTS</div>
+    <h2 id="lab-results">One opportunity. A second chance.</h2>
+    <div class="lab-compare">
+      <article class="lab-risk"><small>Hypothetical without recovery</small><strong>AED {{ '{:,.2f}'.format(result.original_value_fils / 100) }}</strong><p>Original opportunity at risk · {{ result.quantity }} participants</p></article>
+      <article class="lab-proposal"><small>With Athar · proposed only</small><strong>{% if result.proposed_value_fils is not none %}AED {{ '{:,.2f}'.format(result.proposed_value_fils / 100) }}{% else %}No full match{% endif %}</strong><p>{% if result.status == 'single' %}One compatible provider can accommodate everyone.{% elif result.status == 'collective' %}A collective plan can accommodate everyone.{% else %}No eligible full allocation under these conditions.{% endif %}</p></article>
+    </div>
+    {% if result.options %}
+      <h3>Ranked alternatives</h3>
+      {% for item in result.options %}
+      <article class="lab-match"><div><small>{% if loop.first %}Recommended by matching rules{% else %}Alternative {{ loop.index }}{% endif %}</small><h3>{{ item.business_name }}</h3><p>{{ item.available_places }} places currently available · {{ item.community }}</p></div><strong>AED {{ '{:,.2f}'.format(item.total_price_fils / 100) }}</strong></article>
+      {% endfor %}
+    {% elif result.plan %}
+      <h3>Collective fulfillment proposal</h3>
+      <p>{{ result.plan.allocated_quantity }} participants across {{ result.plan.business_count }} compatible businesses. The existing planner minimizes the quoted total.</p>
+      {% for item in result.plan.allocations %}
+      <article class="lab-allocation"><div class="lab-allocation-label"><strong>{{ item.business_name }}</strong><span>{{ item.quantity }} / {{ item.available_places }} places</span></div><div class="lab-flow-track" aria-hidden="true"><div style="width: {{ 100 * item.quantity / item.available_places }}%"></div></div><small>Proposed subtotal: AED {{ '{:,.2f}'.format(item.subtotal_fils / 100) }}</small></article>
+      {% endfor %}
+      <p class="notice">Separate sessions may be required. Timing, quality, customer consent and each supplier's acceptance must be verified before booking. This is not a collective reservation.</p>
+    {% else %}
+      <p class="notice">{% if not result.allow_split %}If appropriate for the experience, enable the split option and run again.{% else %}Available compatible capacity cannot fulfill the entire request.{% endif %} No reservation has been created.</p>
+    {% endif %}
+    <p class="lab-note">What-if results are indicative, not actual recovered revenue. No capacity, demand, pass or transaction records are created or modified. No AI prediction is used in this matching calculation.</p>
+  </section>
+  {% endif %}
+  <section class="lab-panel"><h2>See recorded outcomes</h2><p>Compare this hypothetical proposal with completed simulated experiences in the regional impact dashboard.</p><a class="button button-green" href="{{ url_for('main.insights') }}">Explore regional economic flows →</a></section>
+</section>
+{% endblock %}

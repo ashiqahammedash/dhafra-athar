@@ -20,6 +20,7 @@
     <link rel="stylesheet"
           href="{{ url_for('static', filename='css/oasis.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/regional-impact.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/opportunity-lab.css') }}">
 </head>
 
 <body>
@@ -52,7 +53,7 @@
                 {% if business_mode %}
                     {% set links = [
                         ('Reservations', 'main.business_dashboard', ['main.business_dashboard']),
-                        ('Opportunities', 'main.intelligence_dashboard', ['main.intelligence_dashboard', 'main.reverse_tourism_dashboard']),
+                        ('Opportunities', 'main.intelligence_dashboard', ['main.intelligence_dashboard', 'main.reverse_tourism_dashboard', 'main.business_opportunity_lab']),
                         ('Our Impact', 'main.insights', ['main.insights']),
                         ('Visitor / Home', 'main.home', ['main.home'])] %}
                 {% else %}

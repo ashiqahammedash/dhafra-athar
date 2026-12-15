@@ -854,6 +854,41 @@ def discover():
 # ATHAR AI INTELLIGENCE
 # ==========================================
 
+@main.route("/business/opportunity-lab")
+def business_opportunity_lab():
+    from app.services.opportunity_lab_service import simulate_recovery
+
+    if not is_local_demo():
+        abort(403)
+
+    festivals = Festival.query.filter_by(is_demo=True).order_by(Festival.id).all()
+    offers = (Offer.query.join(Business).join(Festival, Offer.festival_id == Festival.id)
+              .filter(Offer.is_demo.is_(True), Offer.active.is_(True),
+                      Business.is_demo.is_(True), Festival.is_demo.is_(True),
+                      Offer.price_fils >= 0).order_by(Offer.id).all())
+    source_id = request.args.get("source", type=int)
+    offer_id = request.args.get("offer", type=int)
+    quantity = request.args.get("quantity", "4")
+    allow_split = request.args.get("split") == "yes"
+    result, error = None, None
+    if "run" in request.args:
+        source = next((item for item in festivals if item.id == source_id), None)
+        offer = next((item for item in offers if item.id == offer_id), None)
+        try:
+            if quantity not in tuple(str(i) for i in range(1, 11)):
+                raise ValueError("Enter a whole number from 1 to 10.")
+            result = simulate_recovery(source, offer, int(quantity), allow_split)
+        except ValueError as exc:
+            error = str(exc)
+    else:
+        if offers:
+            offer_id = offers[0].id
+            source_id = next((item.id for item in festivals if item.id != offers[0].festival_id), None)
+    return render_template("opportunity_lab.html", festivals=festivals, offers=offers,
+                           source_id=source_id, offer_id=offer_id, quantity=quantity,
+                           allow_split=allow_split, result=result, error=error), (400 if error else 200)
+
+
 @main.route("/intelligence", methods=["GET", "POST"])
 def intelligence_dashboard():
     from app.services.visual_intelligence_service import (

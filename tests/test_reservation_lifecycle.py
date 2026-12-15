@@ -2002,3 +2002,78 @@ def test_impact_receipt_rejects_inconsistent_transaction(scenario, http_client):
     transaction.amount_fils += 1
     db.session.commit()
     assert http_client.get(f"/pass/{athar_pass.pass_token}/receipt").status_code == 404
+
+
+# Opportunity Lab: actual matching logic, hypothetical input, no writes.
+from app.models import DemandRequest
+
+def test_lab_single_recovery_is_read_only(recovery_scenario, http_client):
+    source, original, alternatives = recovery_scenario
+    response = http_client.get('/business/opportunity-lab', query_string={
+        'run': '1', 'source': source.id, 'offer': original.id, 'quantity': '4', 'split': 'yes'
+    })
+    assert response.status_code == 200
+    assert b'Ranked alternatives' in response.data
+    assert b'AED 300.00' in response.data
+    assert b'AED 340.00' in response.data
+    assert b'Collective fulfillment proposal' not in response.data
+    assert DemandRequest.query.count() == AtharPass.query.count() == Transaction.query.count() == 0
+    assert all(item.reserved_capacity == 0 for item in alternatives)
+
+
+def test_lab_collective_proposal_requires_split(recovery_scenario, http_client):
+    source, original, alternatives = recovery_scenario
+    params = {'run': '1', 'source': source.id, 'offer': original.id, 'quantity': '10'}
+    response = http_client.get('/business/opportunity-lab', query_string=params)
+    assert b'No full match' in response.data
+    params['split'] = 'yes'
+    response = http_client.get('/business/opportunity-lab', query_string=params)
+    assert response.status_code == 200
+    assert b'Collective fulfillment proposal' in response.data
+    assert b'AED 745.00' in response.data
+    assert b'10 participants across 3 compatible businesses' in response.data
+    assert DemandRequest.query.count() == AtharPass.query.count() == Transaction.query.count() == 0
+    assert all(item.reserved_capacity == 0 for item in alternatives)
+
+
+def test_lab_uses_current_capacity(recovery_scenario, http_client):
+    source, original, alternatives = recovery_scenario
+    for item in alternatives:
+        item.reserved_capacity = item.total_capacity
+    db.session.commit()
+    response = http_client.get('/business/opportunity-lab', query_string={
+        'run': '1', 'source': source.id, 'offer': original.id, 'quantity': '4', 'split': 'yes'
+    })
+    assert response.status_code == 200
+    assert b'No full match' in response.data
+    assert DemandRequest.query.count() == 0
+
+
+def test_lab_rejects_invalid_inputs(scenario, http_client):
+    source, artisan, other, offer = scenario
+    params = {'run': '1', 'source': source.id, 'offer': offer.id, 'quantity': '100'}
+    assert http_client.get('/business/opportunity-lab', query_string=params).status_code == 400
+    params.update(quantity='4', source=offer.festival_id)
+    assert http_client.get('/business/opportunity-lab', query_string=params).status_code == 400
+    params.update(source=source.id, offer=99999)
+    assert http_client.get('/business/opportunity-lab', query_string=params).status_code == 400
+    assert DemandRequest.query.count() == 0
+
+
+def test_lab_local_only(scenario, http_client):
+    assert http_client.get('/business/opportunity-lab', environ_overrides={'REMOTE_ADDR': '192.0.2.1'}).status_code == 403
+    assert http_client.get('/business/opportunity-lab').status_code == 200
+
+
+def test_flow_bars_use_completed_records(scenario, http_client):
+    source, artisan, other, offer = scenario
+    demand, athar_pass = create_demand(source.id, offer.id, 2, True)
+    response = http_client.get('/insights')
+    assert b'No completed economic flows recorded yet.' in response.data
+    process_reservation(demand.id, artisan.id, 'confirm')
+    redeem_pass(athar_pass.pass_token, artisan.id)
+    response = http_client.get('/insights')
+    assert response.status_code == 200
+    assert b'class="lab-flow-track"' in response.data
+    assert b'width: 100.0%' in response.data
+    assert b'AED 150.00' in response.data
