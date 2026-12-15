@@ -6,12 +6,23 @@
 
 **Track 2 - Community: From Visitors to Opportunity**
 
-![Version](https://img.shields.io/badge/version-0.5.0-green)
-![Tests](https://img.shields.io/badge/tests-64_passed-brightgreen)
+![Milestone](https://img.shields.io/badge/milestone-3_working_core-green)
+![Tests](https://img.shields.io/badge/tests-80_passed-brightgreen)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 ![Status](https://img.shields.io/badge/status-working_prototype-green)
 
 ---
+
+## Milestone 3 — Working Core
+
+**Latest validated build: December 15, 2026.**
+
+[Watch the narrated working core demonstration](https://youtu.be/HPgyvtB0oYg)
+
+The working core is available on the `main` branch. The demonstration follows
+a complete visitor journey from festival entry to opportunity recovery,
+experience completion, regional impact and future demand discovery.
+The video uses simulated data and AI-generated narration.
 
 ## Our Vision
 
@@ -99,6 +110,12 @@ data. Commercial decisions remain under human control.
 | Visual business intelligence | Working |
 | Live AI business suggestions | Working with API configuration |
 | Local demo business authentication | Working |
+| Guided visitor experience and My Journey | Working |
+| Interactive regional map | Working |
+| Digital impact receipts | Working |
+| Opportunity Lab | Working simulation |
+| Regional economic flow visualization | Working |
+| Refined dashboard layout and accessibility | Implemented |
 
 ## Demonstration Scenario
 
@@ -111,7 +128,8 @@ Ahmed visits Liwa International Festival with his family.
 5. Athar identifies suitable alternative providers.
 6. Ahmed selects an alternative worth AED 340.
 7. The receiving business confirms the reservation.
-8. The experience is completed through pass redemption.
+8. The experience is completed through pass redemption and a digital
+   impact receipt records the simulated outcome.
 9. Ahmed registers future interest in traditional crafts
    after returning to Dubai.
 10. Local businesses discover opportunities through
@@ -119,6 +137,10 @@ Ahmed visits Liwa International Festival with his family.
 
 All prices, providers and commercial outcomes in this
 scenario are demonstration data, not actual transactions.
+The completed replacement contributes AED 340 in simulated completed
+value; the original AED 300 request is not counted again. Four participants
+and one recovered journey are recorded. Future demand remains separate
+from completed value.
 
 ## System Architecture
 
@@ -243,10 +265,11 @@ Open http://127.0.0.1:5000 in your browser.
 
 ## Technical Validation
 
-Latest local validation: December 13, 2026.
+Latest local validation: December 15, 2026, on the merged `main` branch
+(application commit `0aaacf5`).
 
-- 64 automated tests passed.
-- 11 application pages returned HTTP 200.
+- 80 automated tests passed in 3.91 seconds; zero failures.
+- Earlier validation on December 13: 11 application pages returned HTTP 200.
 - Festival QR PNG generation verified.
 - Automatic festival selection verified.
 - Invalid festival inputs rejected.
@@ -264,16 +287,27 @@ effectiveness.
 
 ## Real-User Validation
 
-Real potential users will independently test the prototype
-and provide feedback on:
+Two potential users personally tested the prototype before the Milestone 3 submission.
 
-- Ease of use
-- Relevance to previous festival experiences
-- Usefulness of alternative provider recommendations
-- Willingness to remain connected with local businesses
-- Improvements required
+| Tester | Feedback |
+|---|---|
+| Potential user 1 | Appreciated the concept, but found navigation difficult and the problem and value of the platform were not immediately clear. |
+| Potential user 2 (planning to visit Liwa) | Responded positively and highlighted the potential usefulness of live festival deployment, where additional practical needs may emerge. |
 
-Real-user testing and written feedback are pending.
+### What we learned and improved
+
+- Make the problem and visitor journey easier to understand from the first screen.
+- Reduce navigation friction through guided experiences and regional discovery.
+- Provide clearer visibility of reservations, recovered opportunities and completed impact through My Journey and digital impact receipts.
+- Improve dashboard presentation and accessibility.
+
+The guided experience, Arabian Oasis interface, regional map, impact receipts,
+Opportunity Lab and dashboard refinements are included in the latest build.
+The revised experience has passed automated regression testing; further user
+retesting and live festival validation remain future steps.
+
+These two exploratory evaluations provide qualitative feedback, not evidence
+of market adoption or measured real-world economic impact.
 
 ## Demonstration Videos
 
@@ -285,7 +319,12 @@ This recording demonstrates the earlier v0.3.1 prototype.
 
 ### Milestone 3 - Working Core
 
-Updated demonstration recording pending.
+[Watch the Milestone 3 working core demonstration](https://youtu.be/HPgyvtB0oYg)
+
+The 23-scene walkthrough demonstrates festival entry, regional discovery,
+reservation and recovery, digital impact receipts, Opportunity Lab,
+reverse tourism and AI-assisted intelligence. The narration is AI-generated.
+All commercial examples and economic figures are simulated.
 
 ## Privacy and Responsible AI
 
@@ -317,6 +356,9 @@ Updated demonstration recording pending.
 - [System Architecture](docs/04-system-architecture.md)
 - [AI Agent Design](docs/05-ai-agent-design.md)
 - [Milestone Development Plan](docs/06-milestone-development-plan.md)
+- [Guided Experience](docs/07-guided-experience.md)
+- [Regional Map and Impact Receipts](docs/08-regional-map-impact-receipt.md)
+- [Opportunity Lab](docs/09-opportunity-lab.md)
 
 Design documents describe the project's development
 and may include proposed future capabilities.
@@ -327,8 +369,8 @@ and may include proposed future capabilities.
 |---|---|---|
 | Community Problem Definition | December 5 | Completed |
 | Initial Working Prototype | December 10 | Developed |
-| Working Core | December 15 | Implemented |
-| Real-User Validation | December 15 | Pending |
+| Working Core | December 15 | Implemented and tested (80 tests passed) |
+| Real-User Validation | December 15 | Initial testing completed (two potential users) |
 | Milestone 3 Submission | December 15 | Pending |
 | Final MVP Submission | December 19 | Planned |
 
