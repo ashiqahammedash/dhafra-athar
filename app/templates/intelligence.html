@@ -21,9 +21,10 @@
 
     <div style="margin-top:20px;">
         <a class="button button-primary"
-           href="#smart-suggestions">
-            View Smart Business Suggestions
+           href="#action-board">
+            View Action Board
         </a>
+        <a class="button button-green" href="#smart-suggestions">Smart AI Suggestions</a>
         <a class="button button-green" href="{{ url_for('main.business_opportunity_lab') }}">
             Open Opportunity Lab →
         </a>
@@ -39,6 +40,8 @@
         </div>
 
     {% endfor %}
+
+    {% include "_action_board.html" %}
 
     <section class="visual-section">
 

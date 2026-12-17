@@ -7,7 +7,7 @@
 **Track 2 - Community: From Visitors to Opportunity**
 
 ![Milestone](https://img.shields.io/badge/milestone-3_working_core-green)
-![Tests](https://img.shields.io/badge/tests-80_passed-brightgreen)
+![Tests](https://img.shields.io/badge/tests-88_passed-brightgreen)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 ![Status](https://img.shields.io/badge/status-working_prototype-green)
 
@@ -114,6 +114,7 @@ data. Commercial decisions remain under human control.
 | Interactive regional map | Working |
 | Digital impact receipts | Working |
 | Opportunity Lab | Working simulation |
+| Athar Action Board | Working, database-driven prioritized actions |
 | Regional economic flow visualization | Working |
 | Refined dashboard layout and accessibility | Implemented |
 
@@ -268,7 +269,8 @@ Open http://127.0.0.1:5000 in your browser.
 Latest local validation: December 15, 2026, on the merged `main` branch
 (application commit `0aaacf5`).
 
-- 80 automated tests passed in 3.91 seconds; zero failures.
+- Milestone 3 baseline: 80 automated tests passed in 3.91 seconds; zero failures.
+- Phase 20: 88 automated tests passed in isolated source validation with eight Action Board tests.
 - Earlier validation on December 13: 11 application pages returned HTTP 200.
 - Festival QR PNG generation verified.
 - Automatic festival selection verified.
@@ -359,6 +361,7 @@ All commercial examples and economic figures are simulated.
 - [Guided Experience](docs/07-guided-experience.md)
 - [Regional Map and Impact Receipts](docs/08-regional-map-impact-receipt.md)
 - [Opportunity Lab](docs/09-opportunity-lab.md)
+- [Athar Action Board](docs/10-action-board.md)
 
 Design documents describe the project's development
 and may include proposed future capabilities.

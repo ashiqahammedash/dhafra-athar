@@ -986,10 +986,14 @@ def intelligence_dashboard():
             code=303
         )
 
+    from app.services.action_board_service import build_action_board
+
+    context = build_intelligence_context()
     return render_template(
         "intelligence.html",
         visual=get_visual_intelligence(),
-        context=build_intelligence_context(),
+        context=context,
+        action_board=build_action_board(context),
         result=state["result"],
         generated_at=state["generated_at"],
         configured=bool(

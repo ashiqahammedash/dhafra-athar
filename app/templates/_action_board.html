@@ -1,0 +1,53 @@
+<section class="visual-section action-board" id="action-board" aria-labelledby="action-board-title">
+    <div class="action-board-heading">
+        <div>
+            <div class="eyebrow">ATHAR INTELLIGENCE</div>
+            <h2 id="action-board-title">What should we do next?</h2>
+            <p>Prioritized actions from current requests and customer interests.</p>
+        </div>
+        <span class="action-board-mode">Database-driven · No AI key needed</span>
+    </div>
+    <div class="action-board-counts">
+        <div><strong>{{ action_board.eligible_recovery }}</strong> eligible recovery requests</div>
+        <div><strong>{{ action_board.eligible_pending }}</strong> awaiting confirmation</div>
+        <div><strong>{{ action_board.actions|length }}</strong> suggested next steps</div>
+    </div>
+    <div class="action-board-grid">
+    {% for item in action_board.actions %}
+        <article class="smart-card action-board-card">
+            <div class="smart-card-header">
+                <span class="smart-category">{{ item.category }}</span>
+                <span class="smart-priority {{ item.priority }}">{{ item.badge }}</span>
+            </div>
+            <h3>{{ item.title }}</h3>
+            <p class="action-board-location">{{ item.location }}{% if item.source %} · From {{ item.source }}{% endif %}</p>
+            {% if item.business %}<p class="action-board-business">Provider: {{ item.business }}</p>{% endif %}
+            <div class="smart-evidence action-board-evidence">
+                <div><strong>{{ item.count }}</strong><small>{{ item.count_label }}</small></div>
+                <div><strong>AED {{ '{:,.2f}'.format(item.value_fils / 100) }}</strong><small>{{ item.value_label }}</small></div>
+            </div>
+            {% if item.alternative %}
+            <div class="action-board-match">
+                <small>Best matching alternative · {{ item.alternative.match_count }} eligible option(s)</small>
+                <h4>{{ item.alternative.business }}</h4>
+                <strong>AED {{ '{:,.2f}'.format(item.alternative.price_fils / 100) }}</strong>
+                <p>{{ item.alternative.available }} places currently available ·
+                   {% if item.alternative.difference_fils == 0 %}Same quote
+                   {% elif item.alternative.difference_fils > 0 %}AED {{ '{:,.2f}'.format(item.alternative.difference_fils / 100) }} above current quote
+                   {% else %}AED {{ '{:,.2f}'.format(-item.alternative.difference_fils / 100) }} below current quote{% endif %}
+                </p>
+            </div>
+            {% endif %}
+            <div class="smart-explanation"><h4>Why this appears</h4><p>{{ item.why }}</p></div>
+            <div class="smart-next-step"><h4>Next step</h4><p>{{ item.action }}</p></div>
+            <small class="visual-note action-board-caution">{{ item.caution }}</small>
+            <a class="button button-green action-board-link" href="{{ url_for(item.endpoint, **item.params) }}">{{ item.cta }} →</a>
+        </article>
+    {% else %}
+        <p>No eligible requests or recorded customer interests to act on yet. The board refreshes as the demonstration data changes.</p>
+    {% endfor %}
+    </div>
+    <p class="visual-note">Priority: eligible full-group matches and open requests first, unmatched requests next, then interest validation. The shortlist shows up to three recovery requests, two pending requests and one cluster per interest category.
+    {% if action_board.omitted_requests %}{{ action_board.omitted_requests }} additional eligible requests are not shown in this shortlist.{% endif %}</p>
+    <p class="visual-note">All records are simulated. Quotes are not revenue and each recovery match is evaluated independently; the same capacity may appear in more than one match. No reservation or message is sent from this board. Outcomes are recorded by the existing reservation and completion workflows.</p>
+</section>

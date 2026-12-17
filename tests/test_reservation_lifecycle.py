@@ -2081,3 +2081,141 @@ def test_flow_bars_use_completed_records(scenario, http_client):
     assert b'AED 150.00' in response.data
     assert b'<strong>Direct:</strong> 1 journey' in response.data
     assert b'<strong>Recovered:</strong> 0 journeys' in response.data
+
+
+# Phase 20: evidence-driven action board
+from app.services.action_board_service import build_action_board
+
+
+def action_board():
+    return build_action_board(intelligence_service.build_intelligence_context())
+
+
+def test_action_board_empty_and_no_api(scenario, http_client, monkeypatch):
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    assert action_board()["actions"] == []
+    page = http_client.get("/intelligence")
+    assert page.status_code == 200
+    assert b"What should we do next?" in page.data
+    assert b"No eligible requests or recorded customer interests" in page.data
+
+
+def test_action_board_live_match_and_read_only(recovery_scenario, http_client):
+    source, original, alternatives = recovery_scenario
+    demand, athar_pass = create_demand(source.id, original.id, 4, True)
+    assert demand.status == "unmet"
+    board = action_board()
+    assert board["eligible_recovery"] == 1
+    item = board["actions"][0]
+    assert item["category"] == "Recover"
+    assert item["value_fils"] == 30000
+    assert item["alternative"]["business"] == "Affordable Alternative"
+    assert item["alternative"]["price_fils"] == 30000
+    assert item["alternative"]["difference_fils"] == 0
+    assert "split" not in item["params"]
+    assert athar_pass.pass_token not in json.dumps(board)
+    page = http_client.get("/intelligence")
+    assert page.status_code == 200
+    assert b"Alternative found" in page.data
+    assert athar_pass.pass_token.encode() not in page.data
+    lab = http_client.get("/business/opportunity-lab", query_string=item["params"])
+    assert lab.status_code == 200
+    assert b"Ranked alternatives" in lab.data
+    assert DemandRequest.query.count() == AtharPass.query.count() == 1
+    assert RecoveryTransfer.query.count() == Transaction.query.count() == 0
+    assert all(offer.reserved_capacity == 0 for offer in alternatives)
+
+
+def test_action_board_refreshes_after_capacity_changes(recovery_scenario):
+    source, original, alternatives = recovery_scenario
+    demand, _ = create_demand(source.id, original.id, 4, True)
+    assert demand.status == "unmet"
+    assert action_board()["actions"][0]["alternative"]["business"] == "Affordable Alternative"
+    alternatives[0].reserved_capacity = alternatives[0].total_capacity
+    db.session.commit()
+    action = action_board()["actions"][0]
+    assert action["alternative"]["business"] == "Premium Alternative"
+    assert action["alternative"]["difference_fils"] == 4000
+    alternatives[1].reserved_capacity = alternatives[1].total_capacity
+    db.session.commit()
+    action = action_board()["actions"][0]
+    assert action["badge"] == "No full match"
+    assert action["alternative"] is None
+    assert action["priority"] == "medium"
+
+
+def test_action_board_deduplicates_transferred_and_completed(recovery_scenario):
+    source, original, alternatives = recovery_scenario
+    demand, _ = create_demand(source.id, original.id, 4, True)
+    assert demand.status == "unmet"
+    replacement = impact_transfer(demand, alternatives[1])
+    board = action_board()
+    assert board["eligible_recovery"] == 0
+    assert board["eligible_pending"] == 1
+    assert len(board["actions"]) == 1
+    item = board["actions"][0]
+    assert item["params"]["business_id"] == replacement.offer.business_id
+    assert item["value_fils"] == 34000
+    process_reservation(replacement.id, replacement.offer.business_id, "confirm")
+    redeem_pass(replacement.athar_pass.pass_token, replacement.offer.business_id)
+    assert action_board()["actions"] == []
+
+
+def test_action_board_excludes_expired_unconsented_nondemo(scenario):
+    source, artisan, other, offer = scenario
+    demand, pass1 = create_demand(source.id, offer.id, 1, True)
+    pass1.expires_at = datetime.now(timezone.utc) - timedelta(days=1)
+    demand2, _ = create_demand(source.id, offer.id, 1, True)
+    demand2.consent_given = False
+    demand3, _ = create_demand(source.id, offer.id, 1, True)
+    demand3.is_demo = False
+    db.session.commit()
+    assert action_board()["eligible_pending"] == 0
+    assert action_board()["actions"] == []
+
+
+def test_action_board_limits_and_labels_shortlist(scenario):
+    source, artisan, other, offer = scenario
+    offer.total_capacity = 10
+    db.session.commit()
+    for quantity in (1, 2, 3, 4):
+        create_demand(source.id, offer.id, quantity, True)
+    board = action_board()
+    assert board["eligible_pending"] == 4
+    assert board["omitted_requests"] == 2
+    assert [item["count"] for item in board["actions"]] == [4, 3]
+
+
+def test_action_board_growth_signals_are_not_sales(scenario, http_client):
+    from app.services.discovery_service import register_interest
+    from app.services.reverse_tourism_service import register_future_interest
+    source, artisan, other, offer = scenario
+    register_interest(source.id, artisan.community_id, "pottery", "3", "80", True,
+                      "private-discovery-key-1")
+    register_future_interest(source.id, "dubai", "traditional_crafts", "monthly",
+                             "150", True, "private-future-key-123")
+    board = action_board()
+    assert [item["category"] for item in board["actions"]] == ["Discover", "Reverse tourism"]
+    assert [item["value_fils"] for item in board["actions"]] == [24000, 15000]
+    assert all(item["priority"] == "low" for item in board["actions"])
+    assert "private-" not in json.dumps(board)
+    page = http_client.get("/intelligence")
+    assert page.status_code == 200
+    assert b"Validate interest" in page.data
+    assert b"no confirmed orders or recurring revenue" in page.data
+    assert Transaction.query.count() == 0
+
+def test_action_board_declined_request_appears_and_inactive_lab_link(scenario):
+    source, artisan, other, offer = scenario
+    demand, _ = create_demand(source.id, offer.id, 2, True)
+    assert action_board()["eligible_pending"] == 1
+    process_reservation(demand.id, artisan.id, "decline")
+    offer.active = False
+    db.session.commit()
+    board = action_board()
+    assert board["eligible_pending"] == 0
+    assert board["eligible_recovery"] == 1
+    action = board["actions"][0]
+    assert action["endpoint"] == "main.business_dashboard"
+    assert action["alternative"] is None
+    assert action["badge"] == "No full match"
