@@ -1,5 +1,6 @@
 """Offline, schematic regional discovery. Positions are illustrative, not GPS."""
 from app.models import Community, Festival, Offer
+from app.services.itinerary_service import festival_profile
 
 # Approximate relative positions in an 800 x 480 schematic, north at top.
 # No geographic boundaries, roads, distances or exact festival locations implied.
@@ -26,6 +27,7 @@ def build_regional_map(origin=None):
         grouped.setdefault(festival.community_id, []).append({
             "id": festival.id, "name": festival.name,
             "category": festival.category, "offer_count": counts.get(festival.id, 0),
+            "schedule": festival_profile(festival),
         })
     result = []
     for community in communities:

@@ -1,0 +1,10 @@
+{% set schedule = festival_schedule(festival) %}
+{% if schedule %}
+<div class="festival-schedule">
+    <small>DEMO SCHEDULE · UAE TIME</small>
+    <strong>{{ schedule.date_label }}</strong>
+    <span>{{ schedule.hours }} daily · {{ schedule.venue }}</span>
+</div>
+{% else %}
+<p class="guided-note">No demo dates or hours configured.</p>
+{% endif %}

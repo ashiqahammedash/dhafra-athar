@@ -1,0 +1,8 @@
+{% set slot = experience_schedule(offer) %}
+{% if slot %}
+<div class="festival-schedule">
+    <small>DEMO SESSION · UAE TIME</small>
+    <strong>{{ slot.hours }} daily</strong>
+    <span>{{ slot.destination.date_label }}</span>
+</div>
+{% else %}<p class="guided-note">No scheduled session configured.</p>{% endif %}

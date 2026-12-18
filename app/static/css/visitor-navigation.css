@@ -1,0 +1,82 @@
+/* Task-first visitor navigation. All links work without JavaScript. */
+.thumb-navigation,.mobile-role-link {display:none}
+.visitor-hero .hero-content {padding:clamp(34px,5vw,68px) 0}
+.visitor-hero h1 {font-size:clamp(38px,5.2vw,66px);margin-bottom:18px}
+.visitor-hero p {margin-bottom:18px}
+.visitor-primary-actions {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:980px;margin:24px 0 18px}
+.visitor-action {position:relative;display:flex;flex-direction:column;gap:6px;min-height:155px;min-width:0;padding:18px 40px 18px 18px;border-radius:13px;border:1px solid #bfd4c861;background:#ffffff10;color:#f5faf6}
+.visitor-action-primary {background:#f7f2e8;border-color:#f7f2e8;color:#103b36}
+.visitor-action:hover {background:#ffffff21;color:#fff}
+.visitor-action-primary:hover {background:#fff;color:#103b36}
+.visitor-action strong {font-size:1.22rem;line-height:1.28}
+.visitor-action>span:not(.visitor-action-icon):not(.visitor-action-arrow){font-size:.88rem;line-height:1.45}
+.visitor-action-icon {font-size:1.55rem;font-weight:700;line-height:1.15;color:#ead3aa}
+.visitor-action-primary .visitor-action-icon {color:#286f60}
+.visitor-action-arrow {position:absolute;right:15px;bottom:15px;font-size:1.25rem}
+.visitor-hero-actions {display:flex;flex-wrap:wrap;gap:10px 24px}
+.visitor-hero-actions a {color:#f0dfbb;font-weight:650;text-decoration:underline;text-underline-offset:4px;padding:8px 0}
+.visitor-origin {display:flex;max-width:700px;align-items:center;justify-content:space-between;gap:15px;padding:10px 12px;border:1px solid #e6c48b55;border-radius:8px;background:#ffffff0b;color:#f7f2e8;font-size:.88rem}
+.visitor-origin a {color:#f1d39a;padding:6px 0;text-decoration:underline}
+.visitor-service-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.visitor-service {display:grid;grid-template-columns:42px minmax(0,1fr) 16px;gap:12px;align-items:center;background:white;border:1px solid #d9ded5;border-radius:12px;padding:15px;min-height:82px;color:#173e35}
+.visitor-service:hover {background:#f1f6ef;border-color:#91b3a6}
+.visitor-service-icon {display:grid;place-items:center;height:42px;width:42px;border-radius:9px;background:#e6f0e8;color:#205b4b;font-size:1.5rem;font-weight:700}
+.visitor-service-content {display:grid;gap:3px;min-width:0}
+.visitor-service-content strong {font-size:1rem;line-height:1.3}
+.visitor-service-content small {font-size:.83rem;line-height:1.4;color:#53655d}
+.visitor-service-arrow {font-size:1.5rem}
+.visitor-shortcuts {display:flex;flex-wrap:wrap;gap:10px;margin:0 0 16px}
+.visitor-service-grid+.visitor-shortcuts {margin:20px 0 0}
+.visitor-services-section {padding:30px 0}
+.festival-entry-actions .festival-entry-card {display:flex;align-items:center;justify-content:space-between;gap:14px}
+.festival-entry-card h3 {font-size:1.05rem}
+#main-content :is(a,button,input,select,textarea):focus {scroll-margin-bottom:90px}
+@media (max-width:900px) {
+    /* Keep primary destinations visible even when JS is disabled. */
+    .navbar {min-height:64px;gap:8px}
+    .navbar .nav-links,.navbar .menu-toggle {display:none !important}
+    .brand {flex-shrink:1;min-width:0;gap:7px}
+    .brand-arabic {font-size:32px}
+    .brand-text {font-size:14px;letter-spacing:.8px;white-space:nowrap}
+    .brand-text small {font-size:7px;letter-spacing:.4px}
+    .mobile-role-link {display:inline-flex;align-items:center;min-height:44px;padding:5px 7px;color:#f1d39a;font-size:.78rem;font-weight:700;text-align:center;line-height:1.3}
+    body {padding-bottom:calc(74px + env(safe-area-inset-bottom,0px))}
+    html {scroll-padding-bottom:calc(86px + env(safe-area-inset-bottom,0px));scroll-padding-top:70px}
+    .thumb-navigation {display:grid;position:fixed;left:0;right:0;bottom:0;z-index:120;grid-template-columns:repeat(5,minmax(0,1fr));background:#fff;border-top:1px solid #cddbd2;box-shadow:0 -5px 25px #092d291a;padding:5px max(4px,env(safe-area-inset-right,0px)) calc(5px + env(safe-area-inset-bottom,0px)) max(4px,env(safe-area-inset-left,0px))}
+    .thumb-navigation.thumb-business {grid-template-columns:repeat(4,minmax(0,1fr))}
+    .thumb-tab {display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;min-height:60px;gap:1px;border-radius:9px;color:#52635b;font-size:clamp(10px,2.7vw,12px);font-weight:650;text-align:center;line-height:1.2}
+    .thumb-tab .thumb-symbol {font-size:23px;line-height:1.15;font-weight:600}
+    .thumb-tab[aria-current="page"] {color:#103b36;background:#e5efe5;font-weight:750;box-shadow:inset 0 3px #2e7463}
+    .thumb-tab:focus-visible {outline-offset:-3px}
+    .thumb-tab:hover {background:#eef3ed}
+    .visitor-hero {min-height:0}
+    .visitor-hero .hero-content {padding:32px 0}
+    .visitor-hero h1 {font-size:clamp(31px,7.8vw,46px)}
+    .visitor-primary-actions {gap:10px;margin:18px 0 12px}
+    .visitor-action {min-height:130px;padding:14px 27px 14px 12px}
+    .visitor-action strong {font-size:1.05rem}
+    .visitor-action-arrow {right:9px;bottom:10px}
+    .visitor-hero-actions {gap:0 16px;font-size:.86rem;margin-bottom:0 !important}
+}
+@media(max-width:560px) {
+    .visitor-primary-actions {grid-template-columns:repeat(2,minmax(0,1fr))}
+    .visitor-action-primary {grid-column:1/-1;min-height:100px;padding:15px 40px 15px 15px}
+    .visitor-action-primary strong {font-size:1.18rem}
+    .visitor-service-grid {grid-template-columns:1fr}
+    .visitor-service {padding:12px;min-height:70px}
+    .visitor-shortcuts {display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .visitor-shortcuts .button {padding:10px 8px;min-width:0;font-size:.9rem}
+    .festival-entry-hero {padding:24px 16px}
+    .festival-entry-hero h1 {font-size:clamp(29px,7vw,39px)}
+    .festival-entry-actions {padding-top:14px}
+    .festival-entry-card {padding:14px;min-height:72px}
+}
+@media(max-width:340px) {
+    .brand-text {font-size:12px}
+    .brand-text small {font-size:6px}
+    .mobile-role-link {font-size:.72rem;padding:3px}
+}
+@media print {
+    .site-header,.thumb-navigation,.mobile-role-link {display:none !important}
+    body {padding-bottom:0}
+}

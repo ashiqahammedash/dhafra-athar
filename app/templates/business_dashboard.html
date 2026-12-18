@@ -343,7 +343,7 @@ Athar Business | Dhafra Athar
 
                             </td>
 
-                            <td data-label="Experience">{{ item.offer.title }}</td>
+                            <td data-label="Experience">{{ item.offer.title }}{% if item.itinerary %}<br><small>{{ item.itinerary.schedule_label }} (demo)</small>{% endif %}</td>
 
                             <td data-label="Participants">{{ item.quantity }}</td>
 

@@ -46,7 +46,7 @@
                 {% if community.description %}<p>{{ community.description }}</p>{% endif %}
                 <div class="regional-counts"><span><strong>{{ community.festivals|length }}</strong> demo festivals</span><span><strong>{{ community.offer_count }}</strong> listed experiences</span></div>
                 {% for festival in community.festivals %}
-                <div class="regional-festival"><small>{{ festival.category or 'Festival' }}</small><h4>{{ festival.name }}</h4><p>{{ festival.offer_count }} listed experience{{ '' if festival.offer_count == 1 else 's' }}</p><a class="button button-green" href="{{ url_for('main.festival_detail', festival_id=festival.id) }}">Explore festival →</a></div>
+                <div class="regional-festival"><small>{{ festival.category or 'Festival' }}</small><h4>{{ festival.name }}</h4>{% if festival.schedule %}<p class="calendar-date">{{ festival.schedule.date_label }}</p><p>{{ festival.schedule.hours }} daily · demo UAE time</p>{% endif %}<p>{{ festival.offer_count }} listed experience{{ '' if festival.offer_count == 1 else 's' }}</p><a class="button button-green" href="{{ url_for('main.festival_detail', festival_id=festival.id) }}">Explore festival →</a></div>
                 {% else %}<p>No demo festivals are listed here yet. Share your interests to help discover future opportunities.</p><a class="button guided-light" href="{{ url_for('main.discover') }}">Discover interests →</a>{% endfor %}
             </article>
             {% else %}<p>No communities have been added yet.</p>{% endfor %}

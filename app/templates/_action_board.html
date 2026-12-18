@@ -22,6 +22,7 @@
             <h3>{{ item.title }}</h3>
             <p class="action-board-location">{{ item.location }}{% if item.source %} · From {{ item.source }}{% endif %}</p>
             {% if item.business %}<p class="action-board-business">Provider: {{ item.business }}</p>{% endif %}
+            {% if item.schedule %}<p><strong>{{ item.schedule }}</strong> (demo)</p>{% endif %}
             <div class="smart-evidence action-board-evidence">
                 <div><strong>{{ item.count }}</strong><small>{{ item.count_label }}</small></div>
                 <div><strong>AED {{ '{:,.2f}'.format(item.value_fils / 100) }}</strong><small>{{ item.value_label }}</small></div>
@@ -30,6 +31,7 @@
             <div class="action-board-match">
                 <small>Best matching alternative · {{ item.alternative.match_count }} eligible option(s)</small>
                 <h4>{{ item.alternative.business }}</h4>
+                {% if item.alternative.schedule %}<p><strong>{{ item.alternative.schedule }}</strong> (demo)</p>{% endif %}
                 <strong>AED {{ '{:,.2f}'.format(item.alternative.price_fils / 100) }}</strong>
                 <p>{{ item.alternative.available }} places currently available ·
                    {% if item.alternative.difference_fils == 0 %}Same quote

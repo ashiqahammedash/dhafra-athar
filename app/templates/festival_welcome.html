@@ -6,7 +6,7 @@ Welcome to {{ festival.name }} | Dhafra Athar
 
 {% block content %}
 
-<main class="festival-entry">
+<div class="festival-entry">
 
     <section class="festival-entry-hero">
 
@@ -20,8 +20,10 @@ Welcome to {{ festival.name }} | Dhafra Athar
             YOU ARE EXPLORING
             {{ festival.community.name|upper }}
         </div>
+        {% if entry_opened %}<p class="festival-entry-note">Welcome link opened: {{ entry_opened }} UAE time. This identifies the selected festival, not verified physical attendance.</p>{% endif %}
 
         <h1>Welcome to {{ festival.name }}</h1>
+        {% include "_festival_schedule.html" %}
 
         <p>
             One visit. Many experiences.
@@ -33,14 +35,21 @@ Welcome to {{ festival.name }} | Dhafra Athar
     <section class="festival-entry-actions">
 
         <h2>What would you like to do?</h2>
+        {% if festival_schedule(festival) %}
+        <a class="festival-entry-card" href="{{ url_for('main.journey_planner', source=festival.id) }}">
+            <div>
+                <h3>Plan my time in Al Dhafra</h3>
+                <p>Choose a date and check which sessions fit your day.</p>
+            </div>
+            <span aria-hidden="true">&#8250;</span>
+        </a>
+        {% endif %}
 
         <a class="festival-entry-card"
            href="{{ url_for(
                'main.festival_detail',
                festival_id=festival.id
            ) }}">
-
-            <span class="festival-entry-number">01</span>
 
             <div>
                 <h3>Explore more experiences</h3>
@@ -57,8 +66,6 @@ Welcome to {{ festival.name }} | Dhafra Athar
                source=festival.id
            ) }}">
 
-            <span class="festival-entry-number">02</span>
-
             <div>
                 <h3>Can't find what you want?</h3>
                 <p>Tell us what you would love to experience.</p>
@@ -74,8 +81,6 @@ Welcome to {{ festival.name }} | Dhafra Athar
                source=festival.id
            ) }}">
 
-            <span class="festival-entry-number">03</span>
-
             <div>
                 <h3>Take Al Dhafra home</h3>
                 <p>Stay connected with local crafts, food and culture.</p>
@@ -85,6 +90,10 @@ Welcome to {{ festival.name }} | Dhafra Athar
 
         </a>
 
+        <a class="festival-entry-card" href="{{ url_for('main.my_journey') }}">
+            <div><h3>My Athar passes</h3><p>Track requests, confirmations and alternatives.</p></div>
+            <span aria-hidden="true">&#8250;</span>
+        </a>
     </section>
 
     <div class="festival-entry-note">
@@ -98,6 +107,6 @@ Welcome to {{ festival.name }} | Dhafra Athar
 
     </div>
 
-</main>
+</div>
 
 {% endblock %}

@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+          content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
     <meta name="description"
           content="Dhafra Athar connects festivals, communities
@@ -22,57 +22,66 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/regional-impact.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/opportunity-lab.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard-polish.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/itinerary.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/visitor-navigation.css') }}">
 </head>
 
 <body{% if business_mode %} class="business-workspace"{% endif %}>
     <a class="skip-link" href="#main-content">Skip to content</a>
 
+    {% set endpoint = request.endpoint or '' %}
+    {% set explore_pages = ['main.festivals', 'main.festival_detail', 'main.festival_welcome', 'main.offer_detail', 'main.regional_map'] %}
+    {% set plan_pages = ['main.journey_planner', 'main.request_timed_experience'] %}
+    {% set pass_pages = ['main.my_journey', 'main.view_pass', 'main.impact_receipt'] %}
+    {% set more_pages = ['main.visitor_tools', 'main.discover', 'main.reverse_tourism', 'main.insights'] %}
+    {% if business_mode %}
+        {% set desktop_links = [
+            ('Reservations', 'main.business_dashboard', ['main.business_dashboard']),
+            ('Opportunities', 'main.intelligence_dashboard', ['main.intelligence_dashboard', 'main.reverse_tourism_dashboard', 'main.business_opportunity_lab']),
+            ('Our Impact', 'main.insights', ['main.insights']),
+            ('Visitor / Home', 'main.home', ['main.home'])] %}
+        {% set mobile_links = [
+            ('Requests', '▤', 'main.business_dashboard', ['main.business_dashboard']),
+            ('Opportunities', '◈', 'main.intelligence_dashboard', ['main.intelligence_dashboard', 'main.reverse_tourism_dashboard', 'main.business_opportunity_lab']),
+            ('Impact', '↗', 'main.insights', ['main.insights']),
+            ('Visitor', '⌂', 'main.home', ['main.home'])] %}
+    {% else %}
+        {% set desktop_links = [
+            ('Explore', 'main.festivals', explore_pages),
+            ('Plan visit', 'main.journey_planner', plan_pages),
+            ('My Journey', 'main.my_journey', pass_pages),
+            ('More', 'main.visitor_tools', more_pages),
+            ('Business', 'main.business_dashboard', ['main.business_dashboard'])] %}
+        {% set mobile_links = [
+            ('Home', '⌂', 'main.home', ['main.home']),
+            ('Explore', '◎', 'main.festivals', explore_pages),
+            ('Plan', '▦', 'main.journey_planner', plan_pages),
+            ('Passes', '▤', 'main.my_journey', pass_pages),
+            ('More', '···', 'main.visitor_tools', more_pages)] %}
+    {% endif %}
     <header class="site-header">
-
-        <nav class="navbar container">
-
-            <a class="brand" href="{{ url_for('main.home') }}">
+        <nav class="navbar container" aria-label="Site navigation">
+            <a class="brand" href="{{ url_for('main.home') }}" aria-label="Dhafra Athar home">
                 <span class="brand-arabic" lang="ar">أثر</span>
-
-                <span class="brand-text">
-                    DHAFRA ATHAR
-                    <small>ONE REGION. LASTING IMPACT.</small>
-                </span>
+                <span class="brand-text">DHAFRA ATHAR<small>ONE REGION. LASTING IMPACT.</small></span>
             </a>
-
-            <button class="menu-toggle"
-                    id="menuToggle"
-                    aria-label="Toggle navigation"
-                    aria-expanded="false"
-                    aria-controls="navigation">
-                ☰
-            </button>
-
             <div class="nav-links" id="navigation">
-
-                {% set endpoint = request.endpoint or '' %}
-                {% if business_mode %}
-                    {% set links = [
-                        ('Reservations', 'main.business_dashboard', ['main.business_dashboard']),
-                        ('Opportunities', 'main.intelligence_dashboard', ['main.intelligence_dashboard', 'main.reverse_tourism_dashboard', 'main.business_opportunity_lab']),
-                        ('Our Impact', 'main.insights', ['main.insights']),
-                        ('Visitor / Home', 'main.home', ['main.home'])] %}
-                {% else %}
-                    {% set links = [
-                        ('Explore', 'main.festivals', ['main.festivals', 'main.festival_detail', 'main.festival_welcome', 'main.offer_detail', 'main.regional_map']),
-                        ('My Journey', 'main.my_journey', ['main.my_journey', 'main.view_pass', 'main.impact_receipt']),
-                        ('Discover', 'main.discover', ['main.discover']),
-                        ('Stay Connected', 'main.reverse_tourism', ['main.reverse_tourism']),
-                        ('Business', 'main.business_dashboard', ['main.business_dashboard'])] %}
-                {% endif %}
-                {% for label, target, active in links %}
-                <a href="{{ url_for(target) }}"{% if endpoint in active %} aria-current="page"{% endif %}>{{ label }}</a>
+                {% for label, target, active in desktop_links %}
+                    <a href="{{ url_for(target) }}"{% if endpoint in active %} aria-current="page"{% endif %}>{{ label }}</a>
                 {% endfor %}
             </div>
-
+            <a class="mobile-role-link" href="{{ url_for('main.home' if business_mode else 'main.business_dashboard') }}">{{ 'Visitor home' if business_mode else 'For businesses' }}</a>
         </nav>
-
     </header>
+
+    <nav class="thumb-navigation{% if business_mode %} thumb-business{% endif %}" aria-label="{{ 'Business navigation' if business_mode else 'Visitor navigation' }}">
+        {% for label, symbol, target, active in mobile_links %}
+            <a class="thumb-tab" href="{{ url_for(target) }}"{% if endpoint in active %} aria-current="page"{% endif %}>
+                <span class="thumb-symbol" aria-hidden="true">{{ symbol }}</span>
+                <span>{{ label }}</span>
+            </a>
+        {% endfor %}
+    </nav>
 
     <main id="main-content" tabindex="-1">
         {% block content %}{% endblock %}

@@ -1,6 +1,7 @@
 
 from app import create_app, db
 from app.models import Community, Festival, Business, Offer
+from app.services.itinerary_service import FESTIVALS
 
 app = create_app()
 
@@ -102,6 +103,11 @@ def seed_database():
                 is_demo=True
             )
         ]
+
+        for festival in festivals:
+            profile = FESTIVALS.get(festival.name)
+            if profile:
+                festival.start_date, festival.end_date = profile[2], profile[3]
 
         db.session.add_all(festivals)
         db.session.flush()

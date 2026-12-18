@@ -1,0 +1,14 @@
+<div class="visitor-service-grid">
+    {% for title, detail, symbol, target in [
+        ('Regional map', 'Explore communities and event locations.', '◎', 'main.regional_map'),
+        ('Share an idea', 'Tell us what experience you could not find.', '+', 'main.discover'),
+        ('Stay connected', 'Tell local producers what you want to experience or buy later.', '↗', 'main.reverse_tourism'),
+        ('Our impact', 'See how visits create local economic opportunities.', '◈', 'main.insights')
+    ] %}
+    <a class="visitor-service" href="{{ url_for(target) }}">
+        <span class="visitor-service-icon" aria-hidden="true">{{ symbol }}</span>
+        <span class="visitor-service-content"><strong>{{ title }}</strong><small>{{ detail }}</small></span>
+        <span class="visitor-service-arrow" aria-hidden="true">›</span>
+    </a>
+    {% endfor %}
+</div>

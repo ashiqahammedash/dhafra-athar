@@ -21,7 +21,7 @@ class RecoveryTransferError(Exception):
     pass
 
 
-def accept_recovery(token, offer_id, quoted_total_fils):
+def accept_recovery(token, offer_id, quoted_total_fils, expected_schedule=None):
 
     try:
 
@@ -117,6 +117,9 @@ def accept_recovery(token, offer_id, quoted_total_fils):
                 "Please review it before accepting."
             )
 
+        if original.itinerary and selected["schedule_label"] != expected_schedule:
+            raise RecoveryTransferError("The proposed session has changed or was not accepted. Review the updated options.")
+
         replacement = DemandRequest(
             source_festival_id=original.source_festival_id,
             destination_festival_id=(
@@ -133,6 +136,14 @@ def accept_recovery(token, offer_id, quoted_total_fils):
         db.session.add(replacement)
         db.session.flush()
 
+        if original.itinerary:
+            from app.services.itinerary_service import require_fit, attach_itinerary, ItineraryError
+            window = original.itinerary.window
+            try:
+                schedule = require_fit(original.source_festival, replacement.offer, window)
+            except ItineraryError as error:
+                raise RecoveryTransferError(str(error)) from error
+            attach_itinerary(replacement, window, schedule)
         replacement_pass = generate_pass(replacement)
 
         replacement_pass.expires_at = (

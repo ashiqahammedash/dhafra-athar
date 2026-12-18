@@ -34,6 +34,11 @@
             <h2>{{ offer.festival.community.name }}</h2>
 
             <p>{{ offer.festival.name }}</p>
+            {% include "_experience_schedule.html" %}
+            {% if experience_schedule(offer) %}
+                <p><a class="button guided-light" href="{{ url_for('main.journey_planner', source=selected_source) }}">Check date and travel feasibility →</a></p>
+                <p class="guided-note">The form on this page records an unscheduled interest. Use the planner to request a dated session.</p>
+            {% endif %}
 
             <hr>
 

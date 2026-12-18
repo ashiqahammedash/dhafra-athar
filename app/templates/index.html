@@ -7,45 +7,43 @@ Dhafra Athar | Every Visit Leaves a Lasting Impact
 
 {% block content %}
 
-<section class="hero">
-
+<section class="hero visitor-hero">
     <div class="container hero-content">
-
-        <div class="eyebrow">
-            Discover Al Dhafra
-        </div>
-
-        <h1>
-            Every visit leaves
-            <span>a lasting impact.</span>
-        </h1>
-
-        <p>
-            Discover a region where every festival opens
-            the door to another community, another
-            experience and another opportunity.
-        </p>
-
-        <div class="oasis-entry-grid">
-            <a class="oasis-entry oasis-entry-visitor" href="{{ url_for('main.festivals') }}">
-                <span class="oasis-entry-kicker">FOR VISITORS</span>
-                <strong>Explore Al Dhafra</strong>
-                <span>Discover experiences, reserve and follow your journey.</span>
-                <span class="oasis-entry-action">Start exploring <span aria-hidden="true">→</span></span>
-            </a>
-            <a class="oasis-entry oasis-entry-business" href="{{ url_for('main.business_dashboard') }}">
-                <span class="oasis-entry-kicker">FOR LOCAL BUSINESSES</span>
-                <strong>Grow with Athar</strong>
-                <span>Manage reservations and uncover new customer demand.</span>
-                <span class="oasis-entry-action">Open workspace <span aria-hidden="true">→</span></span>
-            </a>
-        </div>
+        <div class="eyebrow">Discover Al Dhafra</div>
+        <h1>Every visit leaves <span>a lasting impact.</span></h1>
+        <p>Choose a festival, plan your time or return to an existing Athar Pass.</p>
         {% if journey_origin %}
-        <p><a class="guided-underlined" href="{{ url_for('main.my_journey') }}">Continue my journey from {{ journey_origin.name }} →</a></p>
+        <div class="visitor-origin"><strong>Starting festival: {{ journey_origin.name }}</strong><a href="{{ url_for('main.journey_planner') }}">Plan visit</a></div>
         {% endif %}
-
+        <div class="visitor-primary-actions" aria-label="Start your visit">
+            <a class="visitor-action visitor-action-primary" href="{{ url_for('main.festivals') }}">
+                <span class="visitor-action-icon" aria-hidden="true">◎</span>
+                <strong>Explore festivals</strong>
+                <span>Dates, places and experiences</span>
+                <span class="visitor-action-arrow" aria-hidden="true">→</span>
+            </a>
+            <a class="visitor-action" href="{{ url_for('main.journey_planner') }}">
+                <span class="visitor-action-icon" aria-hidden="true">▦</span>
+                <strong>Plan my visit</strong>
+                <span>Check times and travel</span>
+                <span class="visitor-action-arrow" aria-hidden="true">→</span>
+            </a>
+            <a class="visitor-action" href="{{ url_for('main.my_journey') }}">
+                <span class="visitor-action-icon" aria-hidden="true">▤</span>
+                <strong>My Athar passes</strong>
+                <span>Track requests and alternatives</span>
+                <span class="visitor-action-arrow" aria-hidden="true">→</span>
+            </a>
+        </div>
+        <p class="visitor-hero-actions"><a href="{{ url_for('main.visitor_tools') }}">More visitor services →</a><a href="{{ url_for('main.business_dashboard') }}">Business workspace →</a></p>
     </div>
+</section>
 
+<section class="section visitor-services-section">
+    <div class="container">
+        <div class="section-heading"><h2>Other visitor services</h2></div>
+        {% include "_visitor_services.html" %}
+    </div>
 </section>
 
 <section class="stats-section">
@@ -93,7 +91,7 @@ Dhafra Athar | Every Visit Leaves a Lasting Impact
                 ('Discover', 'Share unmet interests and future demand, even after returning home.'),
                 ('Impact', 'Track each simulated economic journey from request to completion.')
             ] %}
-            <article class="step-card"><span class="step-number">0{{ loop.index }}</span><h3>{{ title }}</h3><p>{{ description }}</p></article>
+            <article class="step-card"><h3>{{ title }}</h3><p>{{ description }}</p></article>
             {% endfor %}
         </div>
         <p class="guided-actions"><a class="button button-green" href="{{ url_for('main.insights') }}">See our impact →</a> <a class="button guided-light" href="{{ url_for('main.regional_map') }}">Explore the regional map →</a></p>

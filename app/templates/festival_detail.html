@@ -18,6 +18,8 @@
         <h1>{{ festival.name }}</h1>
 
         <p>{{ festival.description }}</p>
+        {% include "_festival_schedule.html" %}
+        {% if festival_schedule(festival) %}<p><a class="button button-green" href="{{ url_for('main.journey_planner', source=festival.id) }}">Plan this visit →</a></p>{% endif %}
         {% if journey_origin %}<p>Journey started at {{ journey_origin.name }} · <a class="guided-underlined" href="{{ url_for('main.festival_welcome', festival_id=festival.id) }}">Start from this festival instead</a></p>{% endif %}
 
     </div>
@@ -64,6 +66,7 @@
                     </span>
 
                     <h3>{{ offer.title }}</h3>
+                    {% include "_experience_schedule.html" %}
 
                     <p>{{ offer.description }}</p>
 
@@ -146,6 +149,7 @@
                     </span>
 
                     <h3>{{ offer.title }}</h3>
+                    {% include "_experience_schedule.html" %}
 
                     <p>{{ offer.festival.name }}</p>
 

@@ -96,6 +96,14 @@ My Athar Pass | Dhafra Athar
 
                 <p>{{ demand.offer.business.name }}</p>
 
+                {% if demand.itinerary %}
+                <section class="itinerary-pass">
+                    <h3>Planned visit · UAE time</h3>
+                    <strong>{{ demand.itinerary.schedule_label }}</strong>
+                    <p>Origin arrival {{ demand.itinerary.planned_arrival }} · Origin departure {{ demand.itinerary.planned_departure }} · Latest finish {{ demand.itinerary.latest_finish }}</p>
+                    <p>{{ demand.itinerary.travel_minutes }} min illustrative transfer + {{ demand.itinerary.buffer_minutes }} min buffer. Planned times, not GPS check-ins. Demo calendar only.</p>
+                </section>
+                {% endif %}
                 <div class="pass-details">
 
                     <div>

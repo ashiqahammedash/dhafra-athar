@@ -71,6 +71,18 @@ def process_reservation(demand_id, business_id, action):
 
             return "unmet"
 
+        if demand.itinerary:
+            from app.services.itinerary_service import require_fit, ItineraryError
+            plan = demand.itinerary
+            try:
+                schedule = require_fit(demand.source_festival, demand.offer, plan.window)
+            except ItineraryError as exc:
+                raise ReservationError(str(exc)) from exc
+            if (schedule["slot_start"], schedule["slot_end"], schedule["travel"], schedule["buffer"]) != (
+                plan.session_start, plan.session_end, plan.travel_minutes, plan.buffer_minutes
+            ):
+                raise ReservationError("The demo session changed; decline this request so the visitor can review alternatives.")
+
         # Allocate capacity atomically.
         allocation = db.session.execute(
             update(Offer)

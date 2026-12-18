@@ -11,7 +11,7 @@ from app.services.recovery_service import (
 def find_collaboration_plan(demand, allow_split=False):
 
     # Never split a group without explicit permission.
-    if not allow_split:
+    if not allow_split or getattr(demand, "itinerary", None):
         return None
 
     if (

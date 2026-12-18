@@ -418,3 +418,46 @@ class ReverseTourismInterest(db.Model):
         ),
 
     )
+
+
+class RequestItinerary(db.Model):
+    """Optional schedule attached to a request; existing requests remain unscheduled."""
+    __tablename__ = "request_itineraries"
+
+    id = db.Column(db.Integer, primary_key=True)
+    demand_request_id = db.Column(db.Integer, db.ForeignKey("demand_requests.id"),
+                                  nullable=False, unique=True)
+    visit_date = db.Column(db.Date, nullable=False)
+    arrival = db.Column(db.Integer, nullable=False)
+    leave_origin = db.Column(db.Integer, nullable=False)
+    deadline = db.Column(db.Integer, nullable=False)
+    session_start = db.Column(db.Integer, nullable=False)
+    session_end = db.Column(db.Integer, nullable=False)
+    travel_minutes = db.Column(db.Integer, nullable=False)
+    buffer_minutes = db.Column(db.Integer, nullable=False)
+    demand_request = db.relationship("DemandRequest", backref=db.backref("itinerary", uselist=False))
+
+    @property
+    def window(self):
+        from app.services.itinerary_service import VisitWindow
+        return VisitWindow(self.visit_date, self.arrival, self.leave_origin, self.deadline)
+
+    @property
+    def schedule_label(self):
+        from app.services.itinerary_service import clock
+        return f"{self.visit_date:%d %b %Y} · {clock(self.session_start)}–{clock(self.session_end)} UAE time"
+
+    @property
+    def planned_arrival(self):
+        from app.services.itinerary_service import clock
+        return clock(self.arrival)
+
+    @property
+    def planned_departure(self):
+        from app.services.itinerary_service import clock
+        return clock(self.leave_origin)
+
+    @property
+    def latest_finish(self):
+        from app.services.itinerary_service import clock
+        return clock(self.deadline)

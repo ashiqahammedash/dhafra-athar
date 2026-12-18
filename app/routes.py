@@ -39,7 +39,9 @@ def guided_context():
     business_mode = endpoint.startswith("main.business_") or endpoint in (
         "main.intelligence_dashboard", "main.reverse_tourism_dashboard"
     ) or (endpoint == "main.insights" and bool(session.get("business_id")))
-    return dict(business_mode=business_mode, journey_origin=journey_source())
+    from app.services.itinerary_service import festival_profile, offer_profile
+    return dict(business_mode=business_mode, journey_origin=journey_source(),
+                festival_schedule=festival_profile, experience_schedule=offer_profile)
 
 
 @main.app_errorhandler(CSRFError)
@@ -66,6 +68,78 @@ def private_journey_pages(response):
     return response
 
 
+@main.route("/journey/planner")
+def journey_planner():
+    from app.services.itinerary_service import (
+        VisitWindow, ItineraryError, validate_origin, evaluate, festival_profile,
+        DEMO_FIRST, DEMO_LAST, clock
+    )
+    sources = [f for f in Festival.query.filter_by(is_demo=True).order_by(Festival.id).all()
+               if festival_profile(f)]
+    origin = journey_source(request.args.get("source", type=int))
+    if origin not in sources:
+        origin = sources[0] if sources else None
+    initial = festival_profile(origin) if origin else None
+    values = dict(visit_date=initial["first"].isoformat() if initial else DEMO_FIRST.isoformat(),
+                  arrival=clock(initial["opens"] + 30) if initial else "10:30",
+                  leave_origin=clock(initial["opens"] + 180) if initial else "13:00",
+                  deadline="17:30")
+    values.update({key: request.args.get(key, value) for key, value in values.items()})
+    quantity = request.args.get("quantity", default=4, type=int)
+    error = None
+    cards = []
+    source_profile = None
+    if origin:
+        try:
+            if not 1 <= quantity <= 10:
+                raise ItineraryError("Choose 1–10 participants.")
+            window = VisitWindow.parse(values)
+            source_profile = validate_origin(origin, window)
+            for offer in Offer.query.filter_by(active=True, is_demo=True).order_by(Offer.id).all():
+                if offer.festival_id == origin.id:
+                    continue
+                result = evaluate(origin, offer, window)
+                if not result["session_label"]:
+                    continue  # unknown schedules are not offered as timed experiences
+                cards.append(dict(offer=offer, result=result, available=max(0, offer.total_capacity - offer.reserved_capacity)))
+            cards.sort(key=lambda c: (not c["result"]["fits"], c["result"]["slot_start"], c["offer"].id))
+        except ItineraryError as exc:
+            error = str(exc)
+    calendar = sorted(
+        (dict(festival=f, profile=festival_profile(f)) for f in sources),
+        key=lambda c: (c["profile"]["first"], c["festival"].id)
+    )
+    entry = session.get("festival_entry_context", {})
+    opened_at = entry.get("opened_at") if origin and entry.get("festival_id") == origin.id else None
+    return render_template("journey_planner.html", sources=sources, origin=origin, opened_at=opened_at,
+                           source_profile=source_profile, values=values, quantity=quantity,
+                           cards=cards, error=error, calendar=calendar,
+                           demo_first=DEMO_FIRST.isoformat(), demo_last=DEMO_LAST.isoformat())
+
+
+@main.route("/journey/planner/request", methods=["POST"])
+def request_timed_experience():
+    from app.services.itinerary_service import VisitWindow, ItineraryError
+    try:
+        window = VisitWindow.parse(request.form)
+        demand, athar_pass = create_demand(
+            source_festival_id=request.form.get("source", type=int),
+            offer_id=request.form.get("offer_id", type=int),
+            quantity=request.form.get("quantity", type=int),
+            consent_given=request.form.get("consent") == "yes",
+            itinerary=window
+        )
+    except (ItineraryError, DemandValidationError) as exc:
+        flash(str(exc), "error")
+        return redirect(url_for("main.journey_planner",
+                                source=request.form.get("source"),
+                                **{name: request.form.get(name, "") for name in
+                                   ("visit_date", "arrival", "leave_origin", "deadline", "quantity")}), code=303)
+    remember_source(demand.source_festival_id)
+    remember_pass(athar_pass)
+    return redirect(url_for("main.view_pass", token=athar_pass.pass_token), code=303)
+
+
 @main.route("/journey")
 def my_journey():
     return render_template("my_journey.html", passes=current_passes())
@@ -90,6 +164,11 @@ def home():
 # ==========================================
 # FESTIVAL DISCOVERY
 # ==========================================
+
+@main.route("/more")
+def visitor_tools():
+    return render_template("visitor_tools.html")
+
 
 @main.route("/festivals")
 def festivals():
@@ -593,7 +672,8 @@ def select_recovery(token):
         new_token = accept_recovery(
             token,
             offer_id,
-            quoted_total
+            quoted_total,
+            expected_schedule=request.form.get("expected_schedule")
         )
 
         flash(
@@ -1130,9 +1210,13 @@ def festival_welcome(festival_id):
     ).first_or_404()
 
     remember_source(festival.id)
+    from datetime import datetime, timezone, timedelta
+    opened = datetime.now(timezone(timedelta(hours=4)))
+    session["festival_entry_context"] = {"festival_id": festival.id, "opened_at": opened.isoformat(timespec="seconds")}
     return render_template(
         "festival_welcome.html",
-        festival=festival
+        festival=festival,
+        entry_opened=opened.strftime("%d %b %Y, %H:%M:%S")
     )
 
 

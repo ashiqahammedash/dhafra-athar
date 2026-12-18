@@ -129,6 +129,7 @@
             {{ option.community }}
         </p>
 
+        {% if option.schedule_label %}<p class="itinerary-pass"><strong>Alternative session: {{ option.schedule_label }}</strong> (demo)</p>{% endif %}
         <div class="recovery-metrics">
 
             <div>
@@ -208,6 +209,7 @@
                    name="quoted_total_fils"
                    value="{{ option.total_price_fils }}">
 
+            {% if option.schedule_label %}<input type="hidden" name="expected_schedule" value="{{ option.schedule_label }}">{% endif %}
             <label class="consent-label">
 
                 <input type="checkbox" name="consent" value="yes" required>
@@ -215,7 +217,7 @@
                 <span>
                     I agree to transfer my request to
                     this alternative business at the
-                    displayed estimated price.
+                    displayed estimated price{% if option.schedule_label %} and proposed session time{% endif %}.
                 </span>
 
             </label>
@@ -238,7 +240,11 @@
 
     {% endfor %}
 
-    {% include "collaboration.html" %}
+    {% if demand.itinerary %}
+        {% if not recovery_options %}<p class="notice">Scheduled group-split feasibility is not implemented. Adjust plans with the provider; no split or reschedule is promised.</p>{% endif %}
+    {% else %}
+        {% include "collaboration.html" %}
+    {% endif %}
 
     <div class="notice">
         Recommendations are generated from demonstration

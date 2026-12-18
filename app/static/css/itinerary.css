@@ -1,0 +1,45 @@
+.itinerary-page {display:grid;gap:24px}
+.itinerary-notice,.itinerary-form,.itinerary-card,.itinerary-pass {border:1px solid #d9ded5;border-radius:12px;background:#fff;padding:20px}
+.itinerary-notice {background:#f7f4e9;color:#26453e}
+.itinerary-notice p {margin:8px 0 0}
+.itinerary-form {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:end}
+.itinerary-form .form-group {margin:0}
+.itinerary-form button {justify-self:start}
+.itinerary-timeline {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.itinerary-timeline>div {background:#153e38;color:#fff;padding:20px;border-radius:12px}
+.itinerary-timeline small {display:block;color:#f2d39a;letter-spacing:.07em}
+.itinerary-timeline strong {display:block;font-size:2rem;margin:8px 0}
+.itinerary-timeline p {margin:.4em 0}
+.itinerary-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.itinerary-card {display:flex;flex-direction:column;gap:8px;min-width:0}
+.itinerary-card h3,.itinerary-card p {margin:0}
+.itinerary-card form {margin-top:auto}
+.itinerary-fit {border-left:4px solid #347c68}
+.itinerary-status {align-self:flex-start;font-weight:700;font-size:.85rem;padding:5px 10px;background:#f5e6ca;color:#6b4423;border-radius:5px}
+.itinerary-fit .itinerary-status {background:#e0eee6;color:#195b42}
+.itinerary-time {background:#f5f4ee;padding:12px;border-radius:6px}
+.itinerary-time strong,.itinerary-time small {display:block}
+.itinerary-time strong {font-size:1.35rem;color:#143e38}
+.itinerary-facts {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:4px 0}
+.itinerary-facts dt {font-size:.8rem;color:#53645e}
+.itinerary-facts dd {margin:0;font-weight:650}
+.itinerary-pass {background:#e9f2ed;padding:14px;margin:12px 0}
+.itinerary-pass p {margin:.5em 0 0}
+@media(max-width:760px){.itinerary-form,.itinerary-timeline,.itinerary-grid{grid-template-columns:1fr}.itinerary-form button{justify-self:stretch}}
+
+/* Calendar metadata, visible on both light cards and dark welcome headers. */
+.festival-schedule {display:grid;gap:3px;text-align:left;margin:12px 0;padding:12px;border:1px solid #d9ded5;border-radius:8px;background:#f3f6ee;color:#173e35}
+.festival-schedule small {font-size:.72rem;font-weight:700;letter-spacing:.04em;color:#4c665b}
+.festival-schedule strong {font-size:1rem}
+.festival-schedule span {font-size:.86rem;color:#375850}
+.festival-entry-hero .festival-schedule {max-width:580px;margin:18px auto;text-align:center}
+.detail-header .festival-schedule {max-width:620px}
+.itinerary-calendar {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.calendar-entry {padding:16px;border:1px solid #d9ded5;border-radius:10px;background:#fff}
+.calendar-entry h3 {font-size:1rem;line-height:1.3;margin:.5rem 0}
+.calendar-entry p {margin:.4rem 0}
+.calendar-community {font-size:.8rem;color:#416b60;font-weight:700}
+.calendar-date {font-weight:650;color:#174a3d}
+.calendar-entry .button {margin-top:8px}
+@media(max-width:900px){.itinerary-calendar{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.itinerary-calendar{grid-template-columns:1fr}}

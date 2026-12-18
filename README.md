@@ -386,3 +386,11 @@ MIT License.
 Dhafra Athar is an independent hackathon initiative.
 
 **One Region. Connected Communities. Lasting Impact.**
+
+
+### Itinerary-aware recovery pilot
+
+An illustrative six-festival calendar from December 2026 to July 2027 evaluates visitor-declared arrival/departure, destination dates, daily hours, nine experience session times and simulated mainland transfer allowances. It retains the selected session on the Athar Pass and filters recovery alternatives by the same visit window. See [journey planner scope and limitations](docs/11-journey-planner.md). The pilot is not a live event calendar or GPS/navigation system.
+
+
+The visitor experience uses a task-first homepage and persistent mobile navigation. See [visitor navigation](docs/12-visitor-navigation.md).

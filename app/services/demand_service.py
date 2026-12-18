@@ -18,7 +18,8 @@ def create_demand(
     source_festival_id,
     offer_id,
     quantity,
-    consent_given
+    consent_given,
+    itinerary=None
 ):
 
     # 1. Validate consent
@@ -76,6 +77,14 @@ def create_demand(
             "from another festival."
         )
 
+    schedule = None
+    if itinerary is not None:
+        from app.services.itinerary_service import require_fit, ItineraryError
+        try:
+            schedule = require_fit(source_festival, offer, itinerary)
+        except ItineraryError as error:
+            raise DemandValidationError(str(error)) from error
+
     # 7. Check indicative capacity
 
     available_capacity = (
@@ -112,6 +121,9 @@ def create_demand(
         db.session.add(demand)
         db.session.flush()
 
+        if itinerary is not None:
+            from app.services.itinerary_service import attach_itinerary
+            attach_itinerary(demand, itinerary, schedule)
         athar_pass = generate_pass(demand)
 
         if demand.status == "unmet":

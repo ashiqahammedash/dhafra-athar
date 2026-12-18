@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Plan my visit | Dhafra Athar{% endblock %}
+{% block content %}
+<section class="detail-header"><div class="container">
+    <div class="eyebrow">ATHAR JOURNEY PLANNER</div>
+    <h1>Make the most of your time.</h1>
+    <p>Explore your next experience without missing the first festival.</p>
+</div></section>
+<section class="section"><div class="container itinerary-page">
+    <div class="itinerary-notice"><strong>Regional demo calendar · Dec 2026–Jul 2027 · UAE time (UTC+4)</strong>
+        <p>Schedules, venues and transfer allowances are simulated assumptions, not official festival dates or live directions. The QR link or your selection identifies an originating festival; it does not verify your GPS location or attendance. <a class="guided-underlined" href="#calendar-title">View all six festival dates ↓</a></p>
+    </div>
+    {% for category, message in get_flashed_messages(with_categories=true) %}<p class="notice" role="alert">{{ message }}</p>{% endfor %}
+    {% if error %}<p class="notice" role="alert">{{ error }}</p>{% endif %}
+    {% if origin %}
+    {% if opened_at %}<p class="guided-note">Actual welcome-link opening: {{ opened_at|replace("T", " ") }} (not an arrival or GPS check-in). Planned demo visit below is separate.</p>{% endif %}
+    <form method="GET" class="itinerary-form" action="{{ url_for('main.journey_planner') }}">
+        <div class="form-group"><label for="source">Starting festival</label><select name="source" id="source">
+        {% for festival in sources %}{% set schedule = festival_schedule(festival) %}<option value="{{ festival.id }}" {% if festival.id == origin.id %}selected{% endif %}>{{ festival.name }} · {{ schedule.first.strftime("%b %Y") }}</option>{% endfor %}
+        </select></div>
+        <div class="form-group"><label for="visit_date">Visit date</label><input id="visit_date" type="date" name="visit_date" value="{{ values.visit_date }}" min="{{ demo_first }}" max="{{ demo_last }}" required></div>
+        <div class="form-group"><label for="arrival">Planned festival arrival</label><input id="arrival" type="time" name="arrival" value="{{ values.arrival }}" required></div>
+        <div class="form-group"><label for="leave_origin">Leave this festival at</label><input id="leave_origin" type="time" name="leave_origin" value="{{ values.leave_origin }}" required></div>
+        <div class="form-group"><label for="deadline">Finish next experience by</label><input id="deadline" type="time" name="deadline" value="{{ values.deadline }}" required></div>
+        <div class="form-group"><label for="quantity">Participants</label><input id="quantity" type="number" name="quantity" min="1" max="10" value="{{ quantity }}" required></div>
+        <button type="submit" class="button button-green">Check my itinerary →</button>
+    </form>
+    {% endif %}
+    {% if origin %}
+        {% set schedule = festival_schedule(origin) %}
+        <p class="guided-note">Starting festival: <strong>{{ schedule.date_label }} · {{ schedule.hours }} daily</strong>. <a class="guided-underlined" href="{{ url_for('main.journey_planner', source=origin.id) }}">Use opening day</a></p>
+    {% endif %}
+    {% if source_profile %}
+    <div class="itinerary-timeline">
+        <div><small>01 · START</small><strong>{{ values.arrival }}</strong><p>{{ origin.name }} · {{ source_profile.venue }}</p><p>Festival hours {{ source_profile.hours }}</p></div>
+        <div><small>02 · LEAVE</small><strong>{{ values.leave_origin }}</strong><p>Planned departure from {{ origin.community.name }}</p></div>
+        <div><small>03 · DEADLINE</small><strong>{{ values.deadline }}</strong><p>Finish next experience by this time. Return travel is not included.</p></div>
+    </div>
+    <div class="section-heading"><h2>Same-day sessions and future visits</h2>
+        <p>Compare scheduled experiences. Non-overlapping festivals are shown as future opportunities, not as bookable same-day sessions. An overlapping event is not automatically reachable.</p></div>
+    <div class="itinerary-grid">
+    {% for card in cards %}
+        {% set offer = card.offer %}{% set result = card.result %}
+        <article class="itinerary-card {% if result.fits %}itinerary-fit{% endif %}">
+            <span class="itinerary-status">{{ result.label }}</span>
+            <h3>{{ offer.title }}</h3><p>{{ offer.business.name }}</p>
+            <p>{{ offer.festival.name }} · {{ result.destination.venue }}</p>
+            <div class="itinerary-time"><strong>{{ result.session_label }}</strong><small>{{ result.destination.date_label }} · daily festival hours {{ result.destination.hours }} UAE</small></div>
+            <dl class="itinerary-facts">
+                <div><dt>Travel allowance</dt><dd>{% if result.travel is not none %}{{ result.travel }} min + {{ result.buffer }} min buffer{% else %}Not evaluated{% endif %}</dd></div>
+                <div><dt>Earliest arrival</dt><dd>{{ result.earliest or 'Not available' }}</dd></div>
+                <div><dt>Group quote</dt><dd>AED {{ "%.2f"|format(offer.price_fils * quantity / 100) }}</dd></div>
+                <div><dt>Available places</dt><dd>{{ card.available }} (offer-wide)</dd></div>
+            </dl>
+            <p>{{ result.reason }}</p>
+            {% if result.fits %}
+            {% if card.available < quantity %}<p>Capacity is insufficient. Your request can be retained for recovery.</p>{% endif %}
+            <form method="POST" action="{{ url_for('main.request_timed_experience') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="source" value="{{ origin.id }}">
+                <input type="hidden" name="offer_id" value="{{ offer.id }}">
+                <input type="hidden" name="quantity" value="{{ quantity }}">
+                {% for key, value in values.items() %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
+                <label class="consent-label"><input type="checkbox" name="consent" value="yes" required><span>I consent to record this demo request and planned times, including use for alternative matching.</span></label>
+                <button class="button button-green full-width" type="submit">Request this session →</button>
+            </form>
+            {% else %}<p><strong>Not a feasible session in this plan.</strong></p>
+            {% if result.label == "Future festival" %}<a class="button guided-light" href="{{ url_for('main.festival_detail', festival_id=offer.festival_id) }}">Explore future festival →</a>{% endif %}
+            {% endif %}
+        </article>
+    {% else %}<p>No timed demo experiences are defined from this starting festival. Other offers are available via normal discovery without scheduling.</p>{% endfor %}
+    </div>
+    <p class="guided-note">Slots are illustrative and capacity remains shared across all requests for each offer, not a per-slot booking inventory. One transfer is evaluated per request. No payment, live traffic, verified entry/exit, return routing or multi-stop optimization is provided.</p>
+    {% endif %}
+    <section aria-labelledby="calendar-title">
+        <div class="section-heading"><h2 id="calendar-title">All festival dates</h2><p>Choose a festival to start a new simulated visit. Dates and daily hours are illustrative.</p></div>
+        <div class="itinerary-calendar">
+        {% for item in calendar %}
+            <article class="calendar-entry">
+                <span class="calendar-community">{{ item.profile.community }}</span>
+                <h3>{{ item.festival.name }}</h3>
+                <p class="calendar-date">{{ item.profile.date_label }}</p>
+                <p>{{ item.profile.hours }} daily · UAE time</p>
+                <a class="button guided-light" href="{{ url_for('main.journey_planner', source=item.festival.id) }}">Plan from this festival →</a>
+            </article>
+        {% endfor %}
+        </div>
+    </section>
+    <div class="guided-actions"><a href="{{ url_for('main.festivals') }}" class="button guided-light">Explore other festivals</a><a href="{{ url_for('main.my_journey') }}" class="button guided-light">My Journey</a><a href="{{ url_for('main.reverse_tourism') }}" class="button guided-light">Plan for the future</a></div>
+</div></section>
+{% endblock %}

@@ -45,6 +45,7 @@ def _request_action(demand):
         "value_fils": demand.potential_value_fils,
         "value_label": "Current request quote",
         "alternative": None,
+        "schedule": demand.itinerary.schedule_label if demand.itinerary else None,
         "endpoint": "main.business_dashboard",
         "params": {"business_id": offer.business_id},
         "cta": "Review business requests",
@@ -66,24 +67,31 @@ def _request_action(demand):
             "price_fils": match["total_price_fils"],
             "difference_fils": match["price_difference_fils"],
             "match_count": len(matches),
+            "schedule": match.get("schedule_label"),
         }
         priority, badge = "high", "Alternative found"
         reason = "A compatible local provider has enough current capacity for this entire group."
+        if demand.itinerary:
+            reason += " The suggested session also fits the visitor's stored itinerary."
         action = "Review the alternative quote and ask the visitor to choose through their Athar Pass."
     else:
         priority, badge = "medium", "No full match"
         reason = "No single compatible provider can currently accommodate this group."
         action = "Check whether a shared experience is practical; obtain visitor and provider approval before proceeding."
 
+        if demand.itinerary:
+            reason = "No single provider satisfies both the schedule and capacity constraints."
+            action = "Review the planned visit with the visitor; do not promise an unscheduled group split."
+
     # The Lab is hypothetical and only accepts active original offers.
-    if offer.active and offer.price_fils >= 0:
+    if not demand.itinerary and offer.active and offer.price_fils >= 0:
         base.update(endpoint="main.business_opportunity_lab",
                     params={"source": demand.source_festival_id, "offer": offer.id,
                             "quantity": demand.quantity, "run": 1},
                     cta="Explore recovery in the Lab")
     return dict(base, category="Recover", priority=priority, badge=badge,
                 why=reason, action=action,
-                caution="No places are held. Prices and availability may change. The Lab uses current offer prices.")
+                caution=("No places are held. Illustrative schedule and offer-wide availability may change." if demand.itinerary else "No places are held. Prices and availability may change. The Lab uses current offer prices."))
 
 
 def build_action_board(context):

@@ -24,6 +24,10 @@ Explore Festivals | Dhafra Athar
 
         </div>
 
+        <div class="visitor-shortcuts">
+            <a class="button button-green" href="{{ url_for('main.journey_planner') }}">Plan my visit →</a>
+            <a class="button guided-light" href="{{ url_for('main.my_journey') }}">My Athar passes</a>
+        </div>
         <div class="regional-callout">
             <div><span class="eyebrow">SIX CONNECTED COMMUNITIES</span><h2>Explore by community</h2><p>Choose a place on the regional map to find its festivals and experiences.</p></div>
             <a class="button button-green" href="{{ url_for('main.regional_map') }}">Open regional map →</a>
@@ -34,9 +38,7 @@ Explore Festivals | Dhafra Athar
         <div class="notice">Choose the festival where your journey starts.</div>
         {% endif %}
         <div class="notice">
-            Festival listings are provided for prototype
-            demonstration. Dates and commercial offers
-            are not confirmed bookings.
+            All six festival date ranges and daily hours are illustrative. They are not official event schedules or confirmed bookings.
         </div>
 
         <div class="oasis-filter" data-filter-controls="festival-list" hidden>
@@ -65,6 +67,7 @@ Explore Festivals | Dhafra Athar
                     <h3>{{ festival.name }}</h3>
 
                     <p>{{ festival.description }}</p>
+                    {% include "_festival_schedule.html" %}
 
                     <a class="button button-green"
                        href="{{ url_for(
@@ -73,6 +76,7 @@ Explore Festivals | Dhafra Athar
                        ) }}">
                         Explore Festival
                     </a>
+                    {% if festival_schedule(festival) %}<a class="button guided-light" href="{{ url_for('main.journey_planner', source=festival.id) }}">Plan visit →</a>{% endif %}
 
                 </div>
 

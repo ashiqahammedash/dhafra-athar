@@ -49,6 +49,7 @@ def find_recovery_options(demand):
     )
 
     recommendations = []
+    plan = getattr(demand, "itinerary", None)
 
     for offer in candidates:
 
@@ -60,6 +61,16 @@ def find_recovery_options(demand):
 
         if normalize(offer.category) != normalize(original.category):
             continue
+
+        schedule = None
+        if plan:
+            from app.services.itinerary_service import evaluate, ItineraryError
+            try:
+                schedule = evaluate(demand.source_festival, offer, plan.window)
+            except ItineraryError:
+                continue
+            if not schedule["fits"]:
+                continue
 
         available = (
             offer.total_capacity - offer.reserved_capacity
@@ -76,6 +87,9 @@ def find_recovery_options(demand):
             "Accommodates your entire group.",
             "Same destination community and festival."
         ]
+
+        if schedule:
+            reasons.append(f"Fits the stored itinerary: {plan.visit_date:%d %b %Y}, {schedule['session_label']} UAE time (demo).")
 
         if difference == 0:
 
@@ -106,6 +120,7 @@ def find_recovery_options(demand):
             "total_price_fils": total_price,
             "price_difference_fils": difference,
             "within_original_budget": difference <= 0,
+            "schedule_label": (f"{plan.visit_date:%d %b %Y} · {schedule['session_label']} UAE time" if schedule else None),
             "reasons": reasons
         })
 
