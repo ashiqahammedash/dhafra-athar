@@ -11,7 +11,8 @@ Dhafra Athar | Every Visit Leaves a Lasting Impact
     <div class="container hero-content">
         <div class="eyebrow">Discover Al Dhafra</div>
         <h1>Every visit leaves <span>a lasting impact.</span></h1>
-        <p>Choose a festival, plan your time or return to an existing Athar Pass.</p>
+        <p>{% if account_mode and signed_in_account and signed_in_account.role == 'visitor' %}Welcome, {{ signed_in_account.display_name }}. {% endif %}Choose a festival, plan your time or return to an existing Athar Pass.</p>
+        {% if account_mode and not signed_in_account %}<p class="visitor-hero-actions"><a href="{{ url_for('main.account_register', role='visitor') }}">Create your visitor account →</a><a href="{{ url_for('main.account_login', role='visitor') }}">Already registered? Sign in</a></p>{% endif %}
         {% if journey_origin %}
         <div class="visitor-origin"><strong>Starting festival: {{ journey_origin.name }}</strong><a href="{{ url_for('main.journey_planner') }}">Plan visit</a></div>
         {% endif %}

@@ -24,10 +24,10 @@
             {% if demand.status == 'redeemed' %}<a class="button guided-light full-width" href="{{ url_for('main.impact_receipt', token=pass_item.pass_token) }}">View digital impact receipt →</a>{% endif %}
         </article>
     {% else %}
-        <article class="step-card"><h3>Your journey is waiting.</h3><p>Request an experience to see your pass here. If you have a private pass from an earlier session, open its link to restore it.</p><a class="button button-green" href="{{ url_for('main.festivals') }}">Explore festivals →</a></article>
+        <article class="step-card"><h3>Your journey is waiting.</h3><p>Request an experience to see your pass here. {% if not account_mode %}If you have a private pass from an earlier session, open its link to restore it.{% endif %}</p><a class="button button-green" href="{{ url_for('main.festivals') }}">Explore festivals →</a></article>
     {% endfor %}
     </div>
-    <p class="guided-note">Shows up to 12 recent journeys in this browser session. Keep private pass links for later access. All bookings and commercial values are simulated.</p>
+    <p class="guided-note">{% if account_mode %}Your journeys are saved to your visitor account. Sign in on another device to continue.{% else %}Shows up to 12 recent journeys in this browser session. Keep private pass links for later access.{% endif %} All bookings and commercial values are simulated.</p>
     <div class="section-heading"><h2>What's next?</h2></div>
     <div class="guided-grid">
         <article class="step-card"><h3>Explore more</h3><p>Find your next experience.</p><a class="button button-green" href="{{ url_for('main.festivals') }}">Explore festivals</a></article>

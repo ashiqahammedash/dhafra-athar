@@ -31,17 +31,19 @@ from app.services.journey_service import (
     journey_source, remember_source, remember_pass, current_passes, resolve_pass
 )
 from flask_wtf.csrf import CSRFError
+from app.services.account_service import account_mode, current_account, visitor_id, require_owned_pass, end_session
 
 
 @main.app_context_processor
 def guided_context():
     endpoint = request.endpoint or ""
-    business_mode = endpoint.startswith("main.business_") or endpoint in (
+    account = current_account()
+    business_mode = endpoint.startswith(("main.business_", "main.admin_")) or endpoint in (
         "main.intelligence_dashboard", "main.reverse_tourism_dashboard"
-    ) or (endpoint == "main.insights" and bool(session.get("business_id")))
+    ) or (endpoint == "main.insights" and bool(session.get("business_id") or (account and account.role in ("business", "admin"))))
     from app.services.itinerary_service import festival_profile, offer_profile
     return dict(business_mode=business_mode, journey_origin=journey_source(),
-                festival_schedule=festival_profile, experience_schedule=offer_profile)
+                festival_schedule=festival_profile, experience_schedule=offer_profile, account_mode=account_mode(), signed_in_account=account)
 
 
 @main.app_errorhandler(CSRFError)
@@ -62,7 +64,7 @@ def expired_form(error):
 
 @main.after_request
 def private_journey_pages(response):
-    if request.path.startswith(("/pass/", "/business/", "/journey")):
+    if account_mode() or request.path.startswith(("/pass/", "/business/", "/journey")):
         response.headers["Cache-Control"] = "no-store"
         response.headers["Referrer-Policy"] = "no-referrer"
     return response
@@ -127,7 +129,7 @@ def request_timed_experience():
             offer_id=request.form.get("offer_id", type=int),
             quantity=request.form.get("quantity", type=int),
             consent_given=request.form.get("consent") == "yes",
-            itinerary=window
+            itinerary=window, visitor_account_id=visitor_id()
         )
     except (ItineraryError, DemandValidationError) as exc:
         flash(str(exc), "error")
@@ -293,7 +295,7 @@ def submit_demand():
             source_festival_id=source_festival_id,
             offer_id=offer_id,
             quantity=quantity,
-            consent_given=consent_given
+            consent_given=consent_given, visitor_account_id=visitor_id()
         )
 
         remember_source(source_festival_id)
@@ -330,6 +332,8 @@ def view_pass(token):
     athar_pass = AtharPass.query.filter_by(
         pass_token=token
     ).first_or_404()
+
+    require_owned_pass(athar_pass)
 
     from app.services.recovery_service import (
         find_recovery_options
@@ -388,6 +392,7 @@ def view_pass(token):
 def impact_receipt(token):
     from app.services.impact_receipt_service import build_impact_receipt
     athar_pass = AtharPass.query.filter_by(pass_token=token).first_or_404()
+    require_owned_pass(athar_pass)
     active = resolve_pass(athar_pass)
     if not active:
         abort(404)
@@ -445,6 +450,13 @@ def business_dashboard():
         type=int
     )
 
+    account = current_account()
+    if account_mode() and account and account.role == "business":
+        business_id = account.business_id if "business_id" not in request.args else request.args.get("business_id", type=int)
+        if business_id != account.business_id:
+            abort(403)
+        businesses = [item for item in businesses if item.id == business_id]
+
     result = get_business_dashboard(business_id)
 
     if result is None:
@@ -461,7 +473,7 @@ def business_dashboard():
         metrics=result["metrics"],
         source_counts=result["source_counts"],
         can_manage=can_manage_business(business.id),
-        can_login=bool(demo_password(business.id))
+        can_login=not account_mode() and bool(demo_password(business.id))
             and is_local_demo()
             and business.is_demo
     )
@@ -515,8 +527,16 @@ def reset_business_session():
     session.update(visitor_context)
 
 
-def can_manage_business(business_id):
+def managed_business_id():
+    if account_mode():
+        account = current_account()
+        return account.business_id if account and account.role == "business" else None
+    return session.get("business_id")
 
+
+def can_manage_business(business_id):
+    if account_mode():
+        return business_id is not None and managed_business_id() == business_id
     return (
         is_local_demo()
         and bool(demo_password(business_id))
@@ -527,7 +547,7 @@ def can_manage_business(business_id):
 @main.route("/business/login", methods=["POST"])
 def business_login():
 
-    if not is_local_demo():
+    if account_mode() or not is_local_demo():
         abort(403)
 
     business_id = request.form.get(
@@ -566,7 +586,9 @@ def business_login():
 
 @main.route("/business/logout", methods=["POST"])
 def business_logout():
-
+    if account_mode():
+        end_session()
+        return redirect(url_for("main.account_login", role="business"), code=303)
     reset_business_session()
 
     return redirect(url_for(
@@ -584,7 +606,7 @@ def business_logout():
 )
 def business_reservation(demand_id):
 
-    business_id = session.get("business_id")
+    business_id = managed_business_id()
 
     if not business_id or not can_manage_business(
         business_id
@@ -649,9 +671,10 @@ from app.services.recovery_transfer_service import (
 )
 def select_recovery(token):
 
-    AtharPass.query.filter_by(
+    athar_pass = AtharPass.query.filter_by(
         pass_token=token
     ).first_or_404()
+    require_owned_pass(athar_pass)
 
     offer_id = request.form.get(
         "offer_id", type=int
@@ -721,6 +744,7 @@ def pass_qr(token):
         pass_token=token
     ).first_or_404()
 
+    require_owned_pass(athar_pass)
     if (
         athar_pass.status != "confirmed"
         or athar_pass.demand_request.status != "confirmed"
@@ -751,7 +775,7 @@ def pass_qr(token):
 @main.route("/business/redeem", methods=["POST"])
 def business_redeem():
 
-    business_id = session.get("business_id")
+    business_id = managed_business_id()
 
     if not business_id or not can_manage_business(
         business_id
@@ -845,9 +869,7 @@ def discover():
 
     if request.method == "POST":
 
-        visitor_key = session.get(
-            "discovery_visitor_key"
-        )
+        visitor_key = f"account:{visitor_id():032x}" if account_mode() else session.get("discovery_visitor_key")
 
         if not visitor_key:
 
@@ -938,7 +960,7 @@ def discover():
 def business_opportunity_lab():
     from app.services.opportunity_lab_service import simulate_recovery
 
-    if not is_local_demo():
+    if not account_mode() and not is_local_demo():
         abort(403)
 
     festivals = Festival.query.filter_by(is_demo=True).order_by(Festival.id).all()
@@ -987,9 +1009,16 @@ def intelligence_dashboard():
         generate_intelligence_brief
     )
 
-    if not is_local_demo():
+    if not account_mode() and not is_local_demo():
         abort(403)
 
+    account = current_account()
+    if account_mode() and account and account.role == "business":
+        if request.method == "POST":
+            abort(403)  # Regional AI report is an administrator-only operation.
+        from app.services.action_board_service import build_action_board
+        return render_template("business_intelligence.html",
+                               action_board=build_action_board(build_intelligence_context(), business_id=account.business_id))
     state = current_app.extensions.setdefault(
         "athar_intelligence",
         {
@@ -1112,9 +1141,7 @@ def reverse_tourism():
 
     if request.method == "POST":
 
-        visitor_key = session.get(
-            "reverse_tourism_visitor_key"
-        )
+        visitor_key = f"account:{visitor_id():032x}" if account_mode() else session.get("reverse_tourism_visitor_key")
 
         if not visitor_key:
 
@@ -1186,7 +1213,7 @@ def reverse_tourism_dashboard():
         get_reverse_tourism_summary
     )
 
-    if not is_local_demo():
+    if not account_mode() and not is_local_demo():
         abort(403)
 
     return render_template(
@@ -1273,3 +1300,7 @@ def festival_qr(festival_id):
         mimetype="image/png",
         max_age=0
     )
+
+
+from app.account_routes import register_account_routes
+register_account_routes(main)

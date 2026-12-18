@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Administrator | Dhafra Athar{% endblock %}
+{% block content %}
+<section class="detail-header"><div class="container"><span class="eyebrow">ATHAR ADMINISTRATION</span><h1>Manage regional access</h1><p>Review business applications and oversee the demonstration network.</p></div></section>
+<section class="section"><div class="container">
+    {% include "_account_messages.html" %}
+    <div class="visitor-shortcuts">
+        <a class="button button-green" href="{{ url_for('main.intelligence_dashboard') }}">Regional Intelligence →</a>
+        <a class="button guided-light" href="{{ url_for('main.insights') }}">Regional impact →</a>
+        <a class="button guided-light" href="{{ url_for('main.business_dashboard') }}">Review provider dashboards →</a>
+    </div>
+    <h2>Business accounts</h2>
+    <p>Check the applicant’s ownership or authorization before approval. Demo accounts only.</p>
+    <div class="guided-grid">
+    {% for item in accounts %}
+        <article class="step-card account-approval">
+            <span class="request-status">{{ item.status|capitalize }}</span>
+            <h3>{{ item.business.name if item.business else 'Unassigned provider' }}</h3>
+            <p>{{ item.display_name }} · {{ item.email }}</p>
+            <form method="POST" action="{{ url_for('main.admin_review_account', account_id=item.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                {% if item.status != 'active' %}<button class="button button-green" name="action" value="approve">Approve access</button>{% endif %}
+                {% if item.status != 'disabled' %}<button class="button guided-light" name="action" value="disable">Disable access</button>{% endif %}
+            </form>
+        </article>
+    {% else %}
+        <article class="step-card"><h3>No business applications yet</h3><p>Registered providers will appear here for review.</p></article>
+    {% endfor %}
+    </div>
+</div></section>
+{% endblock %}

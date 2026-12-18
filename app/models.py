@@ -461,3 +461,32 @@ class RequestItinerary(db.Model):
     def latest_finish(self):
         from app.services.itinerary_service import clock
         return clock(self.deadline)
+
+
+# Accounts are additive tables: no change to existing festival or booking schemas.
+class UserAccount(db.Model):
+    __tablename__ = "user_accounts"
+    id = db.Column(db.Integer, primary_key=True)
+    email = db.Column(db.String(254), nullable=False, unique=True)
+    display_name = db.Column(db.String(100), nullable=False)
+    password_hash = db.Column(db.String(255), nullable=False)
+    role = db.Column(db.String(16), nullable=False)
+    status = db.Column(db.String(16), nullable=False)
+    business_id = db.Column(db.Integer, db.ForeignKey("businesses.id"))
+    business = db.relationship("Business")
+    failed_attempts = db.Column(db.Integer, nullable=False, default=0)
+    locked_until = db.Column(db.Integer, nullable=False, default=0)
+    created_at = db.Column(db.DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False)
+
+
+class AccountSession(db.Model):
+    __tablename__ = "account_sessions"
+    token_hash = db.Column(db.String(64), primary_key=True)
+    account_id = db.Column(db.Integer, db.ForeignKey("user_accounts.id"), nullable=False, index=True)
+    expires_at = db.Column(db.Integer, nullable=False)
+
+
+class VisitorJourneyOwnership(db.Model):
+    __tablename__ = "visitor_journey_ownership"
+    root_demand_id = db.Column(db.Integer, db.ForeignKey("demand_requests.id"), primary_key=True)
+    account_id = db.Column(db.Integer, db.ForeignKey("user_accounts.id"), nullable=False, index=True)

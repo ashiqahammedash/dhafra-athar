@@ -94,7 +94,7 @@ def _request_action(demand):
                 caution=("No places are held. Illustrative schedule and offer-wide availability may change." if demand.itinerary else "No places are held. Prices and availability may change. The Lab uses current offer prices."))
 
 
-def build_action_board(context):
+def build_action_board(context, business_id=None):
     """Rank a bounded shortlist, with no API calls, writes or pass tokens.
 
     Use verified journey tails from the impact service so transferred and
@@ -105,7 +105,8 @@ def build_action_board(context):
            if item["status"] in ("requested", "unmet", "recovery_proposed")]
     records = DemandRequest.query.filter(DemandRequest.id.in_(ids)).all() if ids else []
     now = datetime.now(timezone.utc)
-    records = [item for item in records if _eligible(item, now)]
+    records = [item for item in records if _eligible(item, now)
+               and (business_id is None or item.offer.business_id == business_id)]
     records.sort(key=lambda item: (-item.potential_value_fils, item.id))
     recover = []
     exchange = []

@@ -253,6 +253,7 @@ def http_client(scenario, monkeypatch):
 
     CSRFProtect(app)
 
+    app.config["ATHAR_LEGACY_DEMO"] = True
     app.register_blueprint(main)
 
     monkeypatch.setenv(

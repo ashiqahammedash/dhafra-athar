@@ -1,6 +1,10 @@
 {% extends "base.html" %}
 {% block title %}Plan my visit | Dhafra Athar{% endblock %}
 {% block content %}
+{% if account_mode and not signed_in_account %}
+<div class="container account-guest-notice"><p>Explore as a guest. <a href="{{ url_for('main.account_login', role='visitor') }}">Sign in</a> or <a href="{{ url_for('main.account_register', role='visitor') }}">create a visitor account</a> before submitting a request.</p></div>
+{% endif %}
+
 <section class="detail-header"><div class="container">
     <div class="eyebrow">ATHAR JOURNEY PLANNER</div>
     <h1>Make the most of your time.</h1>

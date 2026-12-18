@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Business opportunities | Dhafra Athar{% endblock %}
+{% block content %}
+<section class="detail-header"><div class="container"><span class="eyebrow">ATHAR INTELLIGENCE</span><h1>Your business opportunities</h1><p>Actions for your assigned provider, plus regional customer-interest signals.</p>
+<div class="visitor-shortcuts"><a class="button guided-light" href="{{ url_for('main.business_opportunity_lab') }}">Opportunity Lab →</a><a class="button guided-light" href="{{ url_for('main.reverse_tourism_dashboard') }}">Future customers →</a></div>
+</div></section>
+<section class="section"><div class="container">{% include "_action_board.html" %}<p class="guided-note">Individual requests are scoped to your business. The full regional AI report is available to administrators.</p></div></section>
+{% endblock %}

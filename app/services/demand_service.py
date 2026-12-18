@@ -19,7 +19,8 @@ def create_demand(
     offer_id,
     quantity,
     consent_given,
-    itinerary=None
+    itinerary=None,
+    visitor_account_id=None
 ):
 
     # 1. Validate consent
@@ -124,6 +125,9 @@ def create_demand(
         if itinerary is not None:
             from app.services.itinerary_service import attach_itinerary
             attach_itinerary(demand, itinerary, schedule)
+        if visitor_account_id is not None:
+            from app.models import VisitorJourneyOwnership
+            db.session.add(VisitorJourneyOwnership(root_demand_id=demand.id, account_id=visitor_account_id))
         athar_pass = generate_pass(demand)
 
         if demand.status == "unmet":

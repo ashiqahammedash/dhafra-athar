@@ -26,6 +26,7 @@ def timed_scenario():
     db.init_app(app)
     csrf.init_app(app)
     from app.routes import main
+    app.config["ATHAR_LEGACY_DEMO"] = True
     app.register_blueprint(main)
     with app.app_context():
         db.create_all()

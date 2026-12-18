@@ -247,6 +247,7 @@
 
         <h2>Follow every opportunity</h2>
 
+        {% if not account_mode or (signed_in_account and signed_in_account.role == 'admin') %}
         <div class="impact-table-wrap" tabindex="0" role="region" aria-label="Economic journey table, scroll horizontally if needed">
 
             <table class="impact-table">
@@ -320,6 +321,9 @@
 
         </div>
 
+        {% else %}
+        <p>Individual journey records are available only to authorized administrators. Regional totals are shown above.</p>
+        {% endif %}
         <p class="impact-note">
             {{ m.total_demand_records }} demand records.
             {{ m.unique_opportunities }} unique journeys.

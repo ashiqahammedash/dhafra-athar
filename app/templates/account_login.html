@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ role|capitalize }} sign in | Dhafra Athar{% endblock %}
+{% block content %}
+<section class="account-background"><div class="container account-layout">
+    <div class="account-intro">
+        <span class="eyebrow">DHAFRA ATHAR · أثر</span>
+        <h1>{{ {'visitor':'Your next journey starts here.', 'business':'Connect with your next customer.', 'admin':'Regional coordination workspace.'}[role] }}</h1>
+        <p>{{ {'visitor':'Keep your Athar passes, schedules and experiences together.', 'business':'Review requests, respond to visitors and discover new opportunities.', 'admin':'Approve business access and oversee regional opportunities.'}[role] }}</p>
+        <a href="{{ url_for('main.home') }}">Continue exploring →</a>
+    </div>
+    <article class="account-card">
+        <div class="eyebrow">{{ role|capitalize }} portal</div>
+        <h2>Welcome back</h2>
+        {% include "_account_messages.html" %}
+        <form method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label for="login-email">Email address</label>
+            <input id="login-email" name="email" type="email" autocomplete="username" maxlength="254" value="{{ request.form.get('email','') }}" required>
+            <label for="login-password">Password</label>
+            <input id="login-password" name="password" type="password" autocomplete="current-password" maxlength="128" required>
+            <button class="button button-green full-width" type="submit">Sign in</button>
+        </form>
+        {% if role != 'admin' %}<p>New here? <a href="{{ url_for('main.account_register', role=role) }}">{{ 'Create visitor account' if role == 'visitor' else 'Apply for business access' }}</a></p>{% endif %}
+        <div class="account-roles" aria-label="Other account portals">
+            {% for item in ['visitor','business','admin'] if item != role %}
+            <a href="{{ url_for('main.account_login', role=item) }}">{{ item|capitalize }} sign in</a>
+            {% endfor %}
+        </div>
+        <small>Demonstration accounts only. Use a unique test password; do not use real customer data.</small>
+    </article>
+</div></section>
+{% endblock %}

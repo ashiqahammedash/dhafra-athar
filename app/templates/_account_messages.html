@@ -1,0 +1,4 @@
+{% for category, message in get_flashed_messages(with_categories=true) %}
+<div class="notice" role="status">{{ message }}</div>
+{% endfor %}
+{% if error %}<div class="notice account-error" role="alert">{{ error }}</div>{% endif %}

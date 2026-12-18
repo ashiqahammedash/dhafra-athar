@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{{ role|capitalize }} registration | Dhafra Athar{% endblock %}
+{% block content %}
+<section class="account-background"><div class="container account-layout">
+    <div class="account-intro">
+        <span class="eyebrow">DHAFRA ATHAR · أثر</span>
+        <h1>{{ 'Make every visit count.' if role == 'visitor' else 'Become part of the regional network.' }}</h1>
+        <p>{{ 'Create a personal account and take your journey with you.' if role == 'visitor' else 'Select your demonstration provider. An administrator must review your application before granting access.' }}</p>
+    </div>
+    <article class="account-card">
+        <div class="eyebrow">{{ role|capitalize }} registration</div>
+        <h2>{{ 'Create your account' if role == 'visitor' else 'Apply for business access' }}</h2>
+        {% include "_account_messages.html" %}
+        <form method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label for="register-name">Name</label>
+            <input id="register-name" name="name" autocomplete="name" maxlength="100" value="{{ request.form.get('name','') }}" required>
+            <label for="register-email">Email address</label>
+            <input id="register-email" name="email" type="email" autocomplete="email" maxlength="254" value="{{ request.form.get('email','') }}" required>
+            {% if role == 'business' %}
+            <label for="register-business">Existing demonstration business</label>
+            <select id="register-business" name="business_id" required><option value="">Select a provider</option>
+            {% for item in businesses %}
+            <option value="{{ item.id }}"{% if request.form.get('business_id') == item.id|string %} selected{% endif %}>{{ item.name }} · {{ item.community.name }}</option>
+            {% endfor %}</select>
+            {% endif %}
+            <label for="register-password">Password (12–128 characters)</label>
+            <input id="register-password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required>
+            <button class="button button-green full-width" type="submit">{{ 'Create account' if role == 'visitor' else 'Submit application' }}</button>
+        </form>
+        <p>Already registered? <a href="{{ url_for('main.account_login', role=role) }}">Sign in</a></p>
+        <small>Prototype only. Email addresses are account identifiers; email verification and password recovery are not implemented. Use fictional contact details.</small>
+    </article>
+</div></section>
+{% endblock %}

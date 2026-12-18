@@ -45,6 +45,11 @@ def remember_pass(athar_pass):
     root = resolve_pass(athar_pass, backwards=True)
     if not root:
         return
+    from app.services.account_service import account_mode
+    if account_mode():
+        if not journey_source():
+            remember_source(root.demand_request.source_festival_id)
+        return
     tokens = session.get("visitor_passes", [])
     tokens = [token for token in tokens if token != root.pass_token]
     session["visitor_passes"] = (tokens + [root.pass_token])[-12:]
@@ -54,8 +59,20 @@ def remember_pass(athar_pass):
 
 def current_passes():
     result, seen = [], set()
-    for token in reversed(session.get("visitor_passes", [])):
-        root = AtharPass.query.filter_by(pass_token=token).first()
+    from app.services.account_service import account_mode, visitor_id
+    from app.models import VisitorJourneyOwnership
+    if account_mode():
+        account_id = visitor_id()
+        if account_id is None:
+            return []
+        roots = (AtharPass.query.join(VisitorJourneyOwnership,
+                 AtharPass.demand_request_id == VisitorJourneyOwnership.root_demand_id)
+                 .filter(VisitorJourneyOwnership.account_id == account_id)
+                 .order_by(AtharPass.id.desc()).all())
+    else:
+        roots = [AtharPass.query.filter_by(pass_token=token).first()
+                 for token in reversed(session.get("visitor_passes", []))]
+    for root in roots:
         active = resolve_pass(root) if root else None
         if active and active.id not in seen:
             result.append(active)

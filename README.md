@@ -394,3 +394,24 @@ An illustrative six-festival calendar from December 2026 to July 2027 evaluates 
 
 
 The visitor experience uses a task-first homepage and persistent mobile navigation. See [visitor navigation](docs/12-visitor-navigation.md).
+
+## Phase 23 — Individual accounts and role-based portals
+
+The default application now uses database-backed visitor, business and administrator accounts.
+Visitors can browse as guests and sign in to create and retrieve their own reservations.
+Business applicants choose an existing demo provider and require administrator approval.
+Administrators can review provider dashboards and regional intelligence, but cannot confirm or
+redeem reservations on behalf of a provider. Existing demo records remain intact; old anonymous
+passes are not silently claimed by any new account. New account-linked requests remain accessible
+following recovery because ownership belongs to the original journey.
+
+Create the first administrator in a trusted local terminal (no default credentials):
+
+```powershell
+python -m flask --app app:create_app create-admin
+```
+
+Run the app normally and visit `/login/visitor`, `/login/business` or `/login/admin`.
+See [account setup and limitations](docs/13-accounts.md). The older recording automation can
+still use the explicitly enabled, loopback-only `ATHAR_LEGACY_DEMO=1` mode on an isolated
+demonstration database; leave this variable unset for the account-based MVP.

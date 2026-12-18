@@ -55,6 +55,7 @@ Athar Business | Dhafra Athar
 
             </div>
 
+            {% if not account_mode or (signed_in_account and signed_in_account.role == 'admin') %}
             <form method="GET"
                   action="{{ url_for(
                       'main.business_dashboard'
@@ -90,6 +91,7 @@ Athar Business | Dhafra Athar
                 </noscript>
 
             </form>
+            {% endif %}
 
         </div>
 
@@ -225,7 +227,7 @@ Athar Business | Dhafra Athar
 
             {% else %}
 
-            <p>Read-only demonstration dashboard.</p>
+            <p>{{ "Administrator read-only oversight. Provider decisions require the approved business account." if account_mode else "Read-only demonstration dashboard." }}</p>
 
             {% endif %}
 

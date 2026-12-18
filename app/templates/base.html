@@ -24,9 +24,10 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard-polish.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/itinerary.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/visitor-navigation.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/accounts.css') }}">
 </head>
 
-<body{% if business_mode %} class="business-workspace"{% endif %}>
+<body class="{% if business_mode %}business-workspace{% endif %}{% if account_mode %} account-mode{% endif %}">
     <a class="skip-link" href="#main-content">Skip to content</a>
 
     {% set endpoint = request.endpoint or '' %}
@@ -59,6 +60,10 @@
             ('Passes', '▤', 'main.my_journey', pass_pages),
             ('More', '···', 'main.visitor_tools', more_pages)] %}
     {% endif %}
+    {% if account_mode and signed_in_account and signed_in_account.role == 'admin' and business_mode %}
+        {% set desktop_links = [('Administration', 'main.admin_dashboard', ['main.admin_dashboard']), ('Intelligence','main.intelligence_dashboard',['main.intelligence_dashboard']), ('Our Impact','main.insights',['main.insights']), ('Providers','main.business_dashboard',['main.business_dashboard'])] %}
+        {% set mobile_links = [('Admin','▤','main.admin_dashboard',['main.admin_dashboard']),('Intelligence','◈','main.intelligence_dashboard',['main.intelligence_dashboard']),('Impact','↗','main.insights',['main.insights']),('Providers','◎','main.business_dashboard',['main.business_dashboard'])] %}
+    {% endif %}
     <header class="site-header">
         <nav class="navbar container" aria-label="Site navigation">
             <a class="brand" href="{{ url_for('main.home') }}" aria-label="Dhafra Athar home">
@@ -70,6 +75,9 @@
                     <a href="{{ url_for(target) }}"{% if endpoint in active %} aria-current="page"{% endif %}>{{ label }}</a>
                 {% endfor %}
             </div>
+            {% if account_mode %}
+            <a class="account-header-link" href="{{ url_for('main.account_profile') if signed_in_account else url_for('main.account_login', role='business' if business_mode else 'visitor') }}">{{ 'My account' if signed_in_account else 'Sign in' }}</a>
+            {% endif %}
             <a class="mobile-role-link" href="{{ url_for('main.home' if business_mode else 'main.business_dashboard') }}">{{ 'Visitor home' if business_mode else 'For businesses' }}</a>
         </nav>
     </header>

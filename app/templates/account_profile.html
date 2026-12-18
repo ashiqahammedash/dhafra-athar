@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}My account | Dhafra Athar{% endblock %}
+{% block content %}
+<section class="detail-header"><div class="container"><h1>Hello, {{ profile.display_name }}</h1><p>{{ profile.role|capitalize }} account</p></div></section>
+<section class="section"><div class="container">
+    <article class="account-card account-profile">
+        {% include "_account_messages.html" %}
+        <h2>My account</h2>
+        <p><strong>Email:</strong> {{ profile.email }}</p>
+        {% if profile.business %}<p><strong>Assigned business:</strong> {{ profile.business.name }}</p>{% endif %}
+        {% if profile.role == 'visitor' %}
+        <a class="button button-green full-width" href="{{ url_for('main.my_journey') }}">My Athar passes →</a>
+        {% elif profile.role == 'business' %}
+        <a class="button button-green full-width" href="{{ url_for('main.business_dashboard') }}">Business workspace →</a>
+        {% else %}
+        <a class="button button-green full-width" href="{{ url_for('main.admin_dashboard') }}">Administrator workspace →</a>
+        {% endif %}
+        <form method="POST" action="{{ url_for('main.account_logout') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="button guided-light full-width">Sign out</button>
+        </form>
+    </article>
+</div></section>
+{% endblock %}
