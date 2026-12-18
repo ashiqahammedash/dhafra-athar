@@ -8,7 +8,7 @@
 </div></section>
 <section class="section"><div class="container">
     <div class="guided-toolbar"><div><h2>Your Athar passes</h2><p>One card per journey. Recovered reservations automatically show the current provider.</p></div>
-        <div class="guided-actions"><a class="button button-green" href="{{ url_for('main.journey_planner') }}">Plan my visit</a><a class="button guided-light" href="{{ url_for('main.my_journey') }}">Refresh status</a></div>
+        <div class="guided-actions">{% if account_mode %}<a class="button guided-light" href="{{ url_for('main.visitor_passport') }}">Digital Passport</a>{% endif %}<a class="button button-green" href="{{ url_for('main.journey_planner') }}">Plan my visit</a><a class="button guided-light" href="{{ url_for('main.my_journey') }}">Refresh status</a></div>
     </div>
     <div class="guided-grid journey-cards">
     {% for pass_item in passes %}

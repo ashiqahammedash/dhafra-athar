@@ -44,6 +44,9 @@
                 {% if community.is_origin %}<span class="regional-kicker">YOUR STARTING COMMUNITY</span>{% endif %}
                 <h3>{{ community.name }}</h3>
                 {% if community.description %}<p>{{ community.description }}</p>{% endif %}
+                {% if account_mode and (not signed_in_account or signed_in_account.role == 'visitor') %}
+                <p><a class="passport-explore-link" href="{{ url_for('main.visitor_passport', _anchor='passport-community-' ~ community.id) }}">Collect this community's passport stamp →</a></p>
+                {% endif %}
                 <div class="regional-counts"><span><strong>{{ community.festivals|length }}</strong> demo festivals</span><span><strong>{{ community.offer_count }}</strong> listed experiences</span></div>
                 {% for festival in community.festivals %}
                 <div class="regional-festival"><small>{{ festival.category or 'Festival' }}</small><h4>{{ festival.name }}</h4>{% if festival.schedule %}<p class="calendar-date">{{ festival.schedule.date_label }}</p><p>{{ festival.schedule.hours }} daily · demo UAE time</p>{% endif %}<p>{{ festival.offer_count }} listed experience{{ '' if festival.offer_count == 1 else 's' }}</p><a class="button button-green" href="{{ url_for('main.festival_detail', festival_id=festival.id) }}">Explore festival →</a></div>

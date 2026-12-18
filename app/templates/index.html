@@ -36,7 +36,7 @@ Dhafra Athar | Every Visit Leaves a Lasting Impact
                 <span class="visitor-action-arrow" aria-hidden="true">→</span>
             </a>
         </div>
-        <p class="visitor-hero-actions"><a href="{{ url_for('main.visitor_tools') }}">More visitor services →</a><a href="{{ url_for('main.business_dashboard') }}">Business workspace →</a></p>
+        <p class="visitor-hero-actions">{% if account_mode and (not signed_in_account or signed_in_account.role == 'visitor') %}<a href="{{ url_for('main.visitor_passport') }}">My Digital Passport →</a>{% endif %}<a href="{{ url_for('main.visitor_tools') }}">More visitor services →</a><a href="{{ url_for('main.business_dashboard') }}">Business workspace →</a></p>
     </div>
 </section>
 

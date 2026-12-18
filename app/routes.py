@@ -1304,3 +1304,6 @@ def festival_qr(festival_id):
 
 from app.account_routes import register_account_routes
 register_account_routes(main)
+
+from app.passport_routes import register_passport_routes
+register_passport_routes(main)

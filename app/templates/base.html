@@ -25,6 +25,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/itinerary.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/visitor-navigation.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/accounts.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/passport.css') }}">
 </head>
 
 <body class="{% if business_mode %}business-workspace{% endif %}{% if account_mode %} account-mode{% endif %}">
@@ -34,7 +35,7 @@
     {% set explore_pages = ['main.festivals', 'main.festival_detail', 'main.festival_welcome', 'main.offer_detail', 'main.regional_map'] %}
     {% set plan_pages = ['main.journey_planner', 'main.request_timed_experience'] %}
     {% set pass_pages = ['main.my_journey', 'main.view_pass', 'main.impact_receipt'] %}
-    {% set more_pages = ['main.visitor_tools', 'main.discover', 'main.reverse_tourism', 'main.insights'] %}
+    {% set more_pages = ['main.visitor_tools', 'main.discover', 'main.reverse_tourism', 'main.insights', 'main.visitor_passport'] %}
     {% if business_mode %}
         {% set desktop_links = [
             ('Reservations', 'main.business_dashboard', ['main.business_dashboard']),

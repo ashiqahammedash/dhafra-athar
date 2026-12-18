@@ -20,7 +20,8 @@ def register_account_routes(main):
         if endpoint == "main.business_login":
             abort(403)
         visitors = {"main.my_journey", "main.submit_demand", "main.request_timed_experience",
-                    "main.view_pass", "main.impact_receipt", "main.pass_qr", "main.select_recovery"}
+                    "main.view_pass", "main.impact_receipt", "main.pass_qr", "main.select_recovery",
+                    "main.visitor_passport", "main.passport_stamp"}
         interest_post = endpoint in ("main.discover", "main.reverse_tourism") and request.method == "POST"
         providers = {"main.business_dashboard", "main.business_reservation", "main.business_redeem",
                      "main.business_logout", "main.business_opportunity_lab", "main.intelligence_dashboard",

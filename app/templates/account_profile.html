@@ -9,7 +9,8 @@
         <p><strong>Email:</strong> {{ profile.email }}</p>
         {% if profile.business %}<p><strong>Assigned business:</strong> {{ profile.business.name }}</p>{% endif %}
         {% if profile.role == 'visitor' %}
-        <a class="button button-green full-width" href="{{ url_for('main.my_journey') }}">My Athar passes →</a>
+        <a class="button button-green full-width" href="{{ url_for('main.visitor_passport') }}">My Digital Passport →</a>
+        <a class="button guided-light full-width" href="{{ url_for('main.my_journey') }}">My Athar passes →</a>
         {% elif profile.role == 'business' %}
         <a class="button button-green full-width" href="{{ url_for('main.business_dashboard') }}">Business workspace →</a>
         {% else %}

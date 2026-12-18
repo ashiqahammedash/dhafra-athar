@@ -415,3 +415,14 @@ Run the app normally and visit `/login/visitor`, `/login/business` or `/login/ad
 See [account setup and limitations](docs/13-accounts.md). The older recording automation can
 still use the explicitly enabled, loopback-only `ATHAR_LEGACY_DEMO=1` mode on an isolated
 demonstration database; leave this variable unset for the account-based MVP.
+
+## Phase 24 — Athar Digital Passport
+
+Visitors have an account-linked digital community passport at `/passport`, with
+Bronze (1–2), Silver (3–5), and Golden (6/6) community stamps. The six pilot
+communities are Liwa, Madinat Zayed, Al Sila, Dalma Island, Al Mirfa and Ghayathi.
+Visitors can explicitly mark communities explored online or in person, or earn
+a destination stamp from a validated completed demonstration experience.
+No purchase or real GPS check is required. Achievement badges reflect account-owned
+reservation, recovery, itinerary and unmet-interest records. See
+[Digital Passport design and tests](docs/14-digital-passport.md).

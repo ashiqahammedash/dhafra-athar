@@ -490,3 +490,11 @@ class VisitorJourneyOwnership(db.Model):
     __tablename__ = "visitor_journey_ownership"
     root_demand_id = db.Column(db.Integer, db.ForeignKey("demand_requests.id"), primary_key=True)
     account_id = db.Column(db.Integer, db.ForeignKey("user_accounts.id"), nullable=False, index=True)
+
+
+class CommunityPassportStamp(db.Model):
+    """One self-declared exploration stamp per visitor and community."""
+    __tablename__ = "community_passport_stamps"
+    account_id = db.Column(db.Integer, db.ForeignKey("user_accounts.id"), primary_key=True)
+    community_id = db.Column(db.Integer, db.ForeignKey("communities.id"), primary_key=True)
+    stamped_at = db.Column(db.DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False)

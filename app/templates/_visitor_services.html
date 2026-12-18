@@ -1,4 +1,11 @@
 <div class="visitor-service-grid">
+    {% if account_mode and (not signed_in_account or signed_in_account.role == 'visitor') %}
+    <a class="visitor-service" href="{{ url_for('main.visitor_passport') }}">
+        <span class="visitor-service-icon" aria-hidden="true">✧</span>
+        <span class="visitor-service-content"><strong>My Digital Passport</strong><small>Collect community stamps and unlock achievements.</small></span>
+        <span class="visitor-service-arrow" aria-hidden="true">›</span>
+    </a>
+    {% endif %}
     {% for title, detail, symbol, target in [
         ('Regional map', 'Explore communities and event locations.', '◎', 'main.regional_map'),
         ('Share an idea', 'Tell us what experience you could not find.', '+', 'main.discover'),
