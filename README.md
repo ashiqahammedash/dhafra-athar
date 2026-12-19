@@ -30,6 +30,24 @@ communities instead of losing it when a festival ends or a provider is unavailab
 - **Verified Digital Passport:** six community stamps, obtained through validated demo experience completion or one-time staff-attested check-ins. Exploration clicks alone never unlock Golden status.
 - **Golden Circle:** printable Ambassador recognition and three further activity-based impact missions; no promised monetary benefits.
 
+### Final Working MVP Demonstration
+
+[Watch the complete final MVP demonstration](https://youtu.be/ikP5fXsSVxU)
+
+The final 41-scene demonstration validates successful reservations,
+schedule-aware opportunity recovery, unresolved group demand, collaborative
+fulfillment planning, verified passports, all three Golden Impact Missions,
+Reverse Tourism, business intelligence and regional economic impact.
+
+- 136 automated tests passed.
+- 3 completed demonstration experiences.
+- AED 820 in simulated completed economic value.
+- AED 750 in retained unfulfilled demand.
+- AED 900 in indicative future buying interest.
+- Six verified demonstration community stamps.
+
+All commercial outcomes, schedules and check-ins are simulated.
+
 [Milestone 3 narrated working core (earlier build)](https://youtu.be/HPgyvtB0oYg)
 
 ### Reviewer quick start
