@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Festival announcements | Dhafra Athar{% endblock %}
+{% block content %}
+<section class="detail-header"><div class="container"><h1>Festival announcements</h1><p>Currently published updates from the demonstration administrator.</p></div></section>
+<section class="section companion-section"><div class="container">
+    <div class="notice">Demonstration notices only — not official festival communications or verified event updates.</div>
+    <div class="notification-list">
+        {% for item in announcements %}
+        <article class="notification-card announcement-item" id="announcement-{{ item.id }}">
+            <div class="notification-symbol" aria-hidden="true">◉</div>
+            <div class="notification-content"><div class="notification-meta">{{ item.festival }} · Demo announcement</div><h3>{{ item.title }}</h3><p class="announcement-message">{{ item.message }}</p><small>Published from {{ item.published }} · Until {{ item.expires }}</small>
+                {% if item.festival_id %}<p><a href="{{ url_for('main.festival_detail', festival_id=item.festival_id) }}">Explore festival →</a></p>{% endif %}
+            </div>
+        </article>
+        {% else %}<article class="companion-panel"><h2>No active announcements</h2><p>Published notices will appear here during their configured UAE-time window.</p></article>{% endfor %}
+    </div>
+    {% if signed_in_account and signed_in_account.role == 'visitor' %}<a class="button guided-light" href="{{ url_for('main.visitor_today') }}">Back to Athar Today</a>{% endif %}
+</div></section>
+{% endblock %}

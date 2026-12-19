@@ -6,6 +6,7 @@
 {% endblock %}
 
 {% block content %}
+{% if account_mode %}<div class="container account-guest-notice"><p><a href="{{ url_for('main.festival_announcements', festival=festival.id) }}">Read announcements for this festival →</a></p></div>{% endif %}
 
 <section class="detail-header">
 

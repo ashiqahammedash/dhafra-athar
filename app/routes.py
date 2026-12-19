@@ -42,8 +42,12 @@ def guided_context():
         "main.intelligence_dashboard", "main.reverse_tourism_dashboard"
     ) or (endpoint == "main.insights" and bool(session.get("business_id") or (account and account.role in ("business", "admin"))))
     from app.services.itinerary_service import festival_profile, offer_profile
+    unread_count = 0
+    if account and account.role == "visitor":
+        from app.services.companion_service import companion_for_request
+        unread_count = companion_for_request(account.id)["unread"]
     return dict(business_mode=business_mode, journey_origin=journey_source(),
-                festival_schedule=festival_profile, experience_schedule=offer_profile, account_mode=account_mode(), signed_in_account=account)
+                festival_schedule=festival_profile, experience_schedule=offer_profile, account_mode=account_mode(), signed_in_account=account, unread_count=unread_count)
 
 
 @main.app_errorhandler(CSRFError)
@@ -154,7 +158,9 @@ def my_journey():
 
 @main.route("/")
 def home():
-
+    account = current_account()
+    if account and account.role == "visitor":
+        return redirect(url_for("main.visitor_today"))
     return render_template(
         "index.html",
         community_count=Community.query.count(),
@@ -1307,3 +1313,6 @@ register_account_routes(main)
 
 from app.passport_routes import register_passport_routes
 register_passport_routes(main)
+
+from app.companion_routes import register_companion_routes
+register_companion_routes(main)

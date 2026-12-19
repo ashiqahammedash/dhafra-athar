@@ -111,6 +111,7 @@ Athar Business | Dhafra Athar
             <h3>Business management enabled</h3>
 
             <p>You can review and process customer requests.</p>
+            {% if account_mode %}<a class="button button-green" href="{{ url_for('main.business_checkin') }}">Verify community check-in →</a>{% endif %}
 
             <details class="recovery-card" style="margin-top:20px;">
                 <summary>Scan QR or enter a pass reference</summary>

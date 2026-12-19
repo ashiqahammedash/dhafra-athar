@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Community check-in | Dhafra Athar{% endblock %}
+{% block content %}
+<section class="detail-header"><div class="container"><h1>Check in at {{ community.name }}</h1><p>Show this temporary code to the authorized representative at your demonstration checkpoint.</p></div></section>
+<section class="section"><div class="container">
+    <article class="companion-panel checkin-ticket">
+        <span class="companion-state">Valid for 5 minutes · Single use</span>
+        <h2>Visitor check-in QR</h2>
+        <img class="checkin-qr" src="data:image/png;base64,{{ qr_image }}" alt="Temporary check-in QR code for {{ community.name }}" width="240" height="240">
+        <p>Alternatively, let the representative enter this reference manually:</p>
+        <code id="checkin-code" class="checkin-code">{{ raw_code }}</code>
+        <p><strong>Expires at {{ expires }}</strong></p>
+        <p class="guided-note">Only share this private code with the authorized representative who is checking you in. A new code replaces an earlier unused code for this community. A code alone does not verify your presence.</p>
+        <a class="button button-green full-width" href="{{ url_for('main.visitor_passport') }}">Return to passport and refresh status →</a>
+        <form method="POST" action="{{ url_for('main.passport_checkin', community_id=community.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="button guided-light full-width" name="request_checkin" value="yes">Request a fresh code</button>
+        </form>
+    </article>
+</div></section>
+{% endblock %}

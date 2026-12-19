@@ -21,14 +21,17 @@ def register_account_routes(main):
             abort(403)
         visitors = {"main.my_journey", "main.submit_demand", "main.request_timed_experience",
                     "main.view_pass", "main.impact_receipt", "main.pass_qr", "main.select_recovery",
-                    "main.visitor_passport", "main.passport_stamp"}
+                    "main.visitor_passport", "main.passport_stamp", "main.visitor_today",
+                    "main.visitor_notifications", "main.notification_read", "main.passport_checkin",
+                    "main.golden_circle", "main.golden_certificate"}
         interest_post = endpoint in ("main.discover", "main.reverse_tourism") and request.method == "POST"
         providers = {"main.business_dashboard", "main.business_reservation", "main.business_redeem",
-                     "main.business_logout", "main.business_opportunity_lab", "main.intelligence_dashboard",
+                     "main.business_logout", "main.business_checkin", "main.business_opportunity_lab", "main.intelligence_dashboard",
                      "main.reverse_tourism_dashboard"}
         required = ({"visitor"} if endpoint in visitors or interest_post else
                     {"business", "admin"} if endpoint in providers else
-                    {"admin"} if endpoint in ("main.admin_dashboard", "main.admin_review_account") else None)
+                    {"admin"} if endpoint in ("main.admin_dashboard", "main.admin_review_account", "main.admin_announcements",
+                                                        "main.admin_withdraw_announcement") else None)
         if required is None:
             return
         account = current_account()
@@ -43,7 +46,7 @@ def register_account_routes(main):
             abort(403)
 
     def portal_home(account):
-        return redirect(url_for({"visitor": "main.my_journey", "business": "main.business_dashboard",
+        return redirect(url_for({"visitor": "main.visitor_today", "business": "main.business_dashboard",
                                  "admin": "main.admin_dashboard"}[account.role]), code=303)
 
     @main.route("/login/<role>", methods=["GET", "POST"])

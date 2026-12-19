@@ -498,3 +498,47 @@ class CommunityPassportStamp(db.Model):
     account_id = db.Column(db.Integer, db.ForeignKey("user_accounts.id"), primary_key=True)
     community_id = db.Column(db.Integer, db.ForeignKey("communities.id"), primary_key=True)
     stamped_at = db.Column(db.DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False)
+
+
+class FestivalAnnouncement(db.Model):
+    __tablename__ = "festival_announcements"
+    id = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(120), nullable=False)
+    message = db.Column(db.Text, nullable=False)
+    festival_id = db.Column(db.Integer, db.ForeignKey("festivals.id"))
+    author_id = db.Column(db.Integer, db.ForeignKey("user_accounts.id"), nullable=False)
+    publish_at = db.Column(db.Integer, nullable=False)
+    expires_at = db.Column(db.Integer, nullable=False)
+    withdrawn = db.Column(db.Boolean, nullable=False, default=False)
+    festival = db.relationship("Festival")
+
+
+class VisitorNotificationRead(db.Model):
+    __tablename__ = "visitor_notification_reads"
+    account_id = db.Column(db.Integer, db.ForeignKey("user_accounts.id"), primary_key=True)
+    notification_key = db.Column(db.String(100), primary_key=True)
+    read_at = db.Column(db.DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False)
+
+
+class CommunityCheckInChallenge(db.Model):
+    """Short-lived, hashed visitor challenge; raw QR data is never stored."""
+    __tablename__ = "community_checkin_challenges"
+    id = db.Column(db.Integer, primary_key=True)
+    token_hash = db.Column(db.String(64), nullable=False, unique=True)
+    account_id = db.Column(db.Integer, db.ForeignKey("user_accounts.id"), nullable=False, index=True)
+    community_id = db.Column(db.Integer, db.ForeignKey("communities.id"), nullable=False)
+    issued_at = db.Column(db.Integer, nullable=False)
+    expires_at = db.Column(db.Integer, nullable=False)
+    consumed_at = db.Column(db.Integer)
+    revoked_at = db.Column(db.Integer)
+
+
+class VerifiedCommunityStamp(db.Model):
+    """Append-only demo staff attestation, one per visitor/community."""
+    __tablename__ = "verified_community_stamps"
+    account_id = db.Column(db.Integer, db.ForeignKey("user_accounts.id"), primary_key=True)
+    community_id = db.Column(db.Integer, db.ForeignKey("communities.id"), primary_key=True)
+    challenge_id = db.Column(db.Integer, db.ForeignKey("community_checkin_challenges.id"), nullable=False, unique=True)
+    validator_account_id = db.Column(db.Integer, db.ForeignKey("user_accounts.id"), nullable=False)
+    validator_business_id = db.Column(db.Integer, db.ForeignKey("businesses.id"))
+    verified_at = db.Column(db.DateTime(timezone=True), nullable=False, default=lambda: datetime.now(timezone.utc))

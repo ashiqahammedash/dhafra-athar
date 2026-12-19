@@ -419,10 +419,32 @@ demonstration database; leave this variable unset for the account-based MVP.
 ## Phase 24 — Athar Digital Passport
 
 Visitors have an account-linked digital community passport at `/passport`, with
-Bronze (1–2), Silver (3–5), and Golden (6/6) community stamps. The six pilot
+Bronze (1–2), Silver (3–5), and Golden (6/6) verified community stamps (verification added in Phase 26). The six pilot
 communities are Liwa, Madinat Zayed, Al Sila, Dalma Island, Al Mirfa and Ghayathi.
-Visitors can explicitly mark communities explored online or in person, or earn
-a destination stamp from a validated completed demonstration experience.
+Visitors can explicitly mark communities explored online or in person, but after Phase 26 these records do not earn passport credit. A validated demo check-in or completed demonstration experience earns a verified stamp.
 No purchase or real GPS check is required. Achievement badges reflect account-owned
 reservation, recovery, itinerary and unmet-interest records. See
 [Digital Passport design and tests](docs/14-digital-passport.md).
+
+## Phase 25 — Athar Today, notifications and announcements
+
+Visitors land on their personalized `/today` dashboard after sign-in. Their account
+has an in-app notification inbox at `/notifications` with persistent read state,
+current reservation/recovery status alerts, dated experience reminders, achievement
+alerts and relevant demo announcements. Authorized administrators can publish
+or withdraw time-bounded regional/festival notices at `/admin/announcements`.
+The public feed is at `/announcements`. All dates and times use UAE local time.
+See [Visitor Companion design and testing](docs/15-visitor-companion.md).
+
+
+## Phase 26 — Verified Community Passport and Golden Circle
+
+Exploration clicks no longer advance the Passport tier. Visitors request a private,
+five-minute, single-use QR reference for a community. A signed-in approved
+provider can verify only its own community; a trusted demonstration administrator
+can operate a designated checkpoint in any of the six pilot communities.
+The database atomically consumes the code and records an account/community-unique
+stamp with operator, provider, and time. Validated completed demo reservations
+also qualify without duplicate credit. Golden status unlocks a printable personal
+Ambassador certificate and three post-Golden Impact Missions grounded in subsequent
+activity. See [Verified Passport and Golden Circle](docs/16-verified-passport.md).

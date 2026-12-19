@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Athar Golden Circle | Dhafra Athar{% endblock %}
+{% block content %}
+<section class="detail-header golden-heading"><div class="container"><h1>Athar Golden Circle</h1><p>Explore beyond the festival. Discover ways to contribute to the next community opportunity.</p></div></section>
+<section class="section"><div class="container">
+    {% if passport.tier != "Golden" %}
+    <article class="companion-panel golden-locked">
+        <h2>Golden Circle is locked</h2>
+        <p>Earn all six verified community stamps through authorized check-ins or completed demonstration experiences to become an Al Dhafra Ambassador.</p>
+        <strong>{{ passport.count }} of 6 verified stamps</strong>
+        <a class="button button-green" href="{{ url_for('main.visitor_passport') }}">Continue my passport →</a>
+    </article>
+    {% else %}
+    <div class="today-layout">
+        <article class="passport-cover passport-golden">
+            <div class="passport-cover-top"><span>ATHAR GOLDEN CIRCLE</span><span lang="ar">أثر</span></div>
+            <div class="passport-cover-seal" aria-hidden="true">★</div>
+            <div><small>COMMUNITY AMBASSADOR</small><h2>{{ passport.holder }}</h2><p>6 of 6 verified demo communities · {{ passport.golden_since }}</p></div>
+            <p>Your next chapter starts with three impact missions.</p>
+        </article>
+        <article class="companion-panel"><h2>Your Ambassador certificate</h2>
+            <p>Celebrate the six community milestones you earned through validated demo participation.</p>
+            <a class="button button-green" href="{{ url_for('main.golden_certificate') }}">Open printable certificate →</a>
+            <a class="button guided-light" href="{{ url_for('main.visitor_passport') }}">Return to passport</a>
+            <p class="guided-note">This is prototype recognition only, not a government credential or a guarantee of financial or partner benefits.</p>
+        </article>
+    </div>
+    <div class="section-heading passport-section-title"><h2>Golden Impact Missions</h2><p>{{ passport.missions_done }} of {{ passport.missions|length }} completed since reaching Golden status.</p></div>
+    <div class="guided-grid">
+        {% for mission in passport.missions %}
+        <article class="step-card passport-mission"><span class="companion-state">{{ 'Completed' if mission.done else 'Ready to explore' }}</span><h3>{{ mission.title }}</h3><p>{{ mission.description }}</p>
+            {% if not mission.done %}<a class="button button-green" href="{{ url_for(mission.endpoint) }}">{{ mission.action }} →</a>{% endif %}
+        </article>
+        {% endfor %}
+    </div>
+    {% if passport.missions_done == 3 %}<div class="notice"><strong>Athar Legacy unlocked.</strong> You completed every Golden Impact Mission after becoming an Ambassador.</div>{% endif %}
+    {% endif %}
+    <p class="guided-note">Golden Circle recognizes verified demo participation and further account-linked activity. No vouchers, exclusive access or monetary rewards are promised without actual partner commitments.</p>
+</div></section>
+{% endblock %}

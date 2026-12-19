@@ -20,61 +20,70 @@
                 <p>{{ passport.holder }}</p>
             </div>
             <div class="passport-cover-bottom">
-                <div class="passport-progress-line"><strong>{{ passport.count }} / {{ passport.total }} communities</strong><span>{{ passport.progress }}%</span></div>
-                <div class="passport-progress" role="progressbar" aria-label="Community exploration progress" aria-valuemin="0" aria-valuemax="{{ passport.total }}" aria-valuenow="{{ passport.count }}"><span style="width:{{ passport.progress }}%"></span></div>
+                <div class="passport-progress-line"><strong>{{ passport.count }} / {{ passport.total }} verified communities</strong><span>{{ passport.progress }}%</span></div>
+                <div class="passport-progress" role="progressbar" aria-label="Verified community passport progress" aria-valuemin="0" aria-valuemax="{{ passport.total }}" aria-valuenow="{{ passport.count }}"><span style="width:{{ passport.progress }}%"></span></div>
                 {% if passport.tier == 'Golden' %}
                 <strong>★ Al Dhafra Ambassador</strong>
-                <p>All six community stamps collected.</p>
+                <p>All six verified community stamps collected.</p>
                 {% else %}
-                <p>{{ passport.total - passport.count }} more {{ 'community' if passport.total - passport.count == 1 else 'communities' }} to your Golden Passport.</p>
+                <p>{{ passport.total - passport.count }} more {{ 'community' if passport.total - passport.count == 1 else 'communities' }} to verify for your Golden Passport.</p>
                 {% endif %}
             </div>
             <small class="passport-footnote">Digital exploration collectible · Not an official travel document</small>
         </div>
         <div class="passport-overview">
-            <h2>Your journey at a glance</h2>
+            <h2>Your journey at a glance</h2><p>{{ passport.explored_count }} of 6 communities explored · {{ passport.count }} verified</p>
             <div class="passport-metrics">
                 <div><strong>{{ passport.completed_count }}</strong><span>Completed experiences</span></div>
                 <div><strong>{{ passport.recovered_count }}</strong><span>Recovered journeys completed</span></div>
                 <div><strong>{{ passport.unlocked_count }}/{{ passport.achievements|length }}</strong><span>Achievements unlocked</span></div>
             </div>
             <div class="passport-tier-key">
-                {% for tier, detail in [('Explorer','Start here'),('Bronze','1–2 communities'),('Silver','3–5 communities'),('Golden','All 6 communities')] %}
+                {% for tier, detail in [('Explorer','Start here'),('Bronze','1–2 verified'),('Silver','3–5 verified'),('Golden','All 6 verified')] %}
                 <div {% if passport.tier == tier %}aria-current="step"{% endif %}><span class="tier-medal tier-{{ tier|lower }}" aria-hidden="true">◆</span><strong>{{ tier }}</strong><small>{{ detail }}</small></div>
                 {% endfor %}
             </div>
             <a class="button button-green" href="{{ url_for('main.regional_map') }}">Explore the regional map →</a>
             <a class="button guided-light" href="{{ url_for('main.my_journey') }}">My Athar Passes →</a>
+            <a class="button {{ 'button-green' if passport.tier == 'Golden' else 'guided-light' }}" href="{{ url_for('main.golden_circle') }}">{{ 'Open Golden Circle →' if passport.tier == 'Golden' else 'Golden Circle · Locked' }}</a>
         </div>
     </div>
-    <div class="section-heading passport-section-title"><h2>Collect six community stamps</h2>
-        <p>Discover a community online or in person and mark it as explored. Completing a recorded local experience also earns the receiving community's stamp. No purchase is required.</p>
+    <div class="section-heading passport-section-title"><h2>Earn six verified community stamps</h2>
+        <p>Explore freely, then request a temporary check-in code for an authorized representative to validate. A completed demonstration experience also earns its receiving community's verified stamp. No purchase is required.</p>
     </div>
     <div class="passport-stamp-grid">
         {% for item in passport.communities %}
         <article class="passport-stamp-card{% if item.stamped %} stamp-collected{% endif %}"{% if item.id %} id="passport-community-{{ item.id }}"{% endif %}>
-            <div class="stamp-ring" aria-hidden="true"><span>{{ item.symbol }}</span><small>{{ 'COLLECTED' if item.stamped else 'EXPLORE' }}</small></div>
+            <div class="stamp-ring" aria-hidden="true"><span>{{ item.symbol }}</span><small>{{ 'VERIFIED' if item.stamped else 'EXPLORED' if item.declared else 'EXPLORE' }}</small></div>
             <h3>{{ item.name }}</h3>
             {% if item.stamped %}
-            <span class="passport-stamp-status">{{ 'Experience completed' if item.completed else 'Exploration recorded' }}</span>
+            <span class="passport-stamp-status">{{ 'Completed demo experience' if item.completed else 'Authorized demo check-in' }}</span>
             <small>{{ item.date }} · UAE time</small>
+            {% elif item.declared %}
+            <span class="passport-stamp-status exploration-only">Exploration recorded · Not verified</span>
+            <small>{{ item.exploration_date }}</small>
             {% else %}
             <p>{{ item.description or 'Discover this community through the regional explorer.' }}</p>
             {% endif %}
             {% if item.id %}
                 <a class="passport-explore-link" href="{{ url_for('main.regional_map', _anchor='community-' ~ item.id) }}">Explore community →</a>
                 {% if not item.stamped %}
+                <form method="POST" action="{{ url_for('main.passport_checkin', community_id=item.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="button button-green full-width" name="request_checkin" value="yes">Request check-in QR</button>
+                </form>
+                {% if not item.declared %}
                 <form method="POST" action="{{ url_for('main.passport_stamp', community_id=item.id) }}">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                    <input type="hidden" name="explored" value="yes">
-                    <button type="submit" class="button button-green full-width">Mark as explored</button>
+                    <button type="submit" class="button guided-light full-width" name="explored" value="yes">Mark as explored</button>
                 </form>
+                {% endif %}
                 {% endif %}
             {% else %}<small>Community not yet configured in this database.</small>{% endif %}
         </article>
         {% endfor %}
     </div>
-    <p class="guided-note">Exploration stamps are self-declared, not GPS-verified attendance. Completed experiences are validated against existing simulated reservation and redemption records.</p>
+    <p class="guided-note">Marking a community explored never earns a verified stamp or advances the Passport tier. Verified credit requires a staff-attested demo check-in or validated simulated completion. No GPS attendance or real-world participation is independently verified.</p>
     <div class="section-heading passport-section-title"><h2>Your achievements</h2><p>Unlock personal milestones as you explore, discover and complete experiences.</p></div>
     <div class="passport-achievement-grid">
         {% for achievement in passport.achievements %}

@@ -26,6 +26,8 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/visitor-navigation.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/accounts.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/passport.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/companion.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/checkin.css') }}">
 </head>
 
 <body class="{% if business_mode %}business-workspace{% endif %}{% if account_mode %} account-mode{% endif %}">
@@ -35,15 +37,15 @@
     {% set explore_pages = ['main.festivals', 'main.festival_detail', 'main.festival_welcome', 'main.offer_detail', 'main.regional_map'] %}
     {% set plan_pages = ['main.journey_planner', 'main.request_timed_experience'] %}
     {% set pass_pages = ['main.my_journey', 'main.view_pass', 'main.impact_receipt'] %}
-    {% set more_pages = ['main.visitor_tools', 'main.discover', 'main.reverse_tourism', 'main.insights', 'main.visitor_passport'] %}
+    {% set more_pages = ['main.visitor_tools', 'main.discover', 'main.reverse_tourism', 'main.insights', 'main.visitor_passport', 'main.visitor_notifications', 'main.festival_announcements', 'main.golden_circle', 'main.golden_certificate', 'main.passport_checkin'] %}
     {% if business_mode %}
         {% set desktop_links = [
-            ('Reservations', 'main.business_dashboard', ['main.business_dashboard']),
+            ('Reservations', 'main.business_dashboard', ['main.business_dashboard', 'main.business_checkin']),
             ('Opportunities', 'main.intelligence_dashboard', ['main.intelligence_dashboard', 'main.reverse_tourism_dashboard', 'main.business_opportunity_lab']),
             ('Our Impact', 'main.insights', ['main.insights']),
             ('Visitor / Home', 'main.home', ['main.home'])] %}
         {% set mobile_links = [
-            ('Requests', '▤', 'main.business_dashboard', ['main.business_dashboard']),
+            ('Requests', '▤', 'main.business_dashboard', ['main.business_dashboard', 'main.business_checkin']),
             ('Opportunities', '◈', 'main.intelligence_dashboard', ['main.intelligence_dashboard', 'main.reverse_tourism_dashboard', 'main.business_opportunity_lab']),
             ('Impact', '↗', 'main.insights', ['main.insights']),
             ('Visitor', '⌂', 'main.home', ['main.home'])] %}
@@ -53,17 +55,17 @@
             ('Plan visit', 'main.journey_planner', plan_pages),
             ('My Journey', 'main.my_journey', pass_pages),
             ('More', 'main.visitor_tools', more_pages),
-            ('Business', 'main.business_dashboard', ['main.business_dashboard'])] %}
+            ('Business', 'main.business_dashboard', ['main.business_dashboard', 'main.business_checkin'])] %}
         {% set mobile_links = [
-            ('Home', '⌂', 'main.home', ['main.home']),
+            ('Home', '⌂', 'main.home', ['main.home', 'main.visitor_today']),
             ('Explore', '◎', 'main.festivals', explore_pages),
             ('Plan', '▦', 'main.journey_planner', plan_pages),
             ('Passes', '▤', 'main.my_journey', pass_pages),
             ('More', '···', 'main.visitor_tools', more_pages)] %}
     {% endif %}
     {% if account_mode and signed_in_account and signed_in_account.role == 'admin' and business_mode %}
-        {% set desktop_links = [('Administration', 'main.admin_dashboard', ['main.admin_dashboard']), ('Intelligence','main.intelligence_dashboard',['main.intelligence_dashboard']), ('Our Impact','main.insights',['main.insights']), ('Providers','main.business_dashboard',['main.business_dashboard'])] %}
-        {% set mobile_links = [('Admin','▤','main.admin_dashboard',['main.admin_dashboard']),('Intelligence','◈','main.intelligence_dashboard',['main.intelligence_dashboard']),('Impact','↗','main.insights',['main.insights']),('Providers','◎','main.business_dashboard',['main.business_dashboard'])] %}
+        {% set desktop_links = [('Administration', 'main.admin_dashboard', ['main.admin_dashboard','main.admin_announcements']), ('Intelligence','main.intelligence_dashboard',['main.intelligence_dashboard']), ('Our Impact','main.insights',['main.insights']), ('Providers','main.business_dashboard',['main.business_dashboard', 'main.business_checkin'])] %}
+        {% set mobile_links = [('Admin','▤','main.admin_dashboard',['main.admin_dashboard','main.admin_announcements']),('Intelligence','◈','main.intelligence_dashboard',['main.intelligence_dashboard']),('Impact','↗','main.insights',['main.insights']),('Providers','◎','main.business_dashboard',['main.business_dashboard', 'main.business_checkin'])] %}
     {% endif %}
     <header class="site-header">
         <nav class="navbar container" aria-label="Site navigation">
@@ -76,6 +78,9 @@
                     <a href="{{ url_for(target) }}"{% if endpoint in active %} aria-current="page"{% endif %}>{{ label }}</a>
                 {% endfor %}
             </div>
+            {% if account_mode and signed_in_account and signed_in_account.role == 'visitor' %}
+            <a class="notification-bell" href="{{ url_for('main.visitor_notifications') }}" aria-label="Notifications, {{ unread_count }} unread"{% if endpoint == 'main.visitor_notifications' %} aria-current="page"{% endif %}><span class="bell-symbol" aria-hidden="true">🔔</span>{% if unread_count %}<span class="bell-count">{{ unread_count }}</span>{% endif %}</a>
+            {% endif %}
             {% if account_mode %}
             <a class="account-header-link" href="{{ url_for('main.account_profile') if signed_in_account else url_for('main.account_login', role='business' if business_mode else 'visitor') }}">{{ 'My account' if signed_in_account else 'Sign in' }}</a>
             {% endif %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Ambassador certificate | Dhafra Athar{% endblock %}
+{% block content %}
+<section class="section"><div class="container">
+    <div class="visitor-shortcuts certificate-controls"><a class="button guided-light" href="{{ url_for('main.golden_circle') }}">← Golden Circle</a><button type="button" class="button button-green" data-print-receipt hidden>Print / save as PDF</button></div>
+    <article class="golden-certificate">
+        <div class="certificate-top"><span lang="ar">أثر</span><strong>DHAFRA ATHAR</strong></div>
+        <div class="certificate-seal" aria-hidden="true">★</div>
+        <p class="certificate-kicker">GOLDEN CIRCLE · PROTOTYPE RECOGNITION</p>
+        <h1>Al Dhafra Ambassador</h1>
+        <p>Presented to</p><h2>{{ passport.holder }}</h2>
+        <p>For collecting all six verified community stamps in the Dhafra Athar demonstration.</p>
+        <div class="certificate-stamps">{% for community in passport.communities %}<div><span aria-hidden="true">✓</span>{{ community.name }}</div>{% endfor %}</div>
+        <p><strong>Golden status achieved:</strong> {{ passport.golden_since }} · UAE time</p>
+        <p>{{ passport.completed_count }} completed demonstration experiences · {{ passport.missions_done }} Golden Impact Missions completed</p>
+        <div class="certificate-divider"></div><strong>One region. Lasting impact.</strong>
+        <p class="certificate-disclaimer">Digital demonstration certificate only. Not an official government document, an independently verified record of physical attendance, a financial reward or a travel credential.</p>
+    </article>
+</div></section>
+{% endblock %}

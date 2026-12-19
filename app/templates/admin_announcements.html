@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Manage announcements | Dhafra Athar{% endblock %}
+{% block content %}
+<section class="detail-header"><div class="container"><h1>Manage announcements</h1><p>Schedule and withdraw updates for the demonstration festival network.</p></div></section>
+<section class="section"><div class="container">
+    {% include "_account_messages.html" %}
+    <div class="today-layout admin-announcement-layout">
+        <article class="account-card">
+            <h2>New announcement</h2>
+            <p>Use fictional notices only. Date and time fields are interpreted in UAE time.</p>
+            <form method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <label for="announce-title">Title</label>
+                <input id="announce-title" name="title" maxlength="120" value="{{ request.form.get('title','') }}" required>
+                <label for="announce-message">Message</label>
+                <textarea id="announce-message" name="message" rows="4" maxlength="1200" required>{{ request.form.get('message','') }}</textarea>
+                <label for="announce-festival">Audience</label>
+                <select id="announce-festival" name="festival_id"><option value="">All Al Dhafra</option>
+                {% for festival in festivals %}<option value="{{ festival.id }}"{% if request.form.get('festival_id') == festival.id|string %} selected{% endif %}>{{ festival.name }}</option>{% endfor %}</select>
+                <label for="announce-start">Publish from (UAE time)</label>
+                <input id="announce-start" name="starts" type="datetime-local" value="{{ request.form.get('starts',starts) }}" required>
+                <label for="announce-end">Expires at (UAE time)</label>
+                <input id="announce-end" name="ends" type="datetime-local" value="{{ request.form.get('ends',ends) }}" required>
+                <button class="button button-green full-width" type="submit">Save announcement</button>
+            </form>
+        </article>
+        <div class="companion-panel">
+            <div class="companion-heading"><h2>Published and scheduled</h2><a href="{{ url_for('main.festival_announcements') }}">Public view →</a></div>
+            {% for item in announcements %}
+            <article class="admin-announcement">
+                <span class="companion-state">{{ item.state }}</span><h3>{{ item.title }}</h3><small>{{ item.festival }}</small>
+                <p class="announcement-message">{{ item.message }}</p><small>{{ item.published }} – {{ item.expires }}</small>
+                {% if item.state in ('Published','Scheduled') %}
+                <form method="POST" action="{{ url_for('main.admin_withdraw_announcement', announcement_id=item.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="button guided-light" type="submit">Withdraw</button></form>
+                {% endif %}
+            </article>
+            {% else %}<p>No announcements yet.</p>{% endfor %}
+        </div>
+    </div>
+</div></section>
+{% endblock %}

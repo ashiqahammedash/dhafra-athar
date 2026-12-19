@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Notifications | Dhafra Athar{% endblock %}
+{% block content %}
+<section class="detail-header"><div class="container">
+    <h1>Notifications</h1><p>Reservation updates, reminders, festival announcements and achievements.</p>
+</div></section>
+<section class="section companion-section"><div class="container">
+    {% include "_account_messages.html" %}
+    <div class="notification-toolbar"><div><h2>{{ companion.unread }} unread</h2><p>Current alerts for your account</p></div>
+        <div class="visitor-shortcuts">
+            <a class="button guided-light" href="{{ url_for('main.visitor_today') }}">Athar Today</a>
+            {% if companion.unread %}<form method="POST" action="{{ url_for('main.notification_read') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="button button-green" name="action" value="all">Mark all as read</button></form>{% endif %}
+        </div>
+    </div>
+    <div class="notification-list">
+    {% for item in companion.alerts %}
+        <article class="notification-card{% if item.unread %} notification-unread{% endif %}" data-notification-key="{{ item.key }}" data-unread="{{ 'true' if item.unread else 'false' }}">
+            <div class="notification-symbol" aria-hidden="true">{{ {'Reservation':'▤','Recovery':'↻','Schedule':'◷','Impact':'✓','Passport':'✧','Announcement':'◉'}.get(item.category,'•') }}</div>
+            <div class="notification-content">
+                <div class="notification-meta">{{ item.category }} · {{ 'Unread' if item.unread else 'Read' }}</div>
+                <h3>{{ item.title }}</h3><p>{{ item.message }}</p>
+                <a href="{{ url_for(item.endpoint, **item.params) }}">{{ item.action }} →</a>
+            </div>
+            {% if item.unread %}<form method="POST" action="{{ url_for('main.notification_read') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="key" value="{{ item.key }}"><button class="button guided-light" name="action" value="one">Mark read</button></form>{% endif %}
+        </article>
+    {% else %}
+        <article class="companion-panel"><h3>You're all caught up.</h3><p>New alerts will appear here as your reservations and achievements change.</p><a class="button button-green" href="{{ url_for('main.festivals') }}">Explore festivals →</a></article>
+    {% endfor %}
+    </div>
+    <p class="guided-note">Shows up to 50 current alerts, not a permanent message history. Status changes replace previous status alerts. This in-app inbox refreshes when you open or reload a page; no external push, SMS or email is sent.</p>
+</div></section>
+{% endblock %}

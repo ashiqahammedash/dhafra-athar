@@ -5,7 +5,9 @@
 <section class="section"><div class="container">
     {% include "_account_messages.html" %}
     <div class="visitor-shortcuts">
-        <a class="button button-green" href="{{ url_for('main.intelligence_dashboard') }}">Regional Intelligence →</a>
+        <a class="button button-green" href="{{ url_for('main.business_checkin') }}">Operate demo checkpoint →</a>
+        <a class="button button-green" href="{{ url_for('main.admin_announcements') }}">Manage announcements →</a>
+        <a class="button guided-light" href="{{ url_for('main.intelligence_dashboard') }}">Regional Intelligence →</a>
         <a class="button guided-light" href="{{ url_for('main.insights') }}">Regional impact →</a>
         <a class="button guided-light" href="{{ url_for('main.business_dashboard') }}">Review provider dashboards →</a>
     </div>

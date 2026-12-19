@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Verify community check-in | Dhafra Athar{% endblock %}
+{% block content %}
+<section class="detail-header"><div class="container"><h1>Verify community check-in</h1><p>Record an authorized, free demonstration check-in. No purchase or reservation is required.</p></div></section>
+<section class="section"><div class="container">
+    {% include "_account_messages.html" %}
+    <div class="today-layout admin-announcement-layout">
+        <article class="account-card">
+            <h2>Validate visitor QR</h2>
+            <p>Use a compatible QR scanner to enter the reference, or type the temporary code from the visitor’s phone.</p>
+            <form method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <label for="checkin-community">{{ 'Select your demonstration checkpoint community' if signed_in_account.role == 'admin' else 'Your assigned community' }}</label>
+                <select id="checkin-community" name="community_id" required>
+                    {% if signed_in_account.role == 'admin' %}<option value="">Choose community</option>{% endif %}
+                    {% for community in communities %}<option value="{{ community.id }}"{% if request.form.get('community_id') == community.id|string %} selected{% endif %}>{{ community.name }}</option>{% endfor %}
+                </select>
+                <label for="checkin-reference">Visitor check-in reference</label>
+                <input id="checkin-reference" name="code" autocomplete="off" spellcheck="false" maxlength="32" required>
+                <label class="consent-label"><input type="checkbox" name="attested" value="yes" required><span>I am the authorized representative at this demonstration checkpoint and confirm this visitor's simulated check-in.</span></label>
+                <button class="button button-green full-width" type="submit">Verify community stamp</button>
+            </form>
+            <small>Codes expire after five minutes and are single-use. Account and community restrictions are checked on the server. This staff attestation is not GPS or proof of real-world attendance.</small>
+        </article>
+        <article class="companion-panel">
+            <h2>Recent verified check-ins</h2>
+            <p>Audit history of check-ins recorded by {{ 'authorized demonstration operators' if signed_in_account.role == 'admin' else 'your assigned business' }}.</p>
+            {% for item in history %}
+            <div class="today-event"><div><strong>{{ item.community }} · {{ item.visitor }}</strong><small>{{ item.when }}</small><small>Validated by {{ item.verifier }}</small></div><span class="companion-state">Verified demo</span></div>
+            {% else %}<p>No check-ins recorded yet.</p>{% endfor %}
+        </article>
+    </div>
+</div></section>
+{% endblock %}

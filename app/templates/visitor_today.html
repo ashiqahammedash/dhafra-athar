@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Athar Today | Dhafra Athar{% endblock %}
+{% block content %}
+<section class="today-hero"><div class="container">
+    <span class="today-date">{{ companion.date }} · UAE time</span>
+    <h1>Welcome, {{ companion.holder }}.</h1>
+    <p>Your journey across Al Dhafra, all in one place.</p>
+    <div class="today-quicklinks">
+        <a href="{{ url_for('main.journey_planner') }}"><span aria-hidden="true">▦</span><strong>Plan my visit</strong><small>Dates and travel</small></a>
+        <a href="{{ url_for('main.my_journey') }}"><span aria-hidden="true">▤</span><strong>My Athar Passes</strong><small>Track reservations</small></a>
+        <a href="{{ url_for('main.visitor_passport') }}"><span aria-hidden="true">✧</span><strong>Digital Passport</strong><small>{{ companion.passport.count }}/6 verified · {{ companion.passport.tier }}</small></a>
+        <a href="{{ url_for('main.visitor_notifications') }}"><span aria-hidden="true">◉</span><strong>Notifications</strong><small>{{ companion.unread }} unread</small></a>
+    </div>
+</div></section>
+<section class="section companion-section"><div class="container">
+    {% include "_account_messages.html" %}
+    <div class="today-layout">
+        <article class="companion-panel">
+            <div class="companion-heading"><div><h2>Next scheduled experience</h2><p>Your confirmed, dated reservations</p></div><a href="{{ url_for('main.my_journey') }}">All passes →</a></div>
+            {% if companion.upcoming %}
+            {% set item = companion.upcoming[0] %}
+            <div class="today-next">
+                <span class="companion-state">{{ item.state }}</span>
+                <h3>{{ item.title }}</h3><p>{{ item.provider }} · {{ item.participants }} participants</p>
+                <strong>{{ item.schedule }} (demo)</strong>
+                <div class="today-timeline">
+                    <div><small>Planned arrival</small><strong>{{ item.arrival }}</strong></div>
+                    <div><small>Planned departure</small><strong>{{ item.departure }}</strong></div>
+                    <div><small>Visit deadline</small><strong>{{ item.deadline }}</strong></div>
+                </div>
+                <p class="guided-note">Times reflect your stored illustrative itinerary, not live location or transport information.</p>
+                <a class="button button-green" href="{{ url_for('main.view_pass', token=item.token) }}">Open confirmed pass →</a>
+            </div>
+            {% else %}
+            <div class="today-next"><h3>No future confirmed session yet.</h3><p>Plan a dated visit, or check the status of your existing requests.</p><a class="button button-green" href="{{ url_for('main.journey_planner') }}">Plan my visit →</a></div>
+            {% endif %}
+            {% if companion.passed %}<p class="guided-note">{{ companion.passed|length }} confirmed {{ 'session has' if companion.passed|length == 1 else 'sessions have' }} passed the illustrative scheduled time. Review your passes for the current provider status.</p>{% endif %}
+            <div class="today-counts">
+                {% for label, key in [('Awaiting decision','requested'),('Confirmed','confirmed'),('Need alternative','recovery'),('Completed','completed')] %}
+                <div><strong>{{ companion.counts[key] }}</strong><small>{{ label }}</small></div>
+                {% endfor %}
+            </div>
+        </article>
+        <article class="companion-panel today-passport">
+            <h2>Your community passport</h2>
+            <div class="today-passport-preview tier-{{ companion.passport.tier|lower }}">
+                <span>ATHAR DIGITAL PASSPORT</span><strong>{{ companion.passport.tier }} Passport</strong>
+                <div class="today-stamps">{% for community in companion.passport.communities %}<span class="{% if community.stamped %}today-stamped{% endif %}" title="{{ community.name }} — {{ 'collected' if community.stamped else 'not collected' }}">{{ community.symbol }}</span>{% endfor %}</div>
+                <p>{{ companion.passport.count }} of 6 verified · {{ companion.passport.unlocked_count }} achievements</p>
+                <div class="passport-progress"><span style="width:{{ companion.passport.progress }}%"></span></div>
+            </div>
+            <a class="button button-green" href="{{ url_for('main.visitor_passport') }}">View passport →</a>
+            <a class="button guided-light" href="{{ url_for('main.regional_map') }}">Discover more communities →</a>
+        </article>
+    </div>
+    <div class="today-layout today-lower">
+        <article class="companion-panel">
+            <div class="companion-heading"><div><h2>Festival calendar</h2><p>Illustrative schedule, UAE time</p></div><a href="{{ url_for('main.festivals') }}">All festivals →</a></div>
+            {% for item in companion.calendar[:4] %}
+            <a class="today-event" href="{{ url_for('main.festival_detail', festival_id=item.id) }}">
+                <div><strong>{{ item.name }}</strong><small>{{ item.community }} · {{ item.dates }}</small><small>{{ item.hours }} daily</small></div>
+                <span class="companion-state">{{ item.state }}</span>
+            </a>
+            {% else %}<p>No scheduled festivals remain in the current illustrative calendar. Browse the regional catalog.</p>{% endfor %}
+            <p class="guided-note">Scheduled opening labels are calculated from simulated dates and hours, not live festival operations.</p>
+        </article>
+        <article class="companion-panel">
+            <div class="companion-heading"><div><h2>Festival announcements</h2><p>Updates posted by the demo administrator</p></div><a href="{{ url_for('main.festival_announcements') }}">View all →</a></div>
+            {% for item in companion.announcements[:3] %}
+            <div class="today-event"><div><small>{{ item.festival }}</small><strong>{{ item.title }}</strong><p>{{ item.message|truncate(140) }}</p></div></div>
+            {% else %}<p>No currently published announcements.</p>{% endfor %}
+            {% if companion.unread %}<a class="button guided-light" href="{{ url_for('main.visitor_notifications') }}">View {{ companion.unread }} unread {{ 'alert' if companion.unread == 1 else 'alerts' }} →</a>{% endif %}
+        </article>
+    </div>
+</div></section>
+{% endblock %}
