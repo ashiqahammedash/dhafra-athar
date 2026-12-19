@@ -6,23 +6,48 @@
 
 **Track 2 - Community: From Visitors to Opportunity**
 
-![Milestone](https://img.shields.io/badge/milestone-3_working_core-green)
-![Tests](https://img.shields.io/badge/tests-88_passed-brightgreen)
+![Milestone](https://img.shields.io/badge/milestone-final_MVP-green)
+![Tests](https://img.shields.io/badge/tests-136_passed-brightgreen)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 ![Status](https://img.shields.io/badge/status-working_prototype-green)
 
 ---
 
-## Milestone 3 — Working Core
+## Final MVP — 19 December 2026
 
-**Latest validated build: December 15, 2026.**
+**Tatweer Community Track · Milestone 3 passed · 136 automated tests passed.**
 
-[Watch the narrated working core demonstration](https://youtu.be/HPgyvtB0oYg)
+Dhafra Athar links festival visitors to Madinat Zayed's small businesses,
+productive families and traditional artisans, retaining customer demand across
+communities instead of losing it when a festival ends or a provider is unavailable.
 
-The working core is available on the `main` branch. The demonstration follows
-a complete visitor journey from festival entry to opportunity recovery,
-experience completion, regional impact and future demand discovery.
-The video uses simulated data and AI-generated narration.
+### Changes since Milestone 3
+
+- **Proactive Action Board:** prioritizes unfulfilled and pending requests and emerging demand from database evidence.
+- **Regional calendar and journey planner:** uses illustrative UAE-date/time windows, capacity and transfer allowances to filter feasible sessions and recovery alternatives.
+- **Mobile-first navigation:** a guided visitor journey at one fingertip, with separate visitor, business and administrator accounts and provider-scoped access.
+- **Athar Today:** account-owned reservations, upcoming sessions, current-status notifications and administrator-published, time-bounded festival announcements.
+- **Verified Digital Passport:** six community stamps, obtained through validated demo experience completion or one-time staff-attested check-ins. Exploration clicks alone never unlock Golden status.
+- **Golden Circle:** printable Ambassador recognition and three further activity-based impact missions; no promised monetary benefits.
+
+[Milestone 3 narrated working core (earlier build)](https://youtu.be/HPgyvtB0oYg)
+
+### Reviewer quick start
+
+Install and seed the local demonstration using [Getting Started](#getting-started).
+No external AI key is required for the reservation, recovery, Action Board,
+calendar, account, passport or impact workflows. Register a fictional visitor at
+`/register/visitor`. Create a local administrator, register a fictional provider
+at `/register/business`, then approve that business in `/admin` before signing in
+at `/login/business`. Use a fresh test database and fictional contact details.
+
+**Prototype boundaries:** schedules, transfer times, business data, check-ins and
+economic figures are simulated. No actual payment, independently verified physical
+attendance, live GPS, SMS, or government-issued passport is claimed.
+
+Two potential users tried the earlier working core. Their feedback motivated
+clearer navigation, explanations of value and regional discovery. The final
+build has passed 136 automated tests; further live-pilot validation remains needed.
 
 ## Our Vision
 
@@ -109,7 +134,7 @@ data. Commercial decisions remain under human control.
 | Regional impact tracking | Working |
 | Visual business intelligence | Working |
 | Live AI business suggestions | Working with API configuration |
-| Local demo business authentication | Working |
+| Separate visitor, provider and administrator accounts | Working demo role-based access |
 | Guided visitor experience and My Journey | Working |
 | Interactive regional map | Working |
 | Digital impact receipts | Working |
@@ -117,6 +142,10 @@ data. Commercial decisions remain under human control.
 | Athar Action Board | Working, database-driven prioritized actions |
 | Regional economic flow visualization | Working |
 | Refined dashboard layout and accessibility | Implemented |
+| Dated itinerary and schedule-aware recovery | Working with illustrative calendar |
+| Athar Today and in-app notifications | Working |
+| Administrator announcements | Working |
+| Verified Digital Passport and Golden Circle | Working demo checks and rewards |
 
 ## Demonstration Scenario
 
@@ -211,20 +240,31 @@ python seed_recovery_demo.py
 
 Use a fresh demonstration database for initial seeding.
 
-### Local Business Management
+### Local account setup (default MVP)
 
-For local demonstration purposes, configure temporary
-business passwords in PowerShell:
+Keep the legacy bypass disabled and set a random secret for your local session in
+the same PowerShell terminal used to launch the app:
 
 ```powershell
-$env:ATHAR_DEMO_BUSINESS_PASSWORDS = '{"1":"local-demo-only","6":"local-demo-only","7":"local-demo-only"}'
+Remove-Item Env:ATHAR_LEGACY_DEMO -ErrorAction SilentlyContinue
+$env:SECRET_KEY = python -c "import secrets; print(secrets.token_hex(32))"
+python -m flask --app app:create_app create-admin
 ```
 
-These are example local demonstration passwords.
-Replace them for any private testing environment.
+Use a unique test password when prompted; there are no default administrator
+credentials. After launch, use `/register/visitor` to create a visitor account.
+Register a business application at `/register/business`, select a seeded provider,
+then sign in at `/login/admin` and approve it. Sign out before switching account
+roles. The approved provider signs in via `/login/business`.
 
-Business management is restricted to the local demonstration
-environment. Production authentication is not implemented.
+Visit the visitor's `/today`, `/journey/planner`, `/notifications`, and `/passport`.
+For a free community check-in, a visitor requests a temporary QR from their passport
+and an authorized provider or administrator validates the reference at
+`/business/check-in`. An administrator can publish or withdraw demonstration
+announcements at `/admin/announcements`.
+
+This is a loopback demonstration, not production-ready identity verification.
+Use fictional data, never real customer passwords or records.
 
 ### Optional AI Configuration
 
@@ -266,11 +306,11 @@ Open http://127.0.0.1:5000 in your browser.
 
 ## Technical Validation
 
-Latest local validation: December 15, 2026, on the merged `main` branch
-(application commit `0aaacf5`).
+Latest local validation: December 19, 2026, on `phase-26-verified-passport` — **136 passed in 31.13 seconds** (owner-reported terminal result).
 
 - Milestone 3 baseline: 80 automated tests passed in 3.91 seconds; zero failures.
-- Phase 20: 88 automated tests passed in isolated source validation with eight Action Board tests.
+- Phase 20: 88 automated tests passed on the Action Board build.
+- Final MVP: 136 tests passed, including account isolation, itinerary-aware recovery, notifications, announcement lifecycle, check-in authorization and replay rejection, Golden unlock and later mission activity.
 - Earlier validation on December 13: 11 application pages returned HTTP 200.
 - Festival QR PNG generation verified.
 - Automatic festival selection verified.
@@ -293,7 +333,7 @@ Two potential users personally tested the prototype before the Milestone 3 submi
 
 | Tester | Feedback |
 |---|---|
-| Potential user 1 | Appreciated the concept, but found navigation difficult and the problem and value of the platform were not immediately clear. |
+| Potential user 1 (company operating two outlets in Liwa) | Appreciated the concept, but identified the need to communicate the platform’s value and visitor navigation more clearly. |
 | Potential user 2 (planning to visit Liwa) | Responded positively and highlighted the potential usefulness of live festival deployment, where additional practical needs may emerge. |
 
 ### What we learned and improved
@@ -303,8 +343,9 @@ Two potential users personally tested the prototype before the Milestone 3 submi
 - Provide clearer visibility of reservations, recovered opportunities and completed impact through My Journey and digital impact receipts.
 - Improve dashboard presentation and accessibility.
 
-The guided experience, Arabian Oasis interface, regional map, impact receipts,
-Opportunity Lab and dashboard refinements are included in the latest build.
+The guided experience, regional map, impact receipts, Opportunity Lab,
+mobile-first navigation and the personalized Athar Today companion are included
+in the latest build.
 The revised experience has passed automated regression testing; further user
 retesting and live festival validation remain future steps.
 
@@ -350,6 +391,23 @@ All commercial examples and economic figures are simulated.
 - Demand signals require commercial validation.
 - Real-world economic impact has not been established.
 
+## Pilot feasibility and impact
+
+A practical pilot would start with one festival organizer or community coordinator
+operating the administrator role and a small number of participating local
+providers. The coordinator would verify provider authorization and operate
+designated free check-in points; providers would confirm capacity and completion.
+Visitors would access the mobile-friendly web app without an installation.
+
+The prototype uses Flask, SQLite and open-source libraries; AI suggestions are
+optional. A live pilot would need hosting, secure production identity and backups,
+provider onboarding, confirmed schedules, accessibility and privacy review, and
+operator time. Real costs and funding would be assessed with the organizer, not
+assumed from this demonstration. Measure accepted requests, recovered journeys,
+completed experiences, repeat community visits and opted-in future interests;
+compare those against baseline festival activity before claiming economic impact.
+No external partnership or real-world sales are claimed.
+
 ## Project Documentation
 
 - [Problem Analysis](docs/01-problem-analysis.md)
@@ -362,6 +420,12 @@ All commercial examples and economic figures are simulated.
 - [Regional Map and Impact Receipts](docs/08-regional-map-impact-receipt.md)
 - [Opportunity Lab](docs/09-opportunity-lab.md)
 - [Athar Action Board](docs/10-action-board.md)
+- [Journey Planner](docs/11-journey-planner.md)
+- [Visitor Navigation](docs/12-visitor-navigation.md)
+- [Accounts and Roles](docs/13-accounts.md)
+- [Digital Passport](docs/14-digital-passport.md)
+- [Visitor Companion](docs/15-visitor-companion.md)
+- [Verified Passport and Golden Circle](docs/16-verified-passport.md)
 
 Design documents describe the project's development
 and may include proposed future capabilities.
@@ -374,8 +438,8 @@ and may include proposed future capabilities.
 | Initial Working Prototype | December 10 | Developed |
 | Working Core | December 15 | Implemented and tested (80 tests passed) |
 | Real-User Validation | December 15 | Initial testing completed (two potential users) |
-| Milestone 3 Submission | December 15 | Pending |
-| Final MVP Submission | December 19 | Planned |
+| Milestone 3 Submission | December 15 | Passed |
+| Final MVP Submission | December 19 | Final tested build prepared |
 
 ## License
 
