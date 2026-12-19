@@ -21,6 +21,8 @@ Dhafra Athar links festival visitors to Madinat Zayed's small businesses,
 productive families and traditional artisans, retaining customer demand across
 communities instead of losing it when a festival ends or a provider is unavailable.
 
+**Judges: [Start here - MVP evidence and technical review guide](JUDGES.md)**
+
 ### Changes since Milestone 3
 
 - **Proactive Action Board:** prioritizes unfulfilled and pending requests and emerging demand from database evidence.
